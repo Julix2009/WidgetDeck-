@@ -19,7 +19,8 @@ Item {
     readonly property var svc: QuickAppsService
     readonly property bool demo: props.demo === true          // the library preview: invented apps
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
+    function t(v) { return v * fs / 16; }                    // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
     function faded(a) { return Qt.rgba(cFg.r, cFg.g, cFg.b, a); }
@@ -41,14 +42,14 @@ Item {
         Row {
             height: parent.height; spacing: w.s(7)
             Icon { anchors.verticalCenter: parent.verticalCenter; width: w.s(15); height: width; name: "grid"; color: w.cAcc; stroke: 2.2 }
-            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.s(11); opacity: 0.9; text: I18n.tr("Quick apps").toUpperCase() }
+            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.t(11); opacity: 0.9; text: I18n.tr("Quick apps").toUpperCase() }
         }
         MButton {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             visible: hov.hovered && !w.demo && w.count > 0 && w.count < M.MAX
             width: w.s(22); height: width; animate: false; hoverColor: w.cAcc
             onClicked: w.choose()
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "+"; color: w.cFg; font.pixelSize: w.s(17) }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "+"; color: w.cFg; font.pixelSize: w.t(17) }
         }
     }
 
@@ -88,7 +89,7 @@ Item {
                     id: name
                     anchors { top: pic.bottom; topMargin: w.s(5); left: parent.left; right: parent.right; leftMargin: w.s(4); rightMargin: w.s(4) }
                     horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                    wstyle: w.style; font.pixelSize: w.s(11); opacity: 0.85
+                    wstyle: w.style; font.pixelSize: w.t(11); opacity: 0.85
                     textFormat: Text.PlainText
                     text: tile.modelData.name
                 }
@@ -101,7 +102,7 @@ Item {
             radius: Math.max(w.innerRadius, w.s(12))
             color: w.faded(emptyArea.containsMouse ? 0.14 : 0.06)
             MouseArea { id: emptyArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: w.choose() }
-            GText { anchors.centerIn: parent; width: parent.width - w.s(12); horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; wstyle: w.style; font.pixelSize: w.s(13); opacity: 0.8; text: "+ " + I18n.tr("Add apps") }
+            GText { anchors.centerIn: parent; width: parent.width - w.s(12); horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; wstyle: w.style; font.pixelSize: w.t(13); opacity: 0.8; text: "+ " + I18n.tr("Add apps") }
         }
     }
 }

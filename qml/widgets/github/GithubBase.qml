@@ -12,7 +12,8 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
+    function t(v) { return v * fs / 16; }                    // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible
@@ -45,6 +46,6 @@ Item {
         visible: !w.has
         anchors.centerIn: parent; width: parent.width - w.s(32)
         horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-        wstyle: w.style; opacity: 0.8; font.pixelSize: w.s(13); text: w.problem
+        wstyle: w.style; opacity: 0.8; font.pixelSize: w.t(13); text: w.problem
     }
 }

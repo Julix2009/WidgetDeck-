@@ -16,7 +16,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     // every colour can be set in the widget's settings (Theme role or own colour); an empty value falls back to the theme
@@ -89,7 +89,7 @@ Item {
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: w.d.kind === "wifi" ? "wifi" : "ethernet"
-                width: w.fs * 1.4; height: width; color: w.cSig
+                width: Math.max(16, w.fs) * 1.4; height: width; color: w.cSig
             }
             GText {
                 anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 0.9
@@ -136,7 +136,7 @@ Item {
                 spacing: w.s(1)
                 Row {
                     spacing: w.s(4)
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; width: w.fs * 0.8; height: width; color: modelData.col; opacity: 0.8 }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; width: Math.max(16, w.fs) * 0.8; height: width; color: modelData.col; opacity: 0.8 }
                     GText { wstyle: w.style; opacity: 0.6; font.bold: true; font.pixelSize: w.fs * 0.68; text: modelData.label }
                 }
                 Row {
@@ -182,7 +182,7 @@ Item {
         opacity: w.online ? 0 : 1
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 200 } }
-        Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "wifi-off"; width: w.fs * 2.8; height: width; color: w.cErr }
+        Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "wifi-off"; width: Math.max(16, w.fs) * 2.8; height: width; color: w.cErr }
         GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 1.4; text: I18n.tr("Offline") }
         GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; opacity: 0.6; font.pixelSize: w.fs * 0.8; text: I18n.tr("No connection") }
     }

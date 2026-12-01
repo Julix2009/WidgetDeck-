@@ -83,10 +83,10 @@ Item {
                 width: w.width; height: w.height / Math.max(1, w.items.length)
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width; height: w.style.font_size * 2.6
+                    width: parent.width; height: Math.max(16, w.style.font_size) * 2.6
                     GText { wstyle: w.style; font.bold: true; text: modelData.name }
                     GText { anchors.right: parent.right; wstyle: w.style; opacity: 0.65; font.pixelSize: w.style.font_size * 0.9; text: modelData.text }
-                    Rectangle { y: parent.height - height; width: parent.width; height: Math.max(4, w.style.font_size * 0.55); radius: height / 2; color: Qt.rgba(1, 1, 1, 0.13)
+                    Rectangle { y: parent.height - height; width: parent.width; height: Math.max(16, w.style.font_size) * 0.55; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.13)
                         Rectangle { width: Math.max(parent.height, parent.width * modelData.v); height: parent.height; radius: height / 2; color: w.style.accent
                             Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } } }
                     }

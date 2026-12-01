@@ -6,7 +6,7 @@ Row {
     id: cr
     property var host
     spacing: 8
-    readonly property real fs: host.style.font_size
+    readonly property real fs: Math.max(16, host.style.font_size)      // button size
     MButton {
         width: cr.fs * 2.3; height: cr.fs * 1.7; hoverColor: cr.host.accent; animate: cr.host.animOn
         onClicked: cr.host.prevTrack()

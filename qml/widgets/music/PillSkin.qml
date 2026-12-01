@@ -17,8 +17,8 @@ Item {
             width: parent.width - art.width - btn.width - parent.spacing * 2
             anchors.verticalCenter: parent.verticalCenter
             spacing: p.h * 0.06
-            GText { width: parent.width; elide: Text.ElideRight; wstyle: p.host.style; font.bold: true; font.pixelSize: p.ts; text: p.host.titleText }
-            GText { width: parent.width; elide: Text.ElideRight; wstyle: p.host.style; opacity: 0.65; font.pixelSize: Math.max(10, p.ts * 0.76); text: p.host.artistText }
+            GText { width: parent.width; elide: Text.ElideRight; shrink: 1; wstyle: p.host.style; font.bold: true; font.pixelSize: p.ts; text: p.host.titleText }
+            GText { width: parent.width; elide: Text.ElideRight; shrink: 1; wstyle: p.host.style; opacity: 0.65; font.pixelSize: Math.max(10, p.ts * 0.76); text: p.host.artistText }
             Rectangle {
                 visible: p.host.props.show_progress !== false
                 width: parent.width; height: Math.max(2, p.h * 0.05); radius: height / 2; color: "#33ffffff"

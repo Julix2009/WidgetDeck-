@@ -69,7 +69,7 @@ Item {
         y: f.height / 2 + f.r * 0.26
         width: dt.implicitWidth + f.side * 0.07; height: dt.implicitHeight + f.side * 0.025; radius: height / 2
         color: Qt.alpha(f.cAcc, 0.22)
-        GText { id: dt; anchors.centerIn: parent; wstyle: f.w.style; font.bold: true; font.pixelSize: f.side * 0.062; text: f.w.fmt(f.w.now, "%a %e. %b") }
+        GText { id: dt; shrink: 1; anchors.centerIn: parent; wstyle: f.w.style; font.bold: true; font.pixelSize: f.side * 0.062; text: f.w.fmt(f.w.now, "%a %e. %b") }
     }
     Item {
         anchors.fill: parent

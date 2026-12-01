@@ -19,7 +19,7 @@ Item {
 
     readonly property var svc: FocusTimerService
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
     readonly property bool liquid: style.mode === "liquid"
@@ -84,7 +84,7 @@ Item {
             id: timeText
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height / 2 - height / 2 - w.s(9) * w.hotMix
-            wstyle: w.style; font.weight: Font.Light; font.pixelSize: w.dia * 0.25; font.features: { "tnum": 1 }
+            shrink: 1; wstyle: w.style; font.weight: Font.Light; font.pixelSize: w.dia * 0.25; font.features: { "tnum": 1 }
             opacity: svc.running ? 1 : 0.7
             text: M.clock(w.rem)
         }

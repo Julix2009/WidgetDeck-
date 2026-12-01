@@ -89,13 +89,13 @@ Item {
         SwapText {
             id: titleT
             width: parent.width
-            family: Fonts.resolve(host.style.font); pixelSize: host.style.font_size * 1.2; bold: true; color: host.style.fg
+            family: Fonts.resolve(host.style.font); pixelSize: host.style.font_size * 1.2; pad: 5 + Math.max(0, 16 - host.style.font_size) * 0.73; bold: true; color: host.style.fg
             stagger: 0; animate: host.animOn; dur: host.animDur; started: host.started
         }
         SwapText {
             id: artistT
             width: parent.width
-            family: Fonts.resolve(host.style.font); pixelSize: host.style.font_size; color: host.style.fg; textOpacity: 0.62
+            family: Fonts.resolve(host.style.font); pixelSize: host.style.font_size; pad: 5 + Math.max(0, 16 - host.style.font_size) * 0.605; color: host.style.fg; textOpacity: 0.62
             stagger: 70; animate: host.animOn; dur: host.animDur; started: host.started
         }
         Text {

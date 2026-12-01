@@ -53,21 +53,21 @@ GithubBase {
         Item {
             visible: g.header
             width: parent.width; height: g.headH
-            GText { width: parent.width - streak.width - g.s(8); elide: Text.ElideRight; wstyle: g.style; font.bold: true; font.pixelSize: g.s(14)
+            GText { width: parent.width - streak.width - g.s(8); elide: Text.ElideRight; wstyle: g.style; font.bold: true; font.pixelSize: g.t(14)
                     text: g.has ? I18n.trf("%1 contributions in the last year", g.num(g.d.total)) : "" }
-            GText { id: streak; anchors.right: parent.right; wstyle: g.style; color: g.cAcc; font.bold: true; font.pixelSize: g.s(14)
+            GText { id: streak; anchors.right: parent.right; wstyle: g.style; color: g.cAcc; font.bold: true; font.pixelSize: g.t(14)
                     text: g.has && parent.width > g.s(360) ? (g.d.streak === 1 ? I18n.tr("Streak: 1 day") : I18n.trf("Streak: %1 days", g.d.streak)) : "" }
         }
         Repeater {
             model: g.months
-            delegate: GText { required property var modelData; x: g.labelW + modelData.x; y: g.headH; wstyle: g.style; opacity: 0.75; font.pixelSize: g.s(11); text: modelData.text }
+            delegate: GText { required property var modelData; x: g.labelW + modelData.x; y: g.headH; wstyle: g.style; opacity: 0.75; font.pixelSize: g.t(11); text: modelData.text }
         }
         Repeater {
             model: g.labelW > 0 ? [1, 3, 5] : []
             delegate: GText {
                 required property int modelData
                 y: g.headH + g.monthH + modelData * g.step + (g.cell - height) / 2
-                wstyle: g.style; opacity: 0.75; font.pixelSize: Math.min(g.s(11), g.step)
+                wstyle: g.style; opacity: 0.75; font.pixelSize: Math.min(g.t(11), g.step)
                 text: Qt.locale(I18n.lang).dayName(modelData, Locale.ShortFormat).replace(".", "")
             }
         }
@@ -89,14 +89,14 @@ GithubBase {
             anchors.right: parent.right
             y: g.headH + g.monthH + 7 * g.step + g.s(4)
             spacing: g.s(3)
-            GText { wstyle: g.style; opacity: 0.7; font.pixelSize: g.s(11); text: I18n.tr("Less"); rightPadding: g.s(3) }
+            GText { wstyle: g.style; opacity: 0.7; font.pixelSize: g.t(11); text: I18n.tr("Less"); rightPadding: g.s(3) }
             Repeater { model: 5; delegate: Rectangle { required property int index; anchors.verticalCenter: parent.verticalCenter; width: g.s(10); height: width; radius: width * 0.22; color: g.levelColor(index) } }
-            GText { wstyle: g.style; opacity: 0.7; font.pixelSize: g.s(11); text: I18n.tr("More"); leftPadding: g.s(3) }
+            GText { wstyle: g.style; opacity: 0.7; font.pixelSize: g.t(11); text: I18n.tr("More"); leftPadding: g.s(3) }
         }
         GText {
             visible: g.legend && parent.width > g.s(300)
             x: g.labelW; y: g.headH + g.monthH + 7 * g.step + g.s(4)
-            wstyle: g.style; opacity: 0.6; font.pixelSize: g.s(11); text: g.has ? "@" + g.d.user : ""
+            wstyle: g.style; opacity: 0.6; font.pixelSize: g.t(11); text: g.has ? "@" + g.d.user : ""
         }
     }
 }

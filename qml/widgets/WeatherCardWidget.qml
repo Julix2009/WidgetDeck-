@@ -21,7 +21,7 @@ Item {
     property var appConfig: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible
@@ -101,7 +101,7 @@ Item {
     Rectangle {
         id: sky
         visible: !w.liquid && w.props.sky_gradient !== false && w.has
-        readonly property real pad: Math.round(1.1 * w.fs)
+        readonly property real pad: Math.round(1.1 * Math.max(16, w.fs))
         x: -pad; y: -pad; width: parent.width + 2 * pad; height: parent.height + 2 * pad
         radius: w.innerRadius + pad
         readonly property var cols: M.skyColors(w.kind, w.isDay)
@@ -183,9 +183,9 @@ Item {
         x: w.boxSize * 0.8 + w.s(6); y: w.topY
         width: Math.max(0, tempCol.x - x - w.s(10)); height: w.iconSize
         visible: w.has
-        readonly property real placeH: w.fs * 1.4
-        readonly property real descH: w.fs * 1.25
-        readonly property real popH: w.fs * 1.05
+        readonly property real placeH: Math.max(16, w.fs) * 1.4
+        readonly property real descH: Math.max(16, w.fs) * 1.25
+        readonly property real popH: Math.max(16, w.fs) * 1.05
         readonly property real blockH: placeH + w.g * (descH + popH + w.s(4))
         readonly property real y0: (height - blockH) / 2
         GText { y: infoCol.y0; width: parent.width; elide: Text.ElideRight; wstyle: w.style; font.family: w.family; font.bold: true; font.pixelSize: w.fs * w.lerp(1.0, 1.08); text: w.has ? (w.m.place !== "" ? w.m.place : w.descText) : "" }      // no place known: the description takes its line
@@ -203,7 +203,7 @@ Item {
             anchors.right: parent.right
             spacing: -w.fs * 0.12
             GText { id: bigTemp; wstyle: w.style; font.family: w.family; font.weight: Font.Light; font.pixelSize: w.fs * w.lerp(2.7, 3.4); text: w.has && w.m.temp !== null ? String(w.m.temp) : "" }
-            GText { anchors.top: parent.top; anchors.topMargin: w.fs * w.lerp(0.2, 0.3); wstyle: w.style; font.family: w.family; font.weight: Font.Light; font.pixelSize: w.fs * w.lerp(1.2, 1.5); text: w.unitSign }
+            GText { anchors.top: parent.top; anchors.topMargin: w.fs * w.lerp(0.2, 0.3) + bigTemp.topPadding - topPadding; wstyle: w.style; font.family: w.family; font.weight: Font.Light; font.pixelSize: w.fs * w.lerp(1.2, 1.5); text: w.unitSign }
         }
         Row {
             anchors.right: parent.right

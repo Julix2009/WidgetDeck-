@@ -23,8 +23,8 @@ Item {
     readonly property var skinFiles: ({ track: "TrackSkin.qml", countdown: "CountdownSkin.qml", lights: "LightsSkin.qml", tower: "TowerSkin.qml", ticket: "TicketSkin.qml" })
     readonly property string skinFile: skinFiles[props.design] || ""
     readonly property bool forcePlain: skinFile !== "" && props.design_glass !== true
-    readonly property var tstyle: forcePlain ? Object.assign({}, style, { mode: "liquid" }) : style
-    function s(v) { return v * fs / 16; }
+    readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property color cErr: palette.error || "#ff8a80"
@@ -186,7 +186,7 @@ Item {
         id: content
         anchors.fill: parent
         visible: w.skinFile === ""
-        readonly property real hh: w.fs * 1.05
+        readonly property real hh: Math.max(16, w.fs) * 1.05
         readonly property real topY: hh + w.s(8)
         readonly property real topH: w.lerp(w.s(124), w.s(176))
         readonly property real footH: w.s(16)
@@ -250,7 +250,7 @@ Item {
                                 required property var modelData
                                 width: num.width + w.s(3) + lab.width; height: num.height
                                 GText { id: num; wstyle: w.style; font.weight: Font.Light; font.pixelSize: w.fs * w.lerp(1.9, 3.1); font.features: { "tnum": 1 }; text: (modelData.l === I18n.tr("d") ? "" : (modelData.n < 10 ? "0" : "")) + modelData.n }
-                                GText { id: lab; x: num.width + w.s(3); y: num.height - height - w.fs * 0.32; wstyle: w.style; opacity: 0.72; font.pixelSize: w.fs * 0.74; text: modelData.l }
+                                GText { id: lab; x: num.width + w.s(3); y: (num.height - num.bottomPadding) - (height - bottomPadding) - w.fs * 0.32; wstyle: w.style; opacity: 0.72; font.pixelSize: w.fs * 0.74; text: modelData.l }
                             }
                         }
                     }

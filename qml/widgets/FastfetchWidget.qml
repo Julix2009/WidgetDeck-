@@ -13,7 +13,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible

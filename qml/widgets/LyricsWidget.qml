@@ -14,7 +14,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: (style.font_size || 16) * Math.max(0.6, Number(props.text_size || 1.3))
-    function s(v) { return v * (style.font_size || 16) / 16; }
+    function s(v) { return v * Math.max(16, style.font_size || 16) / 16; }
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible

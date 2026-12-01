@@ -20,7 +20,7 @@ Item {
     property int cur: 0
     property string want: ""
     property bool hasWant: false
-    readonly property real pad: 5
+    property real pad: 5
 
     implicitHeight: probe.implicitHeight + 2 * pad
     height: implicitHeight

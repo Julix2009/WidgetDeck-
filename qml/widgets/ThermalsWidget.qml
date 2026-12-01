@@ -17,7 +17,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property color cAlt: palette.tertiary || Qt.lighter(cAcc, 1.4)
@@ -67,7 +67,7 @@ Item {
                     trackColor: Qt.alpha(w.cFg, 0.13)
                     thickness: ring.dia * 0.09
                     Behavior on value { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-                    GText { anchors.centerIn: parent; wstyle: w.style; font.bold: true; font.pixelSize: ring.dia * 0.28; color: ring.hot ? w.cErr : w.style.fg; text: modelData.v + "°" }
+                    GText { shrink: 1; anchors.centerIn: parent; wstyle: w.style; font.bold: true; font.pixelSize: ring.dia * 0.28; color: ring.hot ? w.cErr : w.style.fg; text: modelData.v + "°" }
                 }
                 GText { y: ring.dia + w.s(2); width: ring.dia; horizontalAlignment: Text.AlignHCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 0.78; opacity: ring.hot ? 1 : 0.65; color: ring.hot ? w.cErr : w.style.fg; text: modelData.label }
             }
@@ -107,7 +107,7 @@ Item {
             model: w.fans
             delegate: Item {
                 width: parent.width; height: w.s(20)
-                Icon { anchors.verticalCenter: parent.verticalCenter; name: "fan"; width: w.fs * 1.1; height: width; color: w.cAcc }
+                Icon { anchors.verticalCenter: parent.verticalCenter; name: "fan"; width: Math.max(16, w.fs) * 1.1; height: width; color: w.cAcc }
                 GText { anchors { left: parent.left; leftMargin: w.s(24); verticalCenter: parent.verticalCenter } wstyle: w.style; font.pixelSize: w.fs * 0.78; text: modelData.label }
                 Rectangle {                                         // 0 .. 6000 rpm
                     anchors { left: parent.left; leftMargin: w.s(104); right: parent.right; rightMargin: w.s(70); verticalCenter: parent.verticalCenter }

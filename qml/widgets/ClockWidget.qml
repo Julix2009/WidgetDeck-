@@ -15,7 +15,7 @@ Item {
     readonly property string face: w.props.clock_style || "digital"
     readonly property bool forcePlain: !D.isCardClock(face) && w.props.clock_glass !== true       // WidgetHost: draw no glass
     // free on the wallpaper: the fine dark shadow of Liquid Glass keeps the text readable on any picture
-    readonly property var tstyle: forcePlain ? Object.assign({}, style, { mode: "liquid" }) : style
+    readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     readonly property var faces: ({ flower: "FlowerClock.qml", poster: "PosterClock.qml", card: "CardClock.qml", stacked: "StackedClock.qml", ring: "DayRingClock.qml", pixel: "PixelClock.qml",
         split: "SplitClock.qml", chip: "ChipClock.qml", hands: "HandsClock.qml", minimal: "MinimalClock.qml", material: "MaterialClock.qml", material_hands: "MaterialHandsClock.qml" })
     // empty format in the widget props = follow the global setting (24 h / 12 h / the system locale)

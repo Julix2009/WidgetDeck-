@@ -15,7 +15,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property color cErr: palette.error || "#ff8a80"
@@ -70,7 +70,7 @@ Item {
         spacing: w.s(4)
         Row {
             spacing: w.s(8)
-            Icon { anchors.verticalCenter: parent.verticalCenter; name: w.ok ? "check" : "warning"; width: w.fs * 1.4; height: width; color: w.ok ? w.cAcc : w.cErr }
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: w.ok ? "check" : "warning"; width: Math.max(16, w.fs) * 1.4; height: width; color: w.ok ? w.cAcc : w.cErr }
             GText {
                 anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 1.0
                 color: w.ok ? w.style.fg : w.cErr

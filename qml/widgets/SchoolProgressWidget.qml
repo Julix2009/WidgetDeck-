@@ -19,7 +19,7 @@ Item {
     signal persistRequested(string key, var value)
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible
@@ -74,7 +74,7 @@ Item {
         width: w.dia * 0.7
         spacing: w.s(1)
         GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.2; font.pixelSize: w.fs * 0.62; color: w.cAcc; opacity: 0.95; text: w.label }
-        GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: w.style; font.weight: Font.Light; font.pixelSize: w.dia * 0.26; font.features: { "tnum": 1 }
+        GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; shrink: 1; wstyle: w.style; font.weight: Font.Light; font.pixelSize: w.dia * 0.26; font.features: { "tnum": 1 }
                 text: w.empty ? "–" : w.pr.percent + " %" }
         GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wstyle: w.style; opacity: 0.85; font.pixelSize: w.fs * 0.68; text: w.note }
     }

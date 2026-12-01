@@ -19,7 +19,7 @@ Item {
     property var palette: ({})
 
     readonly property real fs: style.font_size || 16
-    function s(v) { return v * fs / 16; }
+    function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible
@@ -69,7 +69,7 @@ Item {
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
         spacing: w.s(16)
         visible: w.has
-        Icon { anchors.verticalCenter: parent.verticalCenter; name: w.d ? w.d.current_icon : ""; width: w.fs * 3.8; height: width; stroke: 1.7; color: w.cAcc }
+        Icon { anchors.verticalCenter: parent.verticalCenter; name: w.d ? w.d.current_icon : ""; width: Math.max(16, w.fs) * 3.8; height: width; stroke: 1.7; color: w.cAcc }
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: w.s(2)
@@ -96,7 +96,7 @@ Item {
                 anchors.right: parent.right
                 spacing: w.s(8)
                 GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 0.82; text: modelData.t }
-                Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.k; width: w.fs * 1.1; height: width; color: w.cAcc }
+                Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.k; width: Math.max(16, w.fs) * 1.1; height: width; color: w.cAcc }
             }
         }
     }

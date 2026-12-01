@@ -19,7 +19,8 @@ Item {
     readonly property bool demo: props.demo === true          // the library preview shows invented tasks, never the real list
     readonly property real fs: style.font_size || 16
     readonly property real k: fs / 16 * (props.text_size || 1)
-    function s(v) { return v * k; }
+    function s(v) { return v * Math.max(1, k); }           // layout: never tighter than at the default size
+    function t(v) { return v * k; }                        // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
     function faded(a) { return Qt.rgba(cFg.r, cFg.g, cFg.b, a); }
@@ -43,7 +44,7 @@ Item {
         Row {
             height: parent.height; spacing: w.s(7)
             Icon { anchors.verticalCenter: parent.verticalCenter; width: w.s(17); height: width; name: "check"; color: w.cAcc; stroke: 2.4 }
-            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.s(11); opacity: 0.9; text: I18n.tr("To-do").toUpperCase() }
+            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.t(11); opacity: 0.9; text: I18n.tr("To-do").toUpperCase() }
         }
         Row {
             anchors.right: parent.right; height: parent.height; spacing: w.s(8)
@@ -52,9 +53,9 @@ Item {
                 visible: hov.hovered && w.hasDone && !w.demo
                 width: clearText.implicitWidth + w.s(18); height: w.s(22); animate: false; hoverColor: w.cAcc
                 onClicked: w.svc.removeDone()
-                GText { id: clearText; anchors.centerIn: parent; wstyle: w.style; font.pixelSize: w.s(11); text: I18n.tr("Remove done") }
+                GText { id: clearText; anchors.centerIn: parent; wstyle: w.style; font.pixelSize: w.t(11); text: I18n.tr("Remove done") }
             }
-            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.pixelSize: w.s(12); opacity: 0.75; visible: w.demo || !w.svc.broken; text: I18n.trf("%1 open", w.openCount) }
+            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.pixelSize: w.t(12); opacity: 0.75; visible: w.demo || !w.svc.broken; text: I18n.trf("%1 open", w.openCount) }
         }
     }
 
@@ -88,7 +89,7 @@ Item {
             GText {
                 id: label
                 anchors { left: box.right; leftMargin: w.s(9); right: parent.right; rightMargin: w.s(28); verticalCenter: parent.verticalCenter }
-                wstyle: w.style; font.pixelSize: w.s(14); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                wstyle: w.style; font.pixelSize: w.t(14); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
                 textFormat: Text.PlainText
                 font.strikeout: row.modelData.done; opacity: row.modelData.done ? 0.5 : 1
                 text: row.modelData.text
@@ -106,7 +107,7 @@ Item {
         anchors.centerIn: list
         width: list.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
         visible: w.shown.length === 0 || (!w.demo && w.svc.broken)
-        wstyle: w.style; font.pixelSize: w.s(13); opacity: 0.7
+        wstyle: w.style; font.pixelSize: w.t(13); opacity: 0.7
         text: !w.demo && w.svc.broken ? I18n.tr("todo.json cannot be read. It is left untouched.") : I18n.tr("Nothing to do.")
     }
 
@@ -122,7 +123,7 @@ Item {
             anchors { fill: parent; leftMargin: w.s(14); rightMargin: w.s(14) }
             verticalAlignment: TextInput.AlignVCenter
             color: w.cFg; selectionColor: w.cAcc
-            font.family: Fonts.resolve(w.style.font); font.pixelSize: w.s(14)
+            font.family: Fonts.resolve(w.style.font); font.pixelSize: w.t(14)
             clip: true; maximumLength: M.MAX_TEXT
             enabled: !w.demo && !w.svc.broken
             onAccepted: if (w.svc.add(text)) { text = ""; list.keepY = 0; }
@@ -133,7 +134,7 @@ Item {
         GText {
             anchors { left: parent.left; leftMargin: w.s(14); verticalCenter: parent.verticalCenter }
             visible: input.text === ""
-            wstyle: w.style; font.pixelSize: w.s(14); opacity: 0.5
+            wstyle: w.style; font.pixelSize: w.t(14); opacity: 0.5
             text: I18n.tr("New task …")
         }
     }

@@ -39,7 +39,7 @@ Item {
     readonly property var skinFiles: ({ poster: "PosterSkin.qml", disc: "DiscSkin.qml", minimal: "MinimalSkin.qml", cassette: "CassetteSkin.qml", pill: "PillSkin.qml" })
     readonly property string skinFile: skinFiles[props.skin] || ""
     readonly property bool forcePlain: skinFile !== "" && props.skin !== "pill" && props.skin_glass !== true
-    readonly property var tstyle: forcePlain ? Object.assign({}, style, { mode: "liquid" }) : style
+    readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     readonly property bool live: Window.window !== null && Window.window.visible          // no animation work while the widget is not on screen
     function prevTrack() { noteSkip(-1); if (player) player.previous(); }
     function nextTrack() { noteSkip(1); if (player) player.next(); }
@@ -174,14 +174,14 @@ Item {
             SwapText {
                 id: titleT
                 width: parent.width
-                family: Fonts.resolve(w.style.font); pixelSize: w.style.font_size * 1.2; bold: true; color: w.style.fg
+                family: Fonts.resolve(w.style.font); pixelSize: w.style.font_size * 1.2; pad: 5 + Math.max(0, 16 - w.style.font_size) * 0.73; bold: true; color: w.style.fg
                 stagger: 0
                 animate: w.animOn; dur: w.animDur; started: w.started
             }
             SwapText {
                 id: artistT
                 width: parent.width
-                family: Fonts.resolve(w.style.font); pixelSize: w.style.font_size; color: w.style.fg; textOpacity: 0.62
+                family: Fonts.resolve(w.style.font); pixelSize: w.style.font_size; pad: 5 + Math.max(0, 16 - w.style.font_size) * 0.605; color: w.style.fg; textOpacity: 0.62
                 stagger: 70
                 animate: w.animOn; dur: w.animDur; started: w.started
             }
@@ -201,13 +201,13 @@ Item {
                 topPadding: 4
                 spacing: 8
                 MButton {
-                    width: w.style.font_size * 2.3; height: w.style.font_size * 1.7
+                    width: Math.max(16, w.style.font_size) * 2.3; height: Math.max(16, w.style.font_size) * 1.7
                     hoverColor: w.accent; animate: w.animOn
                     onClicked: { w.noteSkip(-1); if (w.player) w.player.previous(); }
                     Glyph { anchors.centerIn: parent; width: parent.height * 0.42; height: width; color: w.style.fg; kind: "prev" }
                 }
                 MButton {
-                    width: w.style.font_size * 2.3; height: w.style.font_size * 1.7
+                    width: Math.max(16, w.style.font_size) * 2.3; height: Math.max(16, w.style.font_size) * 1.7
                     hoverColor: w.accent; strong: true; animate: w.animOn
                     onClicked: if (w.player) w.player.togglePlaying()
                     // play <-> pause morph: crossfade with a little spring on the scale
@@ -228,7 +228,7 @@ Item {
                     }
                 }
                 MButton {
-                    width: w.style.font_size * 2.3; height: w.style.font_size * 1.7
+                    width: Math.max(16, w.style.font_size) * 2.3; height: Math.max(16, w.style.font_size) * 1.7
                     hoverColor: w.accent; animate: w.animOn
                     onClicked: { w.noteSkip(1); if (w.player) w.player.next(); }
                     Glyph { anchors.centerIn: parent; width: parent.height * 0.42; height: width; color: w.style.fg; kind: "next" }
