@@ -37,6 +37,15 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Speicher: Der Builder wird nur noch geladen, solange er geöffnet ist (LazyLoader). Geschlossen spart das rund 20 MB, geöffnet-und-wieder-geschlossen gibt es etwa 50 MB frei; Funktion und Aussehen bleiben gleich.
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
 
+## [1.5.4.0] - 2026-12-02
+
+### Hinzugefügt
+- Neue Stil-Einstellung „Widget skalieren“ (50 bis 200 %, unter „Schriftgröße“): zoomt den ganzen Inhalt eines Widgets gleichmäßig (Schrift, Abstände, Icons). Das Widget ordnet sich in einer Box von Größe geteilt durch Skalierung an, die Umschaltung zwischen kleinem und großem Layout (zum Beispiel beim Stundenplan) folgt dieser Größe, und nichts läuft mehr aus der Box. „Stil kopieren“ übernimmt die Skalierung nicht.
+
+### Behoben
+- Formel 1 und Wetterkarte schalten nach Breite und Höhe auf das große Layout; in einer breiten, niedrigen Box läuft der Text nicht mehr über den Rand.
+- Formel 1: kleines und großes Layout überlagern sich in Zwischengrößen nicht mehr.
+
 ## [1.5.3.3] - 2026-12-01
 
 ### Behoben
