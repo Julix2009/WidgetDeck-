@@ -23,6 +23,8 @@ Item {
     function t(v) { return v * fs / 16; }                    // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
+    readonly property color cIcon: props.icon_color ? props.icon_color : cAcc            // header icon (and the demo drawings)
+    readonly property bool names: props.show_names !== false                           // the app names under the icons
     function faded(a) { return Qt.rgba(cFg.r, cFg.g, cFg.b, a); }
 
     readonly property var apps: {
@@ -41,7 +43,7 @@ Item {
         width: parent.width; height: w.s(22)
         Row {
             height: parent.height; spacing: w.s(7)
-            Icon { anchors.verticalCenter: parent.verticalCenter; width: w.s(15); height: width; name: "grid"; color: w.cAcc; stroke: 2.2 }
+            Icon { anchors.verticalCenter: parent.verticalCenter; width: w.s(15); height: width; name: "grid"; color: w.cIcon; stroke: 2.2 }
             GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.t(11); opacity: 0.9; text: I18n.tr("Quick apps").toUpperCase() }
         }
         MButton {
@@ -74,19 +76,20 @@ Item {
                 Behavior on color { ColorAnimation { duration: 140 } }
                 HoverHandler { id: tileHover }
                 MouseArea { id: press; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (!w.demo) w.svc.launch(tile.modelData.id) }
-                readonly property real iconSize: Math.max(8, Math.min(width * 0.5, height - w.s(30)))
+                readonly property real iconSize: w.names ? Math.max(8, Math.min(width * 0.5, height - w.s(30))) : Math.max(8, Math.min(width * 0.62, height - w.s(16)))
                 Item {
                     id: pic
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: (parent.height - height - name.height - w.s(5)) / 2
+                    y: (parent.height - height - (w.names ? name.height + w.s(5) : 0)) / 2
                     width: tile.iconSize; height: width
                     scale: press.pressed ? 0.88 : 1
                     Behavior on scale { NumberAnimation { duration: 110 } }
                     AppIcon { anchors.fill: parent; visible: tile.modelData.line === ""; icon: tile.modelData.icon; name: tile.modelData.name; fg: w.cFg }
-                    Icon { anchors.fill: parent; visible: tile.modelData.line !== ""; name: tile.modelData.line; color: w.cAcc; stroke: 1.8 }
+                    Icon { anchors.fill: parent; visible: tile.modelData.line !== ""; name: tile.modelData.line; color: w.cIcon; stroke: 1.8 }
                 }
                 GText {
                     id: name
+                    visible: w.names
                     anchors { top: pic.bottom; topMargin: w.s(5); left: parent.left; right: parent.right; leftMargin: w.s(4); rightMargin: w.s(4) }
                     horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                     wstyle: w.style; font.pixelSize: w.t(11); opacity: 0.85

@@ -544,6 +544,8 @@ var de = {
  "Show feels-like temperature": "Gefühlte Temperatur anzeigen",
  "Show grid": "Raster anzeigen",
  "Show hardware (device, CPU, GPU)": "Hardware anzeigen (Gerät, CPU, GPU)",
+ "Header icon colour": "Farbe des Kopf-Symbols",
+ "Names under the icons": "Namen unter den Symbolen",
  "Show kernel version": "Kernel-Version anzeigen",
  "Show last result": "Letztes Ergebnis anzeigen",
  "Show logo": "Logo anzeigen",
