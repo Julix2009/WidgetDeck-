@@ -37,6 +37,11 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Speicher: Der Builder wird nur noch geladen, solange er geöffnet ist (LazyLoader). Geschlossen spart das rund 20 MB, geöffnet-und-wieder-geschlossen gibt es etwa 50 MB frei; Funktion und Aussehen bleiben gleich.
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
 
+## [1.5.4.2] - 2026-12-02
+
+### Geändert
+- `widgetdeck-doctor` warnt (`[WARN]`, zählt in der Zusammenfassung), wenn die installierte Hyprland-Version neuer ist als die getestete, und bittet darum, das in einem Bericht zu erwähnen (Anregung aus Issue #6). Die getestete Version ist jetzt 0.57.2 (vorher 0.55.4).
+
 ## [1.5.4.1] - 2026-12-02
 
 ### Hinzugefügt
