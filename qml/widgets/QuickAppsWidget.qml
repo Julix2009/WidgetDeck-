@@ -24,6 +24,7 @@ Item {
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
     readonly property color cIcon: props.icon_color ? props.icon_color : cAcc            // header icon (and the demo drawings)
+    readonly property bool showTitle: props.show_title !== false                       // the "QUICK APPS" text next to the header icon
     readonly property bool names: props.show_names !== false                           // the app names under the icons
     function faded(a) { return Qt.rgba(cFg.r, cFg.g, cFg.b, a); }
 
@@ -44,7 +45,7 @@ Item {
         Row {
             height: parent.height; spacing: w.s(7)
             Icon { anchors.verticalCenter: parent.verticalCenter; width: w.s(15); height: width; name: "grid"; color: w.cIcon; stroke: 2.2 }
-            GText { anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.t(11); opacity: 0.9; text: I18n.tr("Quick apps").toUpperCase() }
+            GText { visible: w.showTitle; anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.letterSpacing: 1.4; font.pixelSize: w.t(11); opacity: 0.9; text: I18n.tr("Quick apps").toUpperCase() }
         }
         MButton {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }

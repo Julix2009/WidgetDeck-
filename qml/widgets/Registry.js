@@ -214,6 +214,7 @@ var TYPES = {
     quickapps: {
         label: "Quick apps", desc: "Start up to six programs with one click; the size follows the number of apps", icon: "grid", size: [240, 160], file: "QuickAppsWidget.qml",
         props: [
+            { key: "show_title", simple: true, label: "Title in the header", kind: "bool", def: true },
             { key: "show_names", simple: true, label: "Names under the icons", kind: "bool", def: true },
             { key: "icon_color", simple: true, label: "Header icon colour", kind: "color", def: "theme:primary" }
         ]
