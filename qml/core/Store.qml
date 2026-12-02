@@ -478,7 +478,7 @@ Scope {
     function copyStyle(id) {
         var c = raw(id); if (!c) return false;
         var o = JSON.parse(JSON.stringify(styleOf(id)));
-        delete o.font_size;
+        delete o.font_size; delete o.ui_scale;
         styleClip = o;
         return true;
     }
@@ -487,9 +487,10 @@ Scope {
         var list = Array.isArray(ids) ? ids : [ids], n = 0;
         for (var i = 0; i < list.length; i++) {
             var c = raw(list[i]); if (!c) continue;
-            var keep = (c.style || {}).font_size;
+            var keep = (c.style || {}).font_size, keepScale = (c.style || {}).ui_scale;
             c.style = JSON.parse(JSON.stringify(styleClip));
             if (keep !== undefined) c.style.font_size = keep;
+            if (keepScale !== undefined) c.style.ui_scale = keepScale;
             n++;
         }
         if (n > 0) touch(false);                       // one change for all of them: the glass redraws once

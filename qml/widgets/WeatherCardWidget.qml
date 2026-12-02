@@ -27,7 +27,8 @@ Item {
     readonly property bool live: Window.window !== null && Window.window.visible
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
     // 0 = small layout, 1 = large layout, continuous while the size animates (everything below interpolates: no layout jumps)
-    readonly property real u: Math.max(0, Math.min(1, (width - s(344)) / s(140)))      // content width: small card 344, large 484 (sizes minus the glass padding)
+    // content size of the two ready-made sizes: small 344 x 184, large 484 x 304 (sizes minus the glass padding); a wide but low box stays small
+    readonly property real u: Math.max(0, Math.min(1, (width - s(344)) / s(140), (height - s(184)) / s(120)))
     function lerp(a, b) { return a + (b - a) * u; }
     // extra rows appear only when the card is really wide (so a card of an in-between size never shows half-faded entries)
     readonly property real f: Math.max(0, Math.min(1, (u - 0.55) / 0.45))        // hours 5..8 and the day list

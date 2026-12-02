@@ -33,8 +33,9 @@ Item {
     readonly property string lang: I18n.lang
     readonly property bool twelve: M.use12h(props.time_format && props.time_format !== "auto" ? props.time_format : (appConfig && appConfig.time_format), Qt.locale().timeFormat(Locale.ShortFormat))
     // 0 = small layout, 1 = large layout, continuous while the size animates (everything below interpolates: no layout jumps)
-    readonly property real u: Math.max(0, Math.min(1, (width - s(384)) / s(160)))
-    readonly property real f: Math.max(0, Math.min(1, (u - 0.55) / 0.45))       // sessions, results (the large layout)
+    // the large layout needs width AND height (content of the two ready-made sizes: small 384 x 204, large 544 x 504): a wide but low box stays small, nothing runs out of the box
+    readonly property real u: Math.max(0, Math.min(1, (width - s(384)) / s(160), (height - s(204)) / s(300)))
+    readonly property real f: Math.max(0, Math.min(1, (u - 0.7) / 0.3))        // sessions, results (the large layout); late and quick, so the two layouts never show over each other
     readonly property real g: Math.max(0, Math.min(1, (u - 0.1) / 0.3))         // fine lines that only fit when there is room
     function lerp(a, b) { return a + (b - a) * u; }
 

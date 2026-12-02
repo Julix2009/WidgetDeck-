@@ -59,6 +59,8 @@ var STYLE_PROPS = [
     { key: "accent",       label: "Accent colour",           kind: "color",  def: "theme:primary" },
     { key: "font",         label: "Font",            kind: "font",   def: "" },
     { key: "font_size",    label: "Font size",          kind: "int",    def: 16,   min: 8,   max: 64,  step: 1 },
+    // scales the WHOLE content (text, spacing, icons) like a zoom: the widget lays itself out in a box of size / scale, so nothing leaves the box
+    { key: "ui_scale",     label: "Widget scale",       kind: "range",  def: 1,    min: 0.5, max: 2,   step: 0.05 },
     { key: "radius",       label: "Corner radius",           kind: "int",    def: 24,   min: 0,   max: 80,  step: 1 },
     { key: "border_alpha", label: "Border",                kind: "range",  def: 0.14, min: 0,   max: 0.6, step: 0.01, only: "frosted,solid" },
     { key: "shadow",       label: "Shadow",              kind: "range",  def: 0.35, min: 0,   max: 1.5, step: 0.01 },

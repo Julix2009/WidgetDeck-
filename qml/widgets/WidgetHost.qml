@@ -33,16 +33,25 @@ GlassPanel {
     screenX: cfg.x
     screenY: cfg.y
 
-    Loader {
-        id: ld
+    Item {
+        id: wrap
         anchors.fill: parent
         anchors.margins: host.contentPad
-        opacity: host.panelReady ? 1 : 0           // content appears together with its glass
-        Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
-        source: host.tinfo ? (host.tinfo.url ? host.tinfo.url : Qt.resolvedUrl(host.tinfo.file)) : ""
         // without a box the content stands on the wallpaper: a soft shadow keeps text and lines readable
+        // (the layer sits on this unscaled item, so scaled content is still drawn sharp)
         layer.enabled: host.wprops.no_glass === true
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: 0.75; shadowBlur: 0.35; shadowVerticalOffset: 1; autoPaddingEnabled: true }
+        Loader {
+            id: ld
+            // "Widget scale": the content lays itself out in a box of (box size / scale) and is then zoomed by scale. So every distance, text and
+            // icon grows or shrinks together, the layout breakpoints (e.g. timetable small / large) follow the virtual size, and nothing can leave the box.
+            readonly property real uis: Math.max(0.4, Math.min(3, Number(host.style.ui_scale) || 1))
+            width: wrap.width / uis; height: wrap.height / uis
+            scale: uis; transformOrigin: Item.TopLeft
+            opacity: host.panelReady ? 1 : 0           // content appears together with its glass
+            Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+            source: host.tinfo ? (host.tinfo.url ? host.tinfo.url : Qt.resolvedUrl(host.tinfo.file)) : ""
+        }
     }
     // widgets that declare `particleKind` ("rain" | "snow" | "") get the drops overlay: above the glass, below their content
     overlay: [

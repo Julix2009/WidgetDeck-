@@ -687,6 +687,7 @@ var de = {
  "When a monitor is unplugged": "Wenn ein Monitor abgezogen wird",
  "Which widgets do you want?": "Welche Widgets möchtest du?",
  "Widget size": "Widget-Größe",
+ "Widget scale": "Widget skalieren",
  "WidgetDeck does not stop it. Both bars would be visible; turn the other one off first (e.g. remove it from your Hyprland autostart).": "WidgetDeck beendet sie nicht. Beide Leisten wären sichtbar; schalte die andere zuerst ab (z. B. aus dem Hyprland-Autostart entfernen).",
  "Widgets (weather, network, sensors, music …)": "Widgets (Wetter, Netzwerk, Sensoren, Musik …)",
  "Width": "Breite",

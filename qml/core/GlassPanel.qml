@@ -59,7 +59,7 @@ Item {
     readonly property real eRadius: Math.max(1, Math.min(radiusOverride >= 0 ? radiusOverride : style.radius, gh / 2, gw / 2))
     // concentric corners: inner radius = outer radius - padding
     readonly property real innerRadius: Math.max(3, eRadius - contentPad)
-    property real contentPad: Math.round(1.1 * Math.max(16, style.font_size))
+    property real contentPad: Math.round(1.1 * Math.max(16, style.font_size) * Math.max(0.4, Math.min(3, Number(style.ui_scale) || 1)))
 
     // ───────────── merged panels share the group average so no seam shows (merge = 0 -> own style only) ─────────────
     function group() {
