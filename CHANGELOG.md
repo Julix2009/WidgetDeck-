@@ -37,6 +37,11 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Speicher: Der Builder wird nur noch geladen, solange er geöffnet ist (LazyLoader). Geschlossen spart das rund 20 MB, geöffnet-und-wieder-geschlossen gibt es etwa 50 MB frei; Funktion und Aussehen bleiben gleich.
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
 
+## [1.5.4.1] - 2026-12-02
+
+### Hinzugefügt
+- Schnellzugriff: Schalter „Namen unter den Symbolen“ (aus: die Symbole werden größer und sitzen mittig in der Kachel) und Einstellung „Farbe des Kopf-Symbols“.
+
 ## [1.5.4.0] - 2026-12-02
 
 ### Hinzugefügt
