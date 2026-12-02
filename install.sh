@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$SCRIPT_DIR/lib/migrate.sh"
 
 VERSION="$(tr -d '[:space:]' < "$SCRIPT_DIR/VERSION" 2>/dev/null || echo 0.0.0)"
-TESTED_HYPR="0.55.4"; TESTED_QS="0.3.0"
+TESTED_HYPR="0.57.2"; TESTED_QS="0.3.0"
 UPDATE_MODE=0; PREFIX=""; CHANNEL=""; NO_HYPR=0; NO_PACKAGES=0; DO_UNINSTALL=0; PURGE=0; MODULES_OPT=""
 
 usage() {

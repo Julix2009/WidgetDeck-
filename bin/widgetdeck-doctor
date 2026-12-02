@@ -15,6 +15,7 @@ warn() { nwarn=$((nwarn + 1)); printf '%s[WARN]%s %s\n' "$Y" "$Z" "$1"; [ -n "${
 fail() { nfail=$((nfail + 1)); printf '%s[FAIL]%s %s\n' "$R" "$Z" "$1"; [ -n "${2:-}" ] && printf '       fix: %s\n' "$2"; return 0; }
 head_() { printf '\n== %s ==\n' "$1"; }
 has() { command -v "$1" >/dev/null 2>&1; }
+TESTED_HYPR="0.57.2"          # the newest Hyprland version the author has run WidgetDeck on (keep in step with TESTED_HYPR in install.sh)
 verof() { grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' <<<"$1" | head -n1; }
 vge() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]; }   # $1 >= $2
 
@@ -33,7 +34,9 @@ HV=""
 if has Hyprland; then HV="$(verof "$(Hyprland --version 2>/dev/null | head -n1)")"; fi
 if [ -z "$HV" ]; then fail "Hyprland not found" "pacman -S hyprland"
 else
-    if vge "$HV" 0.55.0; then ok "Hyprland $HV (tested: 0.55.4; Lua and .conf configs)"
+    if vge "$HV" 0.55.0; then
+        if vge "$TESTED_HYPR" "$HV"; then ok "Hyprland $HV (tested: up to $TESTED_HYPR; Lua and .conf configs)"
+        else warn "Hyprland $HV is newer than the tested version $TESTED_HYPR - if something breaks, please mention it in your report" "Hyprland changes its config syntax and IPC often; say in the issue that this Hyprland version is newer than the tested one"; fi
     elif vge "$HV" 0.53.0; then warn "Hyprland $HV: block-rule syntax supported, but untested by the author" "report problems with this output"
     elif vge "$HV" 0.40.0; then warn "Hyprland $HV: old rule syntax is used (untested)" "update Hyprland if anything looks wrong"
     else fail "Hyprland $HV is too old (minimum 0.40)" "pacman -Syu"; fi
