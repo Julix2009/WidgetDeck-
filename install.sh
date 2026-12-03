@@ -197,6 +197,7 @@ install_files() {
     run install -Dm755 "$SCRIPT_DIR/bin/focus-timer" "$FT_DEST"
     ok "$(t 'Update and check commands: %s, %s' "$UPD_DEST" "$DOC_DEST")"
     ok "$(t 'Focus timer command (for keybinds): %s' "$FT_DEST")"
+    install_menu_entry
     case ":$PATH:" in *":$BIN_DIR:"*) ;; *) [ "$UPDATE_MODE" = 1 ] || warn "$(t '%s is not in your PATH. Add it to your shell config (e.g. export PATH="$HOME/.local/bin:$PATH").' "$BIN_DIR")" ;; esac
     state_set QML_DEST "$QML_DEST"; state_set BIN_DEST "$BIN_DEST"; state_set UPD_DEST "$UPD_DEST"; state_set DOC_DEST "$DOC_DEST"; state_set UNT_DEST "$UNT_DEST"; state_set FT_DEST "$FT_DEST"; state_set VERSION "$VERSION"
 
@@ -222,6 +223,26 @@ install_files() {
         fi
     fi
     if [ "$DRY_RUN" = 0 ]; then migrate_run || die "$(t 'Migration failed; your settings were restored from the backup. The program files are already replaced: widgetdeck-update restores them automatically; otherwise: ./update.sh --rollback.')"; else migrate_run; fi
+}
+
+# app menu / launcher: the icon, and a desktop entry that opens the builder. A desktop entry with the same name that the installer did not
+# write (no X-WidgetDeck-Installer line, e.g. one made by hand) is left alone.
+install_menu_entry() {
+    run install -Dm644 "$SCRIPT_DIR/share/widgetdeck.svg" "$ICON_DEST"
+    if [ -f "$DESKTOP_DEST" ] && ! grep -q '^X-WidgetDeck-Installer=true' "$DESKTOP_DEST"; then
+        info "$(t 'Your own app menu entry stays unchanged (%s)' "$DESKTOP_DEST")"
+    elif [ "$DRY_RUN" = 1 ]; then printf '  [dry-run] %s\n' "$(t 'would create %s' "$DESKTOP_DEST")"
+    else
+        local l bin="$BIN_DEST"
+        bin="${bin//\\/\\\\}"; bin="${bin//\"/\\\"}"; bin="${bin//\`/\\\`}"; bin="${bin//\$/\\\$}"     # quoting rules of the desktop entry spec
+        mkdir -p "$(dirname "$DESKTOP_DEST")"
+        while IFS= read -r l; do
+            case "$l" in "Exec=widgetdeck "*) printf 'Exec="%s" %s\n' "$bin" "${l#Exec=widgetdeck }" ;; *) printf '%s\n' "$l" ;; esac
+        done < "$SCRIPT_DIR/share/widgetdeck.desktop" > "$DESKTOP_DEST"
+        command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$(dirname "$DESKTOP_DEST")" 2>/dev/null || true
+        ok "$(t 'App menu entry with icon: %s' "$DESKTOP_DEST")"
+    fi
+    state_set ICON_DEST "$ICON_DEST"; state_set DESKTOP_DEST "$DESKTOP_DEST"
 }
 
 # ---------------------------------------------------------------- shaders
@@ -306,6 +327,10 @@ do_uninstall() {
     if [ -f "$unt" ]; then run rm -f "$unt"; ok "$(t 'removed: %s' "$unt")"; fi
     local ftc; ftc="$(state_get FT_DEST)"; ftc="${ftc:-$FT_DEST}"
     if [ -f "$ftc" ]; then run rm -f "$ftc"; ok "$(t 'removed: %s' "$ftc")"; fi
+    local ico dsk; ico="$(state_get ICON_DEST)"; ico="${ico:-$ICON_DEST}"; dsk="$(state_get DESKTOP_DEST)"; dsk="${dsk:-$DESKTOP_DEST}"
+    if [ -f "$dsk" ] && grep -q '^X-WidgetDeck-Installer=true' "$dsk"; then run rm -f "$dsk"; ok "$(t 'removed: %s' "$dsk")"; fi
+    # the icon stays while an own desktop entry (not written by the installer) is still there: it may show it
+    if [ -f "$ico" ] && { [ ! -f "$dsk" ] || [ "$DRY_RUN" = 1 ]; }; then run rm -f "$ico"; ok "$(t 'removed: %s' "$ico")"; fi
     tpl="$(state_get MATUGEN_TEMPLATE)"
     if [ -n "$tpl" ] && [ -f "$tpl" ]; then run rm -f "$tpl"; ok "$(t 'removed: %s' "$tpl")"; fi
     local toml bak

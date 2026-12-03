@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" width="128" alt="">
+<img src="share/widgetdeck.svg" width="128" alt="">
 
 # WidgetDeck
 

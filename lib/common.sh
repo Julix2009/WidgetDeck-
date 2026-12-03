@@ -25,11 +25,12 @@ t() {
 # shellcheck disable=SC2034
 wd_paths() {
     H="$1"
-    if [ -n "$2" ]; then CONFIG_HOME="$H/.config"; CACHE_HOME="$H/.cache"
-    else CONFIG_HOME="${XDG_CONFIG_HOME:-$H/.config}"; CACHE_HOME="${XDG_CACHE_HOME:-$H/.cache}"; fi
+    if [ -n "$2" ]; then CONFIG_HOME="$H/.config"; CACHE_HOME="$H/.cache"; DATA_HOME="$H/.local/share"
+    else CONFIG_HOME="${XDG_CONFIG_HOME:-$H/.config}"; CACHE_HOME="${XDG_CACHE_HOME:-$H/.cache}"; DATA_HOME="${XDG_DATA_HOME:-$H/.local/share}"; fi
     QML_DEST="$CONFIG_HOME/quickshell/widgetdeck"
     BIN_DIR="$H/.local/bin"; BIN_DEST="$BIN_DIR/widgetdeck"; UPD_DEST="$BIN_DIR/widgetdeck-update"; DOC_DEST="$BIN_DIR/widgetdeck-doctor"; UNT_DEST="$BIN_DIR/widgetdeck-untis-setup"; FT_DEST="$BIN_DIR/focus-timer"
     CONF_DIR="$CONFIG_HOME/widgetdeck"; CACHE_DIR="$CACHE_HOME/widgetdeck"; MATUGEN_DIR="$CONFIG_HOME/matugen"
+    ICON_DEST="$DATA_HOME/icons/hicolor/scalable/apps/widgetdeck.svg"; DESKTOP_DEST="$DATA_HOME/applications/widgetdeck.desktop"     # app menu / launcher
     STATE_FILE="$CACHE_DIR/install-state"
 }
 

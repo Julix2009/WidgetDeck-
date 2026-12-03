@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=WidgetDeck
+GenericName=Desktop widgets
+GenericName[de]=Desktop-Widgets
+Comment=Build desktop widgets visually
+Comment[de]=Desktop-Widgets visuell bauen
+Exec=widgetdeck builder
+Icon=widgetdeck
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=widgets;desktop;builder;glass;hyprland;quickshell;
+X-WidgetDeck-Installer=true

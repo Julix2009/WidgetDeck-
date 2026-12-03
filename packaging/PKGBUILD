@@ -3,7 +3,7 @@
 # ./install.sh remains the default way to install. This file is NOT uploaded to the AUR.
 # Maintainer: (set before publishing)
 pkgname=widgetdeck
-pkgver=1.5.4.3
+pkgver=1.5.4.4
 pkgrel=1
 pkgdesc='Desktop widgets with Frosted / Liquid Glass look and a visual builder for Quickshell on Hyprland'
 arch=('any')
@@ -26,7 +26,7 @@ sha256sums=()
 prepare() {
     # the sources are the repository one directory up
     rm -rf "$srcdir/repo" && mkdir -p "$srcdir/repo"
-    cp -a "$startdir/../qml" "$startdir/../bin" "$startdir/../hypr" "$startdir/../matugen" "$startdir/../LICENSES" \
+    cp -a "$startdir/../qml" "$startdir/../bin" "$startdir/../share" "$startdir/../hypr" "$startdir/../matugen" "$startdir/../LICENSES" \
           "$startdir/../NOTICE.md" "$startdir/../LICENSE" "$startdir/../VERSION" "$srcdir/repo/"
 }
 
@@ -47,6 +47,8 @@ package() {
     install -Dm755 bin/widgetdeck-doctor "$pkgdir/usr/bin/widgetdeck-doctor"
     install -Dm755 bin/widgetdeck-untis-setup "$pkgdir/usr/bin/widgetdeck-untis-setup"
     install -Dm755 bin/focus-timer "$pkgdir/usr/bin/focus-timer"
+    install -Dm644 share/widgetdeck.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/widgetdeck.svg"
+    install -Dm644 share/widgetdeck.desktop "$pkgdir/usr/share/applications/widgetdeck.desktop"
     install -Dm644 NOTICE.md "$pkgdir/usr/share/licenses/$pkgname/NOTICE.md"
     install -Dm644 LICENSES/MIT-MacShell.txt "$pkgdir/usr/share/licenses/$pkgname/MIT-MacShell.txt"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

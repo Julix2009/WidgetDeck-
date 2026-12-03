@@ -59,6 +59,8 @@ DE['qml/shell.qml is missing - is the script running from the repository?']='qml
 DE['updating the existing installation: %s']='vorhandene Installation wird aktualisiert: %s'
 DE['Program: %s']='Programm: %s'
 DE['Launcher: %s']='Starter: %s'
+DE['Your own app menu entry stays unchanged (%s)']='Dein eigener Eintrag im App-Menü bleibt unverändert (%s)'
+DE['App menu entry with icon: %s']='Eintrag im App-Menü mit Symbol: %s'
 DE['Update and check commands: %s, %s']='Update- und Prüfbefehl: %s, %s'
 DE['Focus timer command (for keybinds): %s']='Fokus-Timer-Befehl (für Tastenkürzel): %s'
 DE['%s is not in your PATH. Add it to your shell config (e.g. export PATH="$HOME/.local/bin:$PATH").']='%s ist nicht in deinem PATH. Füge es in deine Shell-Config ein (z. B. export PATH="$HOME/.local/bin:$PATH").'
