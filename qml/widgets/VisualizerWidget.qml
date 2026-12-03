@@ -46,7 +46,7 @@ Item {
     // bars / mirrored bars
     Item {
         anchors.fill: parent
-        visible: w.props.mode !== "line"
+        visible: w.props.mode !== "line" && w.props.mode !== "circle"
         Repeater {
             model: w.n
             delegate: Rectangle {
@@ -57,6 +57,36 @@ Item {
                 width: w.barW; height: bh; radius: w.barW / 2
                 y: w.props.mode === "mirror" ? (w.height - bh) / 2 : w.height - bh
                 color: w.colorAt(index)
+            }
+        }
+    }
+    // circle: the bars stand outward around a ring, the spectrum mirrored left / right (bass at the top, treble at the bottom), so it is symmetric
+    Item {
+        id: ring
+        anchors.fill: parent
+        visible: w.props.mode === "circle"
+        readonly property int m: 2 * w.n
+        readonly property real big: Math.min(width, height) / 2 - 2
+        readonly property real r0: big * 0.46                                    // radius of the ring the bars start on
+        readonly property real len: big - r0                                     // longest bar
+        readonly property real bw: Math.max(1.5, 2 * Math.PI * r0 / m * (1 - w.props.gap))
+        Rectangle {                                                              // the ring itself (stays visible in silence)
+            x: ring.width / 2 - width / 2; y: ring.height / 2 - height / 2
+            width: 2 * ring.r0 - ring.bw; height: width; radius: width / 2
+            color: "transparent"; border.width: Math.max(1, ring.bw * 0.45); border.color: w.style.accent; opacity: 0.35
+        }
+        Repeater {
+            model: ring.visible ? ring.m : 0
+            delegate: Rectangle {
+                required property int index
+                readonly property int li: index < w.n ? index : ring.m - 1 - index
+                readonly property real v: Math.max(0, Math.min(1, w.levels[li] || 0))
+                readonly property real bh: Math.max(ring.bw, v * ring.len)
+                x: ring.width / 2 - ring.bw / 2; y: ring.height / 2 - ring.r0 - bh
+                width: ring.bw; height: bh; radius: ring.bw / 2
+                color: w.colorAt(li)
+                antialiasing: true
+                transform: Rotation { origin.x: ring.bw / 2; origin.y: ring.r0 + bh; angle: (index + 0.5) * 360 / ring.m }
             }
         }
     }

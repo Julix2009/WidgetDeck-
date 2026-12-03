@@ -37,6 +37,14 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Speicher: Der Builder wird nur noch geladen, solange er geöffnet ist (LazyLoader). Geschlossen spart das rund 20 MB, geöffnet-und-wieder-geschlossen gibt es etwa 50 MB frei; Funktion und Aussehen bleiben gleich.
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
 
+## [1.5.6.0] - 2026-12-03
+
+### Hinzugefügt
+- Neues Widget „Laufwerke“: wie voll jedes eingehängte Laufwerk ist (Prozent wie bei `df`) und wie viel frei ist, als Balken oder Ringe (Pfeile in der Bibliothek, Vorschaukacheln in den Einstellungen). Ein Gerät erscheint nur einmal; Netzwerk- und Cloud-Laufwerke nur mit Schalter; `/boot` und `/efi` standardmäßig ausgeblendet; ab der Warnschwelle (Standard 90 %) in der Fehlerfarbe.
+- Neues Widget „Eigener Befehl“: zeigt die Ausgabe eines Shell-Befehls (`sh -c`, höchstens 30 s, 16 KB, Farbcodes entfernt, als reiner Text) und führt ihn alle N Sekunden neu aus; ein Klick führt ihn sofort aus, ein Fehlercode erscheint oben rechts. Titel, Festbreitenschrift, Zeilenumbruch und Textgröße einstellbar.
+- Musik-Visualizer: neue Darstellung „Kreis“ (Balken rundherum nach außen, links und rechts gespiegelt; bei Stille bleibt ein feiner Ring).
+- Neue Symbole „Laufwerk“ und „Terminal“.
+
 ## [1.5.4.4] - 2026-12-03
 
 ### Hinzugefügt

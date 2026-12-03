@@ -83,6 +83,27 @@ var TYPES = {
             { key: "poll_s", label: "Poll interval (seconds)", kind: "int", def: 30, min: 5, max: 600, step: 5 }
         ]
     },
+    disks: {
+        label: "Drives", desc: "How full your drives are, as bars or rings (df)", icon: "drive", size: [380, 240], file: "DisksWidget.qml",
+        props: [
+            { key: "layout", design: true, simple: true, label: "Display", kind: "choice", def: "bars", options: [["bars", "Bars"], ["rings", "Rings"]] },
+            { key: "show_network", simple: true, label: "Network and cloud drives", kind: "bool", def: false },
+            { key: "hide", label: "Hide mount points (comma-separated)", kind: "text", def: "/boot, /efi" },
+            { key: "warn_at", label: "Warning from (percent full)", kind: "int", def: 90, min: 50, max: 100, step: 1 },
+            { key: "poll_s", label: "Poll interval (seconds)", kind: "int", def: 60, min: 10, max: 3600, step: 10 }
+        ]
+    },
+    command: {
+        label: "Own command", desc: "Shows the output of a shell command and runs it again every few seconds; a click runs it at once", icon: "terminal", size: [420, 200], file: "CommandWidget.qml",
+        props: [
+            { key: "command", simple: true, label: "Command (sh -c)", kind: "text", def: "" },
+            { key: "title", simple: true, label: "Title", kind: "text", def: "" },
+            { key: "interval_s", simple: true, label: "Run every (seconds)", kind: "int", def: 60, min: 1, max: 86400, step: 1 },
+            { key: "mono", label: "Monospace font", kind: "bool", def: true },
+            { key: "wrap", label: "Wrap long lines", kind: "bool", def: false },
+            { key: "text_scale", label: "Text size", kind: "range", def: 0.9, min: 0.5, max: 3, step: 0.05 }
+        ]
+    },
     fastfetch: {
         label: "System", desc: "fastfetch-style overview: system, kernel, uptime, packages, CPU, GPU, memory, disk (needs fastfetch)", icon: "cpu", size: [560, 330], file: "FastfetchWidget.qml",
         props: [
@@ -224,7 +245,7 @@ var TYPES = {
         style: { bg_alpha: 0.45 },
         props: [
             { key: "bars", simple: true, label: "Number of bars", kind: "int", def: 32, min: 6, max: 96, step: 1 },
-            { key: "mode", simple: true, label: "Display", kind: "choice", def: "bars", options: [["bars", "Bars"], ["mirror", "Mirrored"], ["line", "Line"]] },
+            { key: "mode", simple: true, label: "Display", kind: "choice", def: "bars", options: [["bars", "Bars"], ["mirror", "Mirrored"], ["line", "Line"], ["circle", "Circle"]] },
             { key: "gradient", label: "Gradient", kind: "bool", def: true },
             { key: "color2", label: "Second colour (gradient)", kind: "color", def: "theme:secondary" },
             { key: "gap", label: "Spacing", kind: "range", def: 0.35, min: 0.05, max: 0.8, step: 0.01 },

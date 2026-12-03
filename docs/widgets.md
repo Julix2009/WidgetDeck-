@@ -6,7 +6,7 @@ Alle Widgets liegen auf demselben Glas-Panel. Frosted Glass (Milchglas), Liquid 
 
 Widgets mit zwei Größen haben im Builder die Knöpfe *Klein* und *Groß*. Das Aussehen eines Widgets (Glas-Stil, Regler, Farben) lässt sich mit *Stil kopieren* und *Stil einfügen* auf andere übertragen. Bei Liquid Glass gibt es außerdem die optionale *Kantenlinse* (*Linsenstärke*, *Kantenbiegung*, *Regenbogensaum*, *Linsen-Tönung*) und die Presets *Kristall* und *Wassertropfen*; bei Linsenstärke 0 bleibt alles wie zuvor. Alle anderen haben eine Standardgröße, die du über Breite und Höhe frei ändern kannst.
 
-Inhalt: [Uhr](#uhr--datum) · [CPU & RAM](#cpu--ram) · [Netzwerk](#netzwerk) · [Temperaturen](#temperaturen--lüfter) · [Uptime](#uptime--status) · [Luftqualität](#luftqualität) · [Wetter](#wetter) · [Wetter-Karte](#wetter-karte) · [Formel 1](#formel-1-inoffiziell) · [Fokus-Timer](#fokus-timer) · [To-do](#to-do) · [Schnellzugriff](#schnellzugriff) · [Musik](#musik) · [Stundenplan](#stundenplan-webuntis--untis-mobile) · [Schulfortschritt](#schulfortschritt) · [Songtext](#songtext) · [System-Info](#system-info-fastfetch) · [Visualizer](#musik-visualizer)
+Inhalt: [Uhr](#uhr--datum) · [CPU & RAM](#cpu--ram) · [Netzwerk](#netzwerk) · [Temperaturen](#temperaturen--lüfter) · [Uptime](#uptime--status) · [Luftqualität](#luftqualität) · [Wetter](#wetter) · [Wetter-Karte](#wetter-karte) · [Formel 1](#formel-1-inoffiziell) · [Fokus-Timer](#fokus-timer) · [To-do](#to-do) · [Schnellzugriff](#schnellzugriff) · [Musik](#musik) · [Stundenplan](#stundenplan-webuntis--untis-mobile) · [Schulfortschritt](#schulfortschritt) · [Songtext](#songtext) · [System-Info](#system-info-fastfetch) · [Visualizer](#musik-visualizer) · [Laufwerke](#laufwerke) · [Eigener Befehl](#eigener-befehl)
 
 ## Uhr & Datum
 
@@ -422,12 +422,53 @@ Audio-reaktive Balken. `cava` läuft über PipeWire (Quelle: Standard, einstellb
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
 | Anzahl Balken | `bars` | 32 | 6 – 96 |
-| Darstellung | `mode` | Balken | Balken / Gespiegelt / Linie |
+| Darstellung | `mode` | Balken | Balken / Gespiegelt / Linie / Kreis (Balken rundherum, links und rechts gespiegelt; am schönsten in einem quadratischen Widget) |
 | Farbverlauf | `gradient` | an | an / aus |
 | Zweite Farbe (Verlauf) | `color2` | theme:secondary | Farbe |
 | Abstand | `gap` | 0.35 | 0.05 – 0.8 |
 | Flüssigkeit (Bilder pro Sekunde) | `fps` | 30 | 20 / 30 / 45 / 60 (jedes Bild zeichnet das Widget neu: weniger = weniger CPU) |
 | Audioquelle (auto = Standard) | `source` | auto | Text |
+
+</details>
+
+## Laufwerke
+
+*Wie voll deine Laufwerke sind, als Balken oder Ringe (df).* Größe: Standard 380×240 (logische Pixel, Breite × Höhe).
+
+Zeigt für jedes eingehängte Laufwerk, wie voll es ist (Prozent wie bei `df`, also vom Platz, den Benutzer füllen können) und wie viel frei ist. Ein Gerät erscheint nur einmal, auch wenn es an mehreren Stellen eingehängt ist (btrfs-Subvolumes, Bind-Mounts). Netzwerk- und Cloud-Laufwerke (NFS, SMB, rclone und andere FUSE-Laufwerke) erscheinen nur mit dem Schalter. Ab der Warnschwelle wird ein Laufwerk in der Fehlerfarbe des Themes gezeigt. Das Widget liest nur lokale Systemdaten (`df`); passt nicht alles hinein, wird die Liste abgeschnitten (Ringe: so viele, wie nebeneinander passen).
+
+<details>
+<summary>Alle Einstellungen</summary>
+
+| Einstellung | Schlüssel | Standard | Werte |
+|---|---|---|---|
+| Darstellung | `layout` | Balken | Balken / Ringe |
+| Netzwerk- und Cloud-Laufwerke | `show_network` | aus | an / aus |
+| Einhängepunkte ausblenden (durch Komma getrennt) | `hide` | /boot, /efi | Text |
+| Warnung ab (Prozent voll) | `warn_at` | 90 | 50 – 100 |
+| Abfrage (Sekunden) | `poll_s` | 60 | 10 – 3600 |
+
+</details>
+
+## Eigener Befehl
+
+*Zeigt die Ausgabe eines Shell-Befehls und führt ihn alle paar Sekunden neu aus.* Größe: Standard 420×200 (logische Pixel, Breite × Höhe).
+
+Führt den eingetragenen Befehl mit `sh -c` aus (höchstens 30 Sekunden) und zeigt seine Ausgabe (stdout und stderr, Farbcodes entfernt, höchstens 16 KB) als reinen Text. Ein Klick auf das Widget führt den Befehl sofort aus. Endet der Befehl mit einem Fehlercode, steht „Fehler N“ oben rechts. Widgets mit gleichem Befehl und Intervall teilen sich einen Prozess. Beispiele: `uptime -p`, `checkupdates | wc -l`, `curl -s wttr.in/?format=3`.
+
+**Sicherheit:** Der Befehl läuft mit deinen Rechten. Er kommt nur aus deinen eigenen Einstellungen (`widgets.json`); übernimm keine Layout-Dateien von anderen, ohne die Befehle darin anzusehen.
+
+<details>
+<summary>Alle Einstellungen</summary>
+
+| Einstellung | Schlüssel | Standard | Werte |
+|---|---|---|---|
+| Befehl (sh -c) | `command` | leer | Text |
+| Titel | `title` | leer | Text |
+| Ausführen alle (Sekunden) | `interval_s` | 60 | 1 – 86400 |
+| Festbreitenschrift | `mono` | an | an / aus |
+| Lange Zeilen umbrechen | `wrap` | aus | an / aus |
+| Textgröße | `text_scale` | 0.9 | 0.5 – 3 |
 
 </details>
 
