@@ -14,7 +14,8 @@ Item {
     property bool missing: false            // cava is not installed
     readonly property int n: Math.max(2, Math.round(props.bars))
     readonly property int fps: Math.max(10, Math.min(60, Number(props.fps || 30)))        // frames per second of cava = redraws per second (every frame repaints the widget)
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
 
     function mix(c1, c2, t) {
         var a = D.hexRgb(c1), b = D.hexRgb(c2);

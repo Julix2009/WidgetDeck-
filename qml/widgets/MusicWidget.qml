@@ -32,7 +32,8 @@ Item {
     readonly property string skinFile: skinFiles[props.design] || ""
     readonly property bool forcePlain: D.plainDesign(R.TYPES.music, props)
     readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
-    readonly property bool live: Window.window !== null && Window.window.visible          // no animation work while the widget is not on screen
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered          // no animation work while the widget is not on screen
     function prevTrack() { noteSkip(-1); if (player) player.previous(); }
     function nextTrack() { noteSkip(1); if (player) player.next(); }
     function togglePlay() { if (player) player.togglePlaying(); }
@@ -55,7 +56,7 @@ Item {
         key: "mpris-skips"
         command: ["dbus-monitor", "--session", "type='method_call',interface='org.mpris.MediaPlayer2.Player'"]
         interval: 0
-        active: w.animOn && w.animStyle !== "crossfade"
+        active: w.live && w.animOn && w.animStyle !== "crossfade"
         onGot: line => {
             if (line.indexOf("member=Next") >= 0) w.noteSkip(1);
             else if (line.indexOf("member=Previous") >= 0) w.noteSkip(-1);

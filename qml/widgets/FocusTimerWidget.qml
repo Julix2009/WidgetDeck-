@@ -23,7 +23,8 @@ Item {
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || palette.primary || "#8ab4ff"
     readonly property bool liquid: style.mode === "liquid"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     // 0 = small layout, 1 = large layout, continuous while the size animates (everything below interpolates: no layout jumps, no scale transform)
     readonly property real u: Math.max(0, Math.min(1, (height - s(176)) / s(150)))
     readonly property real f: Math.max(0, Math.min(1, (u - 0.5) / 0.5))          // the large extras (dots, today, buttons)

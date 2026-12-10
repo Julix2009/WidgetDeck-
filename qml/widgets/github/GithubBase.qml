@@ -17,7 +17,8 @@ Item {
     function t(v) { return v * fs / 16; }                    // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     // one name for all GitHub widgets: config.json "github_user" (builder: Settings); props.user is only for previews ("demo")
     property int configRev: 0
     property var appConfig: ({})

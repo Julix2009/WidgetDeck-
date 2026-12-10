@@ -22,7 +22,8 @@ Item {
     function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("timetable/").toString().replace("file://", ""))
     readonly property string cachePath: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/widgetdeck/timetable.json"
 

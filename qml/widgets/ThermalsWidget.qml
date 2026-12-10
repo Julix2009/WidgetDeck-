@@ -22,7 +22,8 @@ Item {
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property color cAlt: palette.tertiary || Qt.lighter(cAcc, 1.4)
     readonly property color cErr: palette.error || "#ff8a80"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
 
     property var d: ({})

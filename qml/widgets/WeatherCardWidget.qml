@@ -26,7 +26,8 @@ Item {
     function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
     // 0 = small layout, 1 = large layout, continuous while the size animates (everything below interpolates: no layout jumps)
     // content size of the two ready-made sizes: small 344 x 184, large 484 x 304 (sizes minus the glass padding); a wide but low box stays small

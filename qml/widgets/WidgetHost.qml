@@ -10,6 +10,7 @@ GlassPanel {
     required property var theme              // ThemeStore (Matugen palette, colour sources)
     required property var cfg                // layout entry {id,type,x,y,w,h,style,props}
     property alias contentItem: ld.item
+    property bool covered: false            // a fullscreen window hides this widget (DesktopWidget): no animation, no polling
 
     // stable per-widget keys: the cfg object is replaced on every geometry change, these strings do not change - so the style / props /
     // peers bindings below are NOT re-evaluated while the widget is dragged
@@ -73,6 +74,7 @@ GlassPanel {
     // widgets that depend on config.json (location, units) re-fetch when it changes
     Binding { target: ld.item; property: "configRev"; value: host.store.dataRev; when: ld.item !== null && ld.item.configRev !== undefined }
     Binding { target: ld.item; property: "appConfig"; value: host.store.config; when: ld.item !== null && ld.item.appConfig !== undefined }
+    Binding { target: ld.item; property: "covered"; value: host.covered; when: ld.item !== null && ld.item.covered !== undefined }
     // plugin widgets: every Material role as hex, so no colour codes are needed (property var palette)
     Binding { target: ld.item; property: "palette"; value: host.theme.palette_(); when: ld.item !== null && ld.item.palette !== undefined }
 }

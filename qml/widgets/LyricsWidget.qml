@@ -18,7 +18,8 @@ Item {
     function s(v) { return v * Math.max(16, style.font_size || 16) / 16; }
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("lyrics/").toString().replace("file://", ""))
     readonly property bool centered: props.align === "center"
     // "text only": no glass behind the text - the text then always gets the fine dark shadow of Liquid Glass, so it stays readable on any wallpaper

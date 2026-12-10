@@ -30,7 +30,8 @@ Item {
     readonly property color cFg: style.fg || "#f2f4f8"
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property color cErr: palette.error || "#ff8a80"
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property bool liquid: style.mode === "liquid"
     readonly property string lang: I18n.lang
     readonly property bool twelve: M.use12h(props.time_format && props.time_format !== "auto" ? props.time_format : (appConfig && appConfig.time_format), Qt.locale().timeFormat(Locale.ShortFormat))

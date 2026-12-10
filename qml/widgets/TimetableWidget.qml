@@ -27,7 +27,8 @@ Item {
     readonly property color cCancel: palette.error || "#ff8a80"
     readonly property color cChange: "#7bd88f"          // substitution: semantic green
     readonly property color cExam: "#f2c94c"            // exam: semantic yellow
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("timetable/").toString().replace("file://", ""))
 
     // ---- data -------------------------------------------------------------------------------------------------------

@@ -26,7 +26,8 @@ Item {
     readonly property color cPing: props.color_ping || style.fg                                  // ping text (while it is fine)
     readonly property color cErr: props.color_error || palette.error || "#ff8a80"                // no connection, ping too high / missing
     readonly property color cDim: Qt.alpha(cFg, 0.62)
-    readonly property bool live: Window.window !== null && Window.window.visible
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
 
     // ---- data -----------------------------------------------------------------------------------------

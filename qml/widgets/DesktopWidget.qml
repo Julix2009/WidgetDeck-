@@ -80,6 +80,20 @@ PanelWindow {
     }
     Timer { id: rebuildTimer; interval: 400; onTriggered: win.recreate = false }
 
+    // A real fullscreen window (not a maximised one: gaps and the bar still show the desktop) on the workspace this monitor shows hides every widget:
+    // `covered` pauses their animations and polling. Delayed, so a short fullscreen flash does not restart everything.
+    readonly property bool fullscreenAbove: {
+        var mons = Hyprland.monitors.values, name = win.rec ? win.rec.name : "", i;
+        for (i = 0; i < mons.length; i++) if (mons[i].name === name) {
+            var ws = mons[i].activeWorkspace;
+            return !!ws && ws.hasFullscreen && ws.toplevels.values.some(function (t) { return t.wayland !== null && t.wayland.fullscreen; });
+        }
+        return false;
+    }
+    property bool covered: false
+    onFullscreenAboveChanged: if (fullscreenAbove) coverTimer.restart(); else { coverTimer.stop(); covered = false; }
+    Timer { id: coverTimer; interval: 1500; onTriggered: win.covered = true }
+
     WidgetHost {
         id: host
         x: win.pad; y: win.pad
@@ -87,5 +101,6 @@ PanelWindow {
         backend: win.backend; wall: monWall
         screenSize: win.screenSize
         padPx: win.pad
+        covered: win.covered
     }
 }
