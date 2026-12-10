@@ -74,7 +74,7 @@ SCAN="$(mktemp)"
 if "$SCRIPT_DIR/tools/secret-scan.sh" >"$SCAN" 2>&1; then ok "Secret-Scan sauber (Pfade, Tokens, Standort, persönliche Wörter)"; else fail "Secret-Scan hat etwas gefunden:"; sed 's/^/         /' "$SCAN"; fi
 rm -f "$SCAN"
 if command -v node >/dev/null 2>&1 && [ -f tools/snapengine-test.js ]; then
-    if node tools/snapengine-test.js 2>&1 | grep -q '^FAIL'; then fail "tools/snapengine-test.js: Tests schlagen fehl."; else ok "Raster-Tests bestanden"; fi
+    if grep -q '^FAIL' <<<"$(node tools/snapengine-test.js 2>&1)"; then fail "tools/snapengine-test.js: Tests schlagen fehl."; else ok "Raster-Tests bestanden"; fi
 fi
 grep -q '^## \[Unveröffentlicht\]' CHANGELOG.md || fail "CHANGELOG.md hat keine Überschrift '## [Unveröffentlicht]'."
 

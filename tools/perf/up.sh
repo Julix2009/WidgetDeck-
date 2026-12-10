@@ -14,14 +14,14 @@ if ! nested_alive; then
 fi
 make_wallpapers; install_stubs
 # the monitors: HEAD-1 is the one at the origin, the nested window's own output is switched off (it is only a window of your session)
-nh monitors | grep -q "^Monitor $MON " || nh output create headless "$MON" >/dev/null
+grep -q "^Monitor $MON " <<<"$(nh monitors)" || nh output create headless "$MON" >/dev/null
 nh keyword monitor "$MON,$MON_MODE,0x0,1" >/dev/null
 nh keyword monitor "WAYLAND-1,disable" >/dev/null 2>&1 || true
 if [ "$MONS" -ge 2 ]; then
-    nh monitors | grep -q "^Monitor HEAD-2 " || nh output create headless HEAD-2 >/dev/null
+    grep -q "^Monitor HEAD-2 " <<<"$(nh monitors)" || nh output create headless HEAD-2 >/dev/null
     nh keyword monitor "HEAD-2,2560x1440@60,2560x0,1" >/dev/null
 else
-    nh monitors | grep -q "^Monitor HEAD-2 " && nh output remove HEAD-2 >/dev/null || true
+    grep -q "^Monitor HEAD-2 " <<<"$(nh monitors)" && nh output remove HEAD-2 >/dev/null || true
 fi
 wait_ping 60 || { echo "the shell does not answer"; exit 1; }
 # the wallpaper daemon inside the nested session

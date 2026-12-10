@@ -98,7 +98,7 @@ if has sound; then
     prep; q setProp "$ID" sound false >/dev/null; q setProp "$ID" notify true >/dev/null; sleep 1; c0="$(chimes)"; ft start >/dev/null; want '.phase' short 60; sleep 1
     ok "sound off: no chime" "$([ "$(chimes)" = "$c0" ] && echo 1 || echo 0)" "+$(( $(chimes) - c0 ))"
     q setProp "$ID" sound true >/dev/null; q setProp "$ID" volume 30 >/dev/null; sleep 1; ft skip >/dev/null; ft start >/dev/null; want '.phase' short 60; sleep 1
-    ok "sound on, volume 30: the chime plays with volume 0.30" "$(tail -1 "$NB/audio.log" | grep -q -- '--volume=0.30' && echo 1 || echo 0)" "$(tail -1 "$NB/audio.log")"
+    ok "sound on, volume 30: the chime plays with volume 0.30" "$(grep -q -- '--volume=0.30' <<<"$(tail -1 "$NB/audio.log")" && echo 1 || echo 0)" "$(tail -1 "$NB/audio.log")"
     q setProp "$ID" volume 70 >/dev/null
 fi
 if has dnd; then
