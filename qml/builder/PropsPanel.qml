@@ -407,7 +407,15 @@ Item {
     Component { id: cSwitch; GSwitch { th: pp.th; label: I18n.tr(ed.p.label); checked: !!ed.val; onToggled: v => ed.set(v) } }
     Component { id: cChoice; GChoice { th: pp.th; label: I18n.tr(ed.p.label); options: ed.p.options; value: String(ed.val); onPicked: v => ed.set(v) } }
     Component { id: cColor; GThemeColor { th: pp.th; label: I18n.tr(ed.p.label); value: String(ed.val); defRole: String(ed.p.def).indexOf("theme:") === 0 ? String(ed.p.def).substring(6) : "primary"; onPicked: v => ed.set(v) } }
-    Component { id: cText; GField { th: pp.th; label: I18n.tr(ed.p.label); value: ed.val === undefined ? "" : String(ed.val); onEdited: v => ed.set(v) } }
+    // text: applied on Enter / focus lost (never half-typed: the own-command widget would run every keystroke), live: true props on every key
+    Component {
+        id: cText
+        GField {
+            th: pp.th; label: I18n.tr(ed.p.label); value: ed.val === undefined ? "" : String(ed.val)
+            onEdited: v => { if (ed.p.live === true) ed.set(v); }
+            onCommitted: v => { if (ed.p.live !== true && v !== value) ed.set(v); }
+        }
+    }
     Component {
         id: cFont
         Item {
