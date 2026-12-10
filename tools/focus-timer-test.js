@@ -70,6 +70,7 @@ rs = M.restore(saved, S, T0 + 1500000 + 3600000);
 ok('the phase ended while the shell was not running: counted once, silent, next phase paused', rs.event && rs.event.completed && rs.event.late && rs.event.phase === 'focus' && rs.state.phase === 'short' && !rs.state.running && rs.state.cycle === 1, rs);
 rs = M.restore(JSON.parse(JSON.stringify(M.start(M.fresh(SA), T0))), SA, T0 + 1500000 + 3000);
 ok('same with auto-next on: also paused (nobody was there)', rs.event.late && !rs.state.running && rs.state.remainingMs === 300000, rs.state);
+ok('a late end is reported with the time it really ended (it is booked on that day)', rs.event.endedAt > 0 && rs.event.endedAt < T0 + 9e9 && M.finish(M.start(M.fresh(S), T0), S, T0 + 9e9).event.endedAt === T0 + 1500000, rs.event);
 rs = M.restore(JSON.parse(JSON.stringify(M.pause(M.start(M.fresh(S), T0), T0 + 300000))), S, T0 + 99999999);
 ok('a paused timer stays as it was (days later)', !rs.state.running && rs.state.remainingMs === 1200000 && !rs.event, rs);
 rs = M.restore(saved, S, T0 - 7 * 86400000);

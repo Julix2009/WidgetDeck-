@@ -22,7 +22,7 @@ Item {
     function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     function t(v) { return v * fs / 16; }                    // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
-    readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
+    readonly property color cAcc: style.accent || palette.primary || "#8ab4ff"
     readonly property color cIcon: props.icon_color ? props.icon_color : cAcc            // header icon (and the demo drawings)
     readonly property bool showTitle: props.show_title !== false                       // the "QUICK APPS" text next to the header icon
     readonly property bool names: props.show_names !== false                           // the app names under the icons

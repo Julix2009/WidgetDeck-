@@ -21,7 +21,9 @@ Item {
         property color fill: f.cPlate
         property color edge: f.cAcc
         property int n: f.petals
-        rotation: f.w.props.spin === true ? (f.w.now.getSeconds() * 6) / f.n : 0
+        // counted over n minutes (= one full turn), not per minute: at :00 the old way jumped 6/n degrees short of a petal back to 0
+        // and the Shortest animation turned the plate backwards; now the wrap is 360 -> 0, which Shortest takes as a step forward
+        rotation: f.w.props.spin === true ? (Math.floor(f.w.now.getTime() / 1000) % (60 * f.n)) * 6 / f.n : 0
         Behavior on rotation { enabled: f.w.props.spin === true; RotationAnimation { duration: 900; direction: RotationAnimation.Shortest } }
         onFillChanged: requestPaint()
         onEdgeChanged: requestPaint()

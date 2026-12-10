@@ -22,7 +22,7 @@ Item {
     function s(v) { return v * Math.max(1, k); }           // layout: never tighter than at the default size
     function t(v) { return v * k; }                        // fonts
     readonly property color cFg: style.fg || "#f2f4f8"
-    readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
+    readonly property color cAcc: style.accent || palette.primary || "#8ab4ff"
     function faded(a) { return Qt.rgba(cFg.r, cFg.g, cFg.b, a); }
 
     readonly property var items: demo ? [{ id: "a", text: I18n.tr("Water the plants"), done: false }, { id: "b", text: I18n.tr("Answer the e-mail"), done: false },
@@ -135,7 +135,7 @@ Item {
             anchors { left: parent.left; leftMargin: w.s(14); verticalCenter: parent.verticalCenter }
             visible: input.text === ""
             wstyle: w.style; font.pixelSize: w.t(14); opacity: 0.5
-            text: I18n.tr("New task …")
+            text: !w.demo && w.svc.full ? I18n.trf("The list is full (%1 tasks).", M.MAX_ITEMS) : I18n.tr("New task …")
         }
     }
 }

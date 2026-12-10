@@ -748,6 +748,7 @@ var de = {
  "todo.json cannot be read. It is left untouched.": "todo.json ist nicht lesbar. Die Datei bleibt unverändert.",
  "Nothing to do.": "Nichts zu tun.",
  "New task …": "Neue Aufgabe …",
+ "The list is full (%1 tasks).": "Die Liste ist voll (%1 Aufgaben).",
  "Quick apps": "Schnellzugriff",
  "Start up to six programs with one click; the size follows the number of apps": "Bis zu sechs Programme mit einem Klick starten; die Größe folgt der Anzahl",
  "Add apps": "Apps hinzufügen",

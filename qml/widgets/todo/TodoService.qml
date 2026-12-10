@@ -18,6 +18,7 @@ Singleton {
     property bool broken: false
     property string lastText: ""
     readonly property int openCount: M.openCount(items)
+    readonly property bool full: M.isFull(items)
 
     function newId() { return "t" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
     function apply(next) {

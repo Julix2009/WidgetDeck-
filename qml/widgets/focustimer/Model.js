@@ -7,7 +7,7 @@
 //          lengthMs = full length of this phase as it was entered (a changed setting does not change what is booked afterwards)
 //          cycle = focus sessions completed in the current set (the dots); a set ends with the long break
 // settings { focus_min, short_min, long_min, cycles, auto_next, debug_fast }   (debug_fast: phases of seconds for testing)
-// events   what happened, for the service (stats, sound, notification): { completed, phase, next, late, seconds }
+// events   what happened, for the service (stats, sound, notification): { completed, phase, next, late, seconds, endedAt }
 
 var PHASES = ["focus", "short", "long"];
 var GRACE_MS = 15000;                          // a phase that ended more than this ago while nobody was looking is "missed": silent, next phase paused
@@ -64,7 +64,7 @@ function finish(st, settings, now) {
     var nx = following(st, settings, true);
     var auto = cleanSettings(settings).auto_next && !late;
     var secs = st.phase === "focus" ? Math.round((st.lengthMs > 0 ? st.lengthMs : durationMs(settings, "focus")) / 1000) : 0;
-    return { state: enter(st, settings, nx, auto, now), event: { completed: true, phase: st.phase, next: nx.phase, late: late, seconds: secs } };
+    return { state: enter(st, settings, nx, auto, now), event: { completed: true, phase: st.phase, next: nx.phase, late: late, seconds: secs, endedAt: st.endsAt > 0 ? st.endsAt : now } };
 }
 // is it time? (the service asks on every wake-up and on every second of a visible widget)
 function due(st, now) { return st.running && now >= st.endsAt; }
@@ -74,7 +74,7 @@ function restore(raw, settings, now) {
     var st = fresh(settings), ev = null;
     try {
         if (raw && raw.v === 1 && PHASES.indexOf(raw.phase) >= 0) {
-            st = { v: 1, phase: raw.phase, cycle: Math.max(0, Math.min(11, Math.round(Number(raw.cycle) || 0))), running: raw.running === true,
+            st = { v: 1, phase: raw.phase, cycle: Math.max(0, Math.min(12, Math.round(Number(raw.cycle) || 0))), running: raw.running === true,
                    endsAt: Number(raw.endsAt) || 0, remainingMs: Number(raw.remainingMs) || 0 };
             var full = Number(raw.lengthMs) > 0 ? Math.min(Number(raw.lengthMs), 180 * 60000) : durationMs(settings, st.phase);
             st.lengthMs = full;

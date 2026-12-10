@@ -1,9 +1,12 @@
 .pragma library
-// To-do list logic (no UI, no files), tested by tools/todo-test.js. An item is { id, text, done }. Every function returns a NEW array.
+// To-do list logic (no UI, no files), tested by tools/todo-test.js. An item is { id, text, done } plus any fields another tool wrote into
+// todo.json (they are kept). Every function returns a NEW array.
+// The limits only apply to what is ADDED here: a longer list or text from the file is kept as it is (never cut down when saving).
 
 var MAX_ITEMS = 200, MAX_TEXT = 300;
 
-function cleanText(t) { return String(t === undefined || t === null ? "" : t).replace(/\s+/g, " ").trim().slice(0, MAX_TEXT); }
+function oneLine(t) { return String(t === undefined || t === null ? "" : t).replace(/\s+/g, " ").trim(); }
+function cleanText(t) { return oneLine(t).slice(0, MAX_TEXT); }
 
 // the saved file: { v: 1, items: [...] }. An empty file is an empty list; anything else that cannot be read gives null (the file is then left alone).
 function parse(text) {
@@ -12,15 +15,15 @@ function parse(text) {
     try { o = JSON.parse(text); } catch (e) { return null; }
     if (!o || !Array.isArray(o.items)) return null;
     var out = [], seen = {};
-    for (var i = 0; i < o.items.length && out.length < MAX_ITEMS; i++) {
+    for (var i = 0; i < o.items.length; i++) {
         var it = o.items[i];
         if (!it || typeof it !== "object") continue;
-        var t = cleanText(it.text);
+        var t = oneLine(it.text);
         if (t === "") continue;
         var id = typeof it.id === "string" && it.id !== "" ? it.id : "t" + i;
         while (seen[id]) id += "x";
         seen[id] = true;
-        out.push({ id: id, text: t, done: it.done === true });
+        out.push(Object.assign({}, it, { id: id, text: t, done: it.done === true }));
     }
     return out;
 }
@@ -31,7 +34,8 @@ function add(items, text, id) {
     if (t === "" || items.length >= MAX_ITEMS) return items;
     return items.concat([{ id: id, text: t, done: false }]);
 }
-function toggle(items, id) { return items.map(function (it) { return it.id === id ? { id: it.id, text: it.text, done: !it.done } : it; }); }
+function toggle(items, id) { return items.map(function (it) { return it.id === id ? Object.assign({}, it, { done: !it.done }) : it; }); }
+function isFull(items) { return items.length >= MAX_ITEMS; }
 function remove(items, id) { return items.filter(function (it) { return it.id !== id; }); }
 function removeDone(items) { return items.filter(function (it) { return !it.done; }); }
 function openCount(items) { return items.filter(function (it) { return !it.done; }).length; }

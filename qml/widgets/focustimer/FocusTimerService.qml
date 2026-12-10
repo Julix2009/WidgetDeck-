@@ -75,7 +75,7 @@ Singleton {
 
     function handleEvent(ev) {
         if (!ev) return;
-        if (ev.completed && ev.seconds > 0) addSession(ev.seconds);
+        if (ev.completed && ev.seconds > 0) addSession(ev.seconds, ev.endedAt);
         if (!ev.completed) return;                                   // skipped: nothing to announce
         if (ev.late) { if (notifyOn) announce(ev, false); return; }  // it ended while nobody was looking: one quiet notice, no sound
         if (soundOn) playChime();
@@ -137,7 +137,8 @@ Singleton {
         if (t === lastStatsText) return;
         lastStatsText = t; statsFile.setText(t);
     }
-    function addSession(seconds) { saveStats(M.addSession(stats, M.dateKey(new Date()), seconds)); }
+    // booked on the day the phase ENDED (a computer that slept over midnight notices it a day later)
+    function addSession(seconds, endedAt) { saveStats(M.addSession(stats, M.dateKey(new Date(endedAt || now())), seconds)); }
     FileView {
         id: statsFile
         path: svc.storeReady ? svc.dir + "/focus-stats.json" : ""

@@ -21,7 +21,7 @@ Item {
     readonly property real fs: style.font_size || 16
     function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
-    readonly property color cAcc: palette.primary || style.accent || "#8ab4ff"
+    readonly property color cAcc: style.accent || palette.primary || "#8ab4ff"
     readonly property bool liquid: style.mode === "liquid"
     readonly property bool live: Window.window !== null && Window.window.visible
     // 0 = small layout, 1 = large layout, continuous while the size animates (everything below interpolates: no layout jumps, no scale transform)
@@ -35,7 +35,7 @@ Item {
     Connections { target: w.svc; function onRevChanged() { w.now = Date.now(); } }
     onLiveChanged: if (live) now = Date.now()
     readonly property real rem: svc.running ? Math.max(0, svc.endsAt - now) : Math.max(0, svc.remainingMs)
-    readonly property real full: M.durationMs(svc.settings, svc.phase)
+    readonly property real full: svc.st.lengthMs > 0 ? svc.st.lengthMs : M.durationMs(svc.settings, svc.phase)      // the phase keeps the length it was started with
     readonly property real frac: full > 0 ? Math.max(0, Math.min(1, rem / full)) : 0
     readonly property string phase: svc.phase
     readonly property color phaseTarget: phase === "short" ? (palette.tertiary || Qt.lighter(cAcc, 1.25)) : phase === "long" ? (palette.secondary || Qt.darker(cAcc, 1.25)) : cAcc
@@ -65,7 +65,7 @@ Item {
         visible: opacity > 0.02; opacity: w.f * 0.8
         anchors { right: parent.right } y: 0; height: w.s(22); verticalAlignment: Text.AlignVCenter
         wstyle: w.style; font.pixelSize: w.fs * 0.68; font.bold: true; font.letterSpacing: 1.2
-        text: !svc.running && (w.rem < w.full || svc.cycle > 0) ? I18n.tr("Paused").toUpperCase() : ""
+        text: !svc.running && w.rem < w.full ? I18n.tr("Paused").toUpperCase() : ""
     }
 
     // ---- the ring with the time in it (a click starts / pauses)
