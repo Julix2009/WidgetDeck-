@@ -10,7 +10,6 @@
 #   jq curl iproute2 iputils   data widgets (network, weather, air quality, system status) and the config handling
 #   adwaita-fonts         "Adwaita Sans", the preferred UI font (without it the next installed font is used: Inter, Cantarell, Noto Sans ...)
 #   networkmanager        nmcli: Wi-Fi name / signal in the network widget (optional)
-#   playerctl             skip direction in the music widget (optional)
 #   cava                  the audio visualizer widget (optional)
 #   fastfetch             the system info widget (optional)
 #   matugen               colours that follow the wallpaper (optional; without it the fixed default palette is used)
@@ -18,12 +17,12 @@
 # Icons are drawn by WidgetDeck itself (qml/core/Icons.js): no icon font and no icon theme is needed.
 PKGS_REQUIRED=(quickshell qt6-declarative qt6-wayland qt6-shadertools jq curl iproute2 iputils)
 PKGS_RECOMMENDED=(adwaita-fonts)
-PKGS_OPTIONAL=(networkmanager playerctl cava fastfetch matugen python python-gobject zbar libsecret)
+PKGS_OPTIONAL=(networkmanager cava fastfetch matugen python python-gobject zbar libsecret)
 declare -A PKG_WHY=(
     [quickshell]="shell runtime" [qt6-declarative]="QtQuick" [qt6-wayland]="Wayland plugin for Qt" [qt6-shadertools]="qsb (Liquid Glass shaders)"
     [jq]="JSON in the data widgets and config" [curl]="weather / air quality" [iproute2]="network widget (ip)" [iputils]="network widget (ping)"
     [adwaita-fonts]="preferred UI font"
-    [networkmanager]="Wi-Fi name and signal (nmcli)" [playerctl]="music widget: skip direction" [cava]="visualizer widget" [fastfetch]="system info widget" [matugen]="colours from the wallpaper"
+    [networkmanager]="Wi-Fi name and signal (nmcli)" [cava]="visualizer widget" [fastfetch]="system info widget" [matugen]="colours from the wallpaper"
     [python]="timetable and Formula 1 widgets: data helpers" [python-gobject]="icon in the system tray" [zbar]="timetable widget: reads the QR code" [libsecret]="timetable widget: keyring (secret-tool)"
 )
 
