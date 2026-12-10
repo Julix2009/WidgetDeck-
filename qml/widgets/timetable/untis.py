@@ -300,18 +300,15 @@ def auth_failed():
 
 def fetch_lock():
     """One fetch at a time (timetable widget, school progress, several monitors): two logins at once would send the same one-time
-    code twice, and some servers lock the account for that. -> (open lock file or None, True when another fetch had to be waited for)"""
+    code twice, and some servers lock the account for that.
+    -> the open lock file (keep it), or None"""
     try:
         os.makedirs(CACHE_DIR, mode=0o700, exist_ok=True)
         f = open(os.path.join(CACHE_DIR, "timetable.lock"), "a")
     except OSError:
-        return None, False
-    try:
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return f, False
-    except OSError:
-        fcntl.flock(f, fcntl.LOCK_EX)                         # the other fetch ends after at most a few TIMEOUTs
-        return f, True
+        return None
+    fcntl.flock(f, fcntl.LOCK_EX)                             # another fetch ends after at most a few TIMEOUTs
+    return f
 
 
 def cmd_fetch():
@@ -319,10 +316,10 @@ def cmd_fetch():
     if secret is None:
         return out("unconfigured")
     t0 = time.time()
-    lock, waited = fetch_lock()
+    lock = fetch_lock()                                       # noqa: F841  (held until the process ends)
     cached = read_cache()
-    if waited and cached and cached.get("fetched", 0) >= t0 - 5:
-        return out("ok", cached)                              # the fetch we waited for just got fresh data: no second login
+    if cached and t0 - 5 <= cached.get("fetched", 0) <= time.time() + 1:
+        return out("ok", cached)                              # another fetch just got fresh data (we waited for it, or it ended a moment ago)
     if auth_hold()[1] > 0:
         return out("expired", cached)
     try:

@@ -11,7 +11,9 @@ check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "got '$2', wanted '$3'
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/key.pem" -out "$T/cert.pem" -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null
 printf '{"server":"localhost:%s","school":"testschule","user":"test.user","key":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"}\n' "$PORT" > "$T/secret.json"; chmod 600 "$T/secret.json"
 export WIDGETDECK_UNTIS_FILE="$T/secret.json" WIDGETDECK_UNTIS_CAFILE="$T/cert.pem" XDG_CACHE_HOME="$T/cache" UNTIS_MOCK_LOGINS="$T/logins"
-start() { [ -n "$MPID" ] && kill "$MPID" 2>/dev/null; wait "$MPID" 2>/dev/null; python3 "$MOCK" "$PORT" "$T/cert.pem" "$T/key.pem" "$1" >"$T/mock.log" 2>&1 & MPID=$!; sleep 1; }
+# the client takes data that is only a few seconds old from the cache: make it old, so the next fetch asks the server
+age() { local f="$T/cache/widgetdeck/timetable.json"; [ -f "$f" ] || return 0; jq -c '.fetched = 0' "$f" > "$T/aged" && cat "$T/aged" > "$f"; }
+start() { age; [ -n "$MPID" ] && kill "$MPID" 2>/dev/null; wait "$MPID" 2>/dev/null; python3 "$MOCK" "$PORT" "$T/cert.pem" "$T/key.pem" "$1" >"$T/mock.log" 2>&1 & MPID=$!; sleep 1; }
 st() { python3 -I "$CLIENT" fetch | jq -r .state; }
 python3 -I -B -c "
 import importlib.util
@@ -28,12 +30,14 @@ start revoked;  check "revoked key -> expired, cache kept" "$(python3 -I "$CLIEN
 check "verify auth" "$(python3 -I "$CLIENT" verify)" auth
 start ok;       check "after a refused login no new attempt for a while" "$(st)" expired
 rm -f "$T/cache/widgetdeck/timetable-auth.json"; check "hold removed (what the setup does) -> logs in again" "$(st)" ok
-: > "$T/logins"
+age; : > "$T/logins"
 pids=""; for i in 1 2 3; do python3 -I "$CLIENT" fetch | jq -r .state > "$T/par.$i" & pids="$pids $!"; done
 # shellcheck disable=SC2086  # word splitting of the pid list is wanted
 wait $pids
 check "three fetches at once -> all ok" "$(cat "$T"/par.* | sort -u | tr -d '\n')" ok
 check "three fetches at once -> one login (the others wait and take its result)" "$(wc -l < "$T/logins")" 1
+check "a fetch right after that -> ok" "$(st)" ok
+check "a fetch right after that -> still one login (the same one-time code is not sent again)" "$(wc -l < "$T/logins")" 1
 check "no temporary cache files left" "$(find "$T/cache/widgetdeck" -name '*.tmp' | wc -l)" 0
 python3 -I -B -c "
 import importlib.util
