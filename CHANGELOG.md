@@ -24,11 +24,6 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Liquid Glass: optionale „Kantenlinse“ (Stärke, Kantenbiegung, Regenbogensaum, Tönung) – der Rand biegt den Hintergrund wie ein Wassertropfen; neue Presets „Crystal“ und „Water drop“. Ältere Widgets bleiben unverändert (Stärke 0).
 
 ### Geändert
-- Einheitliche Namen der Widget-Einstellungen in `widgets.json`: `design` und `design_glass` (vorher `clock_style`, `skin`, `layout`, `mode`, `clock_glass`, `skin_glass`), `poll_s` (vorher `interval` in ms und `interval_s`), `warn_at`, `text_scale`, `time_pattern` / `date_pattern`, `period`, `debug_weather`. Alte Dateien werden beim ersten Start umgeschrieben, die alte bleibt als `widgets.json.v3-backup-…` liegen; alte Namen in Tastenkürzeln und Skripten (`setProp`) gelten weiter.
-- Liegt ein Fenster im echten Vollbild über den Widgets, pausieren Animationen, `cava` und Abfragen auf diesem Monitor.
-- Builder: Es erscheinen nur noch Optionen, die im gewählten Design wirken (Uhr, Musik, Formel 1, Visualizer); Steuerung, Fortschritt und Cover-Farben lassen sich jetzt auch in den anderen Musik-Stilen schalten. Ein Klick auf eine Design-Kachel bringt die passende Größe mit. CPU & RAM, Temperaturen und Visualizer zeigen ihre Darstellung als Kacheln. „Stil kopieren“ nimmt den Schalter „Box hinter dem Widget“ mit. Beim Timer steht dabei, dass die Optionen für alle gelten.
-- Nur noch Ort, Einheiten und Sprache lösen neue Abrufe aus, nicht mehr jede gespeicherte Einstellung.
-- `playerctl` ist keine Abhängigkeit mehr.
 - Widgets nach jedem Start zu groß – die eigentliche Ursache: Eine vererbte Variable `QT_SCALE_FACTOR` (zum Beispiel 1.4 von einer anderen Quickshell-Leiste) vergrößerte alle Widgets um diesen Faktor (1,25 × 1,4 = 1,75). Der Starter `widgetdeck` entfernt `QT_SCALE_FACTOR`, `QT_SCREEN_SCALE_FACTORS` und `QT_AUTO_SCREEN_SCALE_FACTOR` jetzt vor dem Start (mit `WIDGETDECK_KEEP_QT_SCALE=1` bleiben sie).
 - Widgets nach dem Boot zu groß (weitere Härtung): Die Selbst-Neustarts waren im Boot-Moment nach 30 Sekunden aufgebraucht, obwohl der Bildschirm erst später stabil wurde. Jetzt sind es bis zu 8 Neustarts innerhalb von 10 Minuten (mindestens 25 Sekunden Abstand); behalten Fenster trotz neu erzeugter Oberfläche die falsche Skalierung, fordern sie ebenfalls einen Neustart an.
 - Widgets nach dem Start zu groß (Fortsetzung): Direkt nach dem Boot kann Qt einen veralteten Bildschirm melden (z. B. 1463×914, also Skalierung 1,75) während Hyprland längst 1,25 hat. WidgetDeck prüft jetzt, ob Größe und Skalierung zu den Angaben von hyprctl passen, veröffentlicht widersprüchliche Daten nie (so wird auch das gespeicherte Layout nicht verfälscht) und startet sich nach 8 Sekunden Widerspruch selbst neu, höchstens zweimal innerhalb von 5 Minuten.
@@ -41,6 +36,15 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - README und Widget-Dokumentation auf den aktuellen Stand gebracht (Version, Schulfortschritt, Kantenlinse und Presets, Stil kopieren und einfügen, Builder wird nur bei Bedarf geladen); Bilder unverändert.
 - Speicher: Der Builder wird nur noch geladen, solange er geöffnet ist (LazyLoader). Geschlossen spart das rund 20 MB, geöffnet-und-wieder-geschlossen gibt es etwa 50 MB frei; Funktion und Aussehen bleiben gleich.
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
+
+## [1.6.0.0] - 2026-12-10
+
+### Geändert
+- Einheitliche Namen der Widget-Einstellungen in `widgets.json`: `design` und `design_glass` (vorher `clock_style`, `skin`, `layout`, `mode`, `clock_glass`, `skin_glass`), `poll_s` (vorher `interval` in ms und `interval_s`), `warn_at`, `text_scale`, `time_pattern` / `date_pattern`, `period`, `debug_weather`. Alte Dateien werden beim ersten Start umgeschrieben, die alte bleibt als `widgets.json.v3-backup-…` liegen; alte Namen in Tastenkürzeln und Skripten (`setProp`) gelten weiter.
+- Liegt ein Fenster im echten Vollbild über den Widgets, pausieren Animationen, `cava` und Abfragen auf diesem Monitor.
+- Builder: Es erscheinen nur noch Optionen, die im gewählten Design wirken (Uhr, Musik, Formel 1, Visualizer); Steuerung, Fortschritt und Cover-Farben lassen sich jetzt auch in den anderen Musik-Stilen schalten. Ein Klick auf eine Design-Kachel bringt die passende Größe mit. CPU & RAM, Temperaturen und Visualizer zeigen ihre Darstellung als Kacheln. „Stil kopieren“ nimmt den Schalter „Box hinter dem Widget“ mit. Beim Timer steht dabei, dass die Optionen für alle gelten.
+- Nur noch Ort, Einheiten und Sprache lösen neue Abrufe aus, nicht mehr jede gespeicherte Einstellung.
+- `playerctl` ist keine Abhängigkeit mehr.
 
 ### Behoben
 - Eigener Befehl: Beim Tippen in den Einstellungen wurde jeder Zwischenstand ausgeführt (auf dem Weg zu `rm -rf ~/build` also `rm -rf ~`). Textfelder in den Widget-Einstellungen gelten jetzt erst bei Enter oder beim Verlassen des Felds; nur reine Anzeige-Texte (Titel, Zeit- und Datumsformat) wirken sofort.
