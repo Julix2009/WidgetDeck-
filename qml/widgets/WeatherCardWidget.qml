@@ -8,6 +8,7 @@ import QtQuick.Window
 import Quickshell
 import Quickshell.Io
 import "../core"
+import "../core/When.js" as When
 import "weathercard"
 import "weathercard/Model.js" as M
 
@@ -92,7 +93,7 @@ Item {
         var n = [I18n.tr("Sunday"), I18n.tr("Monday"), I18n.tr("Tuesday"), I18n.tr("Wednesday"), I18n.tr("Thursday"), I18n.tr("Friday"), I18n.tr("Saturday")][M.weekday(date)];
         return n ? n : date;
     }
-    readonly property string asOf: has && m.stale && m.fetched > 0 ? Qt.formatTime(new Date(m.fetched * 1000), twelve ? "h:mm AP" : "HH:mm") : ""
+    readonly property string asOf: has && m.stale && m.fetched > 0 ? When.stamp(m.fetched, new Date(), twelve, I18n.lang) : ""
 
     // ---- animation clock: runs only while the card is visible, animations are on and there is something to show --------------
     readonly property int level: props.animations === "off" ? 0 : (props.animations === "full" ? 2 : 1)

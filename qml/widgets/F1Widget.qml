@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import "../core"
+import "../core/When.js" as When
 import "f1"
 import "f1/Model.js" as M
 
@@ -15,7 +16,6 @@ Item {
     property var props: ({})
     property real innerRadius: 8
     property var palette: ({})
-    property int configRev: 0
     property var appConfig: ({})
 
     readonly property real fs: style.font_size || 16
@@ -57,7 +57,6 @@ Item {
     onWantsDataChanged: F1Data.watch(wantsData)
     Component.onCompleted: { if (wantsData) F1Data.watch(true); }
     Component.onDestruction: if (wantsData) F1Data.watch(false)
-    onConfigRevChanged: if (live && !demoOn) F1Data.refresh()
 
     property date now: new Date()
     readonly property var st: M.stateOf(fd, now)
@@ -77,7 +76,7 @@ Item {
     }
     readonly property var race: shown.race || null
     readonly property var raceT: race ? M.raceStart(race) : null
-    readonly property var target: shown.kind === "upcoming" ? raceT : (shown.kind === "running" ? raceT : null)
+    readonly property var target: (shown.kind === "upcoming" || shown.kind === "running") && raceT && raceT > now ? raceT : null
     readonly property var nextSession: { var l = shown.sessions || []; for (var i = 0; i < l.length; i++) if (l[i].state === "next") return l[i]; return null; }
     readonly property var circuit: race && props.show_track !== false ? F1Data.circuit(race.circuitId) : null
     readonly property bool hasTrack: !!circuit && shown.kind !== "seasonend" && shown.kind !== "empty"
@@ -167,8 +166,15 @@ Item {
     }
     readonly property string countryText: race ? M.countryName(race.country, lang) : ""
     readonly property string flagText_: race && emojiOk ? M.flag(race.country) : ""      // no emoji font: no flag (the country is spelled out anyway)
-    readonly property string asOf: fd && fd.checked ? Qt.formatTime(new Date(fd.checked * 1000), twelve ? "h:mm AP" : "HH:mm") : ""
+    readonly property string asOf: fd && fd.checked ? When.stamp(fd.checked, now, twelve, lang) : ""
     readonly property bool offline: !demoOn && fd && fd.state === "ok" && fd.stale === true
+
+    // the two lines the designs show instead of / under the countdown: what is going on right now, and where the data comes from
+    readonly property string stateLine: shown.kind === "running" ? I18n.tr("Live now") + (shown.running ? " · " + sessionName(shown.running.key) : "")
+        : shown.kind === "finished" ? I18n.tr("Race finished") : shown.kind === "cancelled" ? I18n.tr("Cancelled") : shown.kind === "seasonend" ? I18n.tr("Season finished")
+        : (shown.kind === "upcoming" && !target ? I18n.tr("Time open") : "")
+    readonly property color stateTint: shown.kind === "cancelled" ? cErr : cAcc
+    readonly property string noteLine: demoOn ? I18n.tr("Demo data (invented)") : (offline && asOf !== "" ? I18n.tr("As of") + " " + asOf : "")
 
     // ================================================================================== content ==================================================================================
     Loader {

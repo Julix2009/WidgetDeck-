@@ -55,7 +55,7 @@ Item {
                     width: tag.implicitWidth + s.u * 3.4; height: s.u * 4.6; radius: height / 2; color: "#e10600"
                     T { id: tag; anchors.centerIn: parent; text: "F1"; font.weight: Font.Black; font.italic: true; font.pixelSize: s.u * 2.8 }
                 }
-                T { anchors.verticalCenter: parent.verticalCenter; text: s.host.race ? I18n.trf("Round %1 of %2", s.host.race.round, s.host.fd.total || s.host.fd.races.length) : ""; color: "#9ea1ab"; font.weight: Font.DemiBold; font.pixelSize: s.u * 2.7 }
+                T { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, stub.x - s.u * 21); text: s.host.race ? I18n.trf("Round %1 of %2", s.host.race.round, s.host.fd.total || s.host.fd.races.length) + (s.host.noteLine !== "" ? " · " + s.host.noteLine : "") : ""; color: "#9ea1ab"; font.weight: Font.DemiBold; font.pixelSize: s.u * 2.7 }
             }
             Column {
                 y: s.u * 6.4; width: parent.width
@@ -69,7 +69,7 @@ Item {
                     model: s.host.raceT ? [
                         { l: I18n.tr("Date"), v: s.host.dt(s.host.raceT), w: 0.36 },
                         { l: I18n.tr("Start"), v: s.host.tm(s.host.raceT), w: 0.23 },
-                        { l: I18n.tr("In"), v: s.host.target ? s.host.remaining(s.host.target) : "–", w: 0.41 }
+                        s.host.target && s.host.shown.kind !== "running" ? { l: I18n.tr("In"), v: s.host.remaining(s.host.target), w: 0.41 } : { l: I18n.tr("Now"), v: (s.host.shown.running ? s.host.sessionName(s.host.shown.running.key) : s.host.stateLine) || "–", w: 0.41 }
                     ] : []
                     delegate: Rectangle {
                         required property var modelData

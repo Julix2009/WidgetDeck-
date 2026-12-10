@@ -18,7 +18,11 @@ Item {
         width: parent.width
         spacing: s.px * 0.06
         GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; font.bold: true; font.pixelSize: Math.max(11, Math.min(s.px * 0.24, s.width * 0.065)); font.letterSpacing: 1.5; font.capitalization: Font.AllUppercase; color: s.host.cAcc; text: s.host.race ? M.raceName(s.host.race.name, s.host.lang) : "" }
+        // no countdown (the race runs, is over, cancelled ...): what is going on, in its place; next to a countdown only a running session is worth a line
+        GText { visible: text !== ""; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; wstyle: s.host.tstyle; font.weight: Font.Black
+                font.pixelSize: s.segs.length > 0 ? Math.max(10, Math.min(s.px * 0.22, s.width * 0.06)) : Math.max(14, Math.min(s.height * 0.2, s.width * 0.11)); color: s.host.stateTint; text: s.host.stateLine }
         Grid {
+            visible: s.segs.length > 0
             anchors.horizontalCenter: parent.horizontalCenter
             columns: s.tall ? 1 : Math.max(1, s.segs.length)
             horizontalItemAlignment: Grid.AlignHCenter
@@ -33,5 +37,6 @@ Item {
             }
         }
         GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; opacity: 0.92; font.bold: true; font.pixelSize: Math.max(10, Math.min(s.px * 0.2, s.width * 0.055)); text: s.host.raceLine }
+        GText { visible: text !== ""; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; opacity: 0.75; font.pixelSize: Math.max(9, Math.min(s.px * 0.15, s.width * 0.042)); text: s.host.noteLine }
     }
 }

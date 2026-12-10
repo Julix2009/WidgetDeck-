@@ -213,7 +213,9 @@ def pending_result(c, t):
     cal = c.get("cal")
     if not cal:
         return False
-    last = (c.get("last") or {}).get("round", 0)
+    # rounds start at 1 again every season: a result of last year is no result of this year
+    last = c.get("last") or {}
+    last = last.get("round", 0) if str(last.get("date") or "")[:4] == str(cal.get("season") or "") else 0
     for r in cal["races"]:
         rs = [s for s in r["sessions"] if s["key"] == "Race" and s["start"]]
         if rs and not r.get("cancelled") and r["round"] > last and parse_iso(rs[0]["start"]) + (SESSION_MIN["Race"] + 30) * 60 <= t <= parse_iso(rs[0]["start"]) + 4 * 24 * 3600:

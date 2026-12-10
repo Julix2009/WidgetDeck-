@@ -9,6 +9,7 @@ import QtQuick.Window
 import Quickshell
 import Quickshell.Io
 import "../core"
+import "../core/When.js" as When
 import "weathercard/Model.js" as WM
 
 Item {
@@ -24,6 +25,7 @@ Item {
     readonly property color cAcc: style.accent || "#8ab4ff"
     readonly property bool live: Window.window !== null && Window.window.visible
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
+    property var appConfig: ({})
     property int configRev: 0              // bumped by WidgetHost when config.json changes (location, units): fetch again
     onConfigRevChanged: if (live) poll.refresh()      // new location / units: do not wait for the next poll
     property string err: ""
@@ -100,6 +102,12 @@ Item {
                 Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.k; width: Math.max(16, w.fs) * 1.1; height: width; color: w.cAcc }
             }
         }
+    }
+    GText {                                                 // offline: the values on screen are old - say from when
+        anchors { right: parent.right; bottom: parent.bottom }
+        visible: w.has && w.d.stale === true && w.d.fetched > 0
+        wstyle: w.style; opacity: 0.6; font.pixelSize: w.fs * 0.68
+        text: visible ? I18n.tr("As of") + " " + When.stamp(w.d.fetched, new Date(), When.use12h(w.appConfig && w.appConfig.time_format, Qt.locale().timeFormat(Locale.ShortFormat)), I18n.lang) : ""
     }
     GText {
         anchors.centerIn: parent; visible: !w.has; wstyle: w.style; opacity: 0.65

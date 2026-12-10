@@ -18,7 +18,7 @@ GithubBase {
     readonly property bool legend: props.show_legend !== false && innerH > s(150)
     readonly property real headH: header ? s(26) : 0
     readonly property real monthH: s(16)
-    readonly property real footH: legend ? s(20) : 0
+    readonly property real footH: legend || asOf !== "" ? s(20) : 0
     readonly property real labelW: innerW > s(340) ? s(30) : 0
     // cell size from the height; as many of the latest weeks as fit into the width
     readonly property real step: Math.max(4, Math.min((innerH - headH - monthH - footH) / 7, (innerW - labelW) / Math.min(20, Math.max(1, allWeeks))))
@@ -94,9 +94,9 @@ GithubBase {
             GText { wstyle: g.style; opacity: 0.7; font.pixelSize: g.t(11); text: I18n.tr("More"); leftPadding: g.s(3) }
         }
         GText {
-            visible: g.legend && parent.width > g.s(300)
+            visible: (g.legend || g.asOf !== "") && parent.width > g.s(300)
             x: g.labelW; y: g.headH + g.monthH + 7 * g.step + g.s(4)
-            wstyle: g.style; opacity: 0.6; font.pixelSize: g.t(11); text: g.has ? "@" + g.d.user : ""
+            wstyle: g.style; opacity: 0.6; font.pixelSize: g.t(11); text: (g.has && g.legend ? "@" + g.d.user : "") + (g.asOf !== "" ? (g.legend ? "  ·  " : "") + g.asOf : "")
         }
     }
 }

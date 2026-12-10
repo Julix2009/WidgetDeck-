@@ -9,7 +9,7 @@ Item {
     required property var host
     readonly property var p: host.target ? M.parts(host.target, host.now) : null
     readonly property int lit: host.shown.kind === "running" ? 0 : (!p ? 0 : Math.max(0, Math.min(5, 5 - p.d)))
-    readonly property real w0: Math.min(width, height * 1.38)     // the content is about 70 % as high as wide
+    readonly property real w0: Math.min(width, height * (1.38 - (host.stateLine !== "" && segs.length > 0 ? 0.1 : 0) - (host.noteLine !== "" ? 0.07 : 0)))     // the content is about 70 % as high as wide
     readonly property real u: w0 / 100                     // everything scales with the card width
     readonly property real d: u * 11                       // lamp diameter
     readonly property string ff: Fonts.resolve(host.style.font)
@@ -80,6 +80,7 @@ Item {
 
             T { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: s.host.race ? M.raceName(s.host.race.name, s.host.lang) : ""; font.weight: Font.Black; font.pixelSize: s.u * 5.6 }
 
+            T { visible: text !== ""; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: s.host.stateLine; color: s.host.shown.kind === "cancelled" ? "#ff6a52" : "#ffffff"; font.weight: Font.Bold; font.pixelSize: s.u * (s.segs.length > 0 ? 4 : 5.2) }
             Row {
                 visible: s.segs.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -97,7 +98,8 @@ Item {
                     }
                 }
             }
-            T { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: s.segs.length > 0 ? s.host.raceLine : (s.host.target ? s.host.remaining(s.host.target) : s.host.raceLine); color: "#9ea1ab"; font.pixelSize: s.u * 3.4 }
+            T { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: s.host.raceLine; color: "#9ea1ab"; font.pixelSize: s.u * 3.4 }
+            T { visible: text !== ""; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: s.host.noteLine; color: "#7d808a"; font.pixelSize: s.u * 2.8 }
         }
     }
 }

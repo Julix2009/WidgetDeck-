@@ -7,6 +7,7 @@ import QtQuick.Window
 import Quickshell
 import Quickshell.Io
 import "../core"
+import "../core/When.js" as When
 import "timetable/Model.js" as M
 
 Item {
@@ -15,7 +16,7 @@ Item {
     property var props: ({})
     property real innerRadius: 8
     property var palette: ({})
-    property int configRev: 0
+    property var appConfig: ({})
     property bool persistent: false                       // set by WidgetHost: persistRequested(key, value) is saved into the layout
     signal persistRequested(string key, var value)
 
@@ -48,7 +49,7 @@ Item {
         if (live && d && d.fetched > 0 && Date.now() / 1000 - d.fetched > 300) run();     // older than 5 min: refresh in the background, the cache stays visible
     }
     readonly property bool compact: width < s(500) || height < s(290)
-    readonly property string asOf: d && d.fetched ? Qt.formatTime(new Date(d.fetched * 1000), "HH:mm") : ""
+    readonly property string asOf: d && d.fetched ? When.stamp(d.fetched, now, When.use12h(appConfig && appConfig.time_format, Qt.locale().timeFormat(Locale.ShortFormat)), I18n.lang) : ""
 
     readonly property string srcKey: props.source ? String(props.source) : "auto"
     readonly property var srcArgs: props.source && props.source !== "auto" ? ["demo"].concat(String(props.source).indexOf("holiday") >= 0 ? ["holiday"] : []) : ["fetch"]
@@ -75,7 +76,6 @@ Item {
         retryTimer.restart();
     }
     Timer { id: retryTimer; onTriggered: if (w.live) w.run() }
-    onConfigRevChanged: if (live) run()
     onLiveChanged: if (live) now = new Date()
     Timer { interval: 30000; repeat: true; running: w.live; onTriggered: w.now = new Date() }                          // minute resolution is enough
     function openSetup() {

@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Window
 import "../../core"
+import "../../core/When.js" as When
 
 Item {
     id: w
@@ -31,6 +32,8 @@ Item {
         : d.error === "notfound" ? I18n.tr("This GitHub user does not exist.")
         : d.error === "ratelimit" ? I18n.tr("GitHub limit reached, trying again later.")
         : I18n.tr("GitHub is not reachable.")
+    // the last answer is old (no network, GitHub limit): say from when it is
+    readonly property string asOf: has && d.stale === true ? I18n.tr("As of") + " " + When.stamp(d.fetched, new Date(), When.use12h(appConfig && appConfig.time_format, Qt.locale().timeFormat(Locale.ShortFormat)), I18n.lang) : ""
     function num(v) { return v === null || v === undefined ? "–" : Number(v).toLocaleString(Qt.locale(I18n.lang), "f", 0); }
 
     onUserChanged: d = null

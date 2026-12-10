@@ -33,8 +33,9 @@ Item {
             Item {
                 width: parent.width; height: s.rowH * 0.9
                 Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 4; height: parent.height * 0.7; radius: 2; color: "#e10600" }
-                T { x: 18; width: parent.width - 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Driver standings"); font.weight: Font.Bold; font.pixelSize: s.rowH * 0.46 }
-                T { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: "F1"; color: "#8a8d96"; font.weight: Font.Black; font.italic: true; font.pixelSize: s.rowH * 0.46 }
+                T { x: 18; width: parent.width * 0.5; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Driver standings"); font.weight: Font.Bold; font.pixelSize: s.rowH * 0.46 }
+                T { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } id: f1; text: "F1"; color: "#8a8d96"; font.weight: Font.Black; font.italic: true; font.pixelSize: s.rowH * 0.46 }
+                T { anchors { right: f1.left; rightMargin: 8; verticalCenter: parent.verticalCenter } width: parent.width * 0.36; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; text: s.host.noteLine; color: "#8a8d96"; font.pixelSize: s.rowH * 0.34 }
             }
 
             // the leader

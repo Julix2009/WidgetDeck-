@@ -193,6 +193,8 @@ os.environ["F1_CACHE"] = os.path.join(tmp, "cImport.json")      # whatever happe
 spec = importlib.util.spec_from_file_location("f1", HELPER); f1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(f1)
 race = {"round": 3, "sessions": [{"key": "Race", "start": iso(T0 - 5 * 3600)}]}
 ok("a finished race without result is polled", f1.pending_result({"cal": {"races": [race]}}, T0) is True)
+ok("the result of last season does not count for this one", f1.pending_result({"cal": {"season": 2026, "races": [race]}, "last": {"round": 24, "date": "2025-12-07"}}, T0) is True)
+ok("a result of this season does", f1.pending_result({"cal": {"season": 2026, "races": [race]}, "last": {"round": 24, "date": "2026-09-06"}}, T0) is False)
 ok("a cancelled race is not", f1.pending_result({"cal": {"races": [dict(race, cancelled=True)]}}, T0) is False)
 
 srv.terminate()

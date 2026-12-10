@@ -24,9 +24,10 @@ Item {
         y: s.wide ? (s.height - height) / 2 : s.height - height
         spacing: s.u * 0.15
         GText { width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; font.bold: true; font.pixelSize: Math.max(11, s.u * 1.5); text: s.host.race ? M.raceName(s.host.race.name, s.host.lang) : "" }
-        GText { width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; color: s.host.cAcc; font.bold: true; font.pixelSize: Math.max(11, s.u * 1.2)
-            text: s.host.target ? s.host.remaining(s.host.target) : s.host.raceLine }
+        GText { width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; color: s.host.target ? s.host.cAcc : s.host.stateTint; font.bold: true; font.pixelSize: Math.max(11, s.u * 1.2)
+            text: s.host.shown.kind === "running" || !s.host.target ? s.host.stateLine : s.host.remaining(s.host.target) }
         GText { visible: text !== ""; width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; opacity: 0.9; font.bold: true; font.pixelSize: Math.max(10, s.u * 0.85); text: s.host.qualiLine }
         GText { width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; opacity: 0.9; font.bold: true; font.pixelSize: Math.max(10, s.u * 0.85); text: s.host.raceLine }
+        GText { visible: text !== ""; width: parent.width; horizontalAlignment: s.wide ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight; wstyle: s.host.tstyle; opacity: 0.75; font.pixelSize: Math.max(9, s.u * 0.7); text: s.host.noteLine }
     }
 }
