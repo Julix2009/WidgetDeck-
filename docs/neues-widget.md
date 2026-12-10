@@ -62,7 +62,11 @@ WidgetDeck sucht in `~/.config/widgetdeck/widgets/*/` nach Ordnern, in denen **b
 | `style` | Vorgaben für den Glas-Stil dieses Typs | – |
 | `props` | Einstellungen für das Eigenschaften-Panel | keine |
 
-Einstellungs-Arten (`kind`) laut `qml/widgets/Registry.js`: `text`, `bool`, `int`, `range`, `choice`, `color`. `int` und `range` nehmen `min`, `max`, `step`; `choice` nimmt `options` als Liste von `[Wert, Beschriftung]`.
+Einstellungs-Arten (`kind`) laut `qml/widgets/Registry.js`: `text`, `bool`, `int`, `range`, `choice`, `color`, `font`. `int` und `range` nehmen `min`, `max`, `step`; `choice` nimmt `options` als Liste von `[Wert, Beschriftung]`. Ein `text`-Feld wird erst bei Enter oder beim Verlassen des Felds übernommen (halb getippte Werte wie ein Befehl oder eine Adresse erreichen so nie einen Abruf); mit `live: true` wird es bei jedem Tastendruck übernommen (nur für reine Anzeige-Texte wie einen Titel).
+
+Mit `simple: true` steht eine Einstellung auch im einfachen Modus. `design: true` zeigt ein `choice` als Vorschau-Kacheln. `when` blendet eine Einstellung nur ein, wenn eine andere passt: `"when": { "key": "design", "is": "a" }`, `"in": ["a", "b"]` oder `"not": "a"`. Zwei Felder des Typs gehören dazu: `freeForms` (Liste der Designs ohne Glaskarte, dazu eine Einstellung `design_glass`) und `designSizes` (`{ "a": { "small": [b, h], "large": [b, h] } }`, eigene Größen pro Design).
+
+Optionale Eigenschaft `covered` in der `Widget.qml`: ist wahr, solange ein Vollbildfenster das Widget verdeckt; dann nichts animieren und nichts abfragen.
 
 ### Widget.qml
 
