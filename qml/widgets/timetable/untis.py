@@ -12,7 +12,7 @@ date, time, slot, subject / room / teacher short names, class, group, state, a s
 The key (QR code secret) lives only in the Secret Service (secret-tool); it is never printed, logged or put in a request: the server
 gets a one-time code (TOTP) computed from it. HTTPS with certificate verification only.
 """
-import base64, datetime, hashlib, hmac, json, os, re, ssl, struct, subprocess, sys, time
+import base64, datetime, fcntl, hashlib, hmac, json, os, re, ssl, struct, subprocess, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -265,11 +265,14 @@ def read_cache():
 def write_cache(data):
     try:
         os.makedirs(CACHE_DIR, mode=0o700, exist_ok=True)
-        tmp = CACHE + ".tmp"
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
-        os.replace(tmp, CACHE)
+        fd, tmp = tempfile.mkstemp(dir=CACHE_DIR, prefix="timetable.", suffix=".tmp")      # own name per process, mode 600
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            os.replace(tmp, CACHE)
+        except BaseException:
+            os.unlink(tmp)
+            raise
     except OSError:
         pass
 
@@ -295,11 +298,31 @@ def auth_failed():
         pass
 
 
+def fetch_lock():
+    """One fetch at a time (timetable widget, school progress, several monitors): two logins at once would send the same one-time
+    code twice, and some servers lock the account for that. -> (open lock file or None, True when another fetch had to be waited for)"""
+    try:
+        os.makedirs(CACHE_DIR, mode=0o700, exist_ok=True)
+        f = open(os.path.join(CACHE_DIR, "timetable.lock"), "a")
+    except OSError:
+        return None, False
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f, False
+    except OSError:
+        fcntl.flock(f, fcntl.LOCK_EX)                         # the other fetch ends after at most a few TIMEOUTs
+        return f, True
+
+
 def cmd_fetch():
     secret = get_secret()
     if secret is None:
         return out("unconfigured")
+    t0 = time.time()
+    lock, waited = fetch_lock()
     cached = read_cache()
+    if waited and cached and cached.get("fetched", 0) >= t0 - 5:
+        return out("ok", cached)                              # the fetch we waited for just got fresh data: no second login
     if auth_hold()[1] > 0:
         return out("expired", cached)
     try:

@@ -315,12 +315,12 @@ Item {
             visible: opacity > 0.01
             opacity: largeView.isWeek ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            readonly property var days: M.weekDays(w.now)
+            readonly property var days: M.weekDays(w.now, w.lessons)
             readonly property var rows: M.trimRows(M.gridRows(w.grid, days), w.lessons, days)
             readonly property bool none: { var set = {}, i; for (i = 0; i < days.length; i++) set[M.ymd(days[i])] = true; for (i = 0; i < w.lessons.length; i++) if (set[w.lessons[i].date]) return false; return true; }
             readonly property real labelW: w.s(22)
             readonly property real headH: w.s(18)
-            readonly property real cw: (width - labelW) / 5
+            readonly property real cw: (width - labelW) / Math.max(5, days.length)
             readonly property real rh: rows.length > 0 ? Math.max(w.s(18), (height - headH) / rows.length) : w.s(24)
             GText { visible: weekGrid.none; anchors.centerIn: parent; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; wstyle: w.style; opacity: 0.86; font.pixelSize: w.fs * 0.95
                     text: I18n.tr("No lessons this week") }

@@ -2,8 +2,9 @@
 """Local test server that speaks the small part of the Untis Mobile JSON-RPC interface the widget uses. INVENTED data only.
   tools/untis-mock.py <port> <cert.pem> <key.pem> [mode]      mode: ok (default) | revoked | broken | slow | quirks
 The test secret is TESTKEY (base32); the mock checks the one-time code like a real server would.
+UNTIS_MOCK_LOGINS=<file>: one line is appended to it per login attempt (the test counts them).
 """
-import base64, datetime, hashlib, hmac, json, ssl, struct, sys, time
+import base64, datetime, hashlib, hmac, json, os, ssl, struct, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 KEY = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"            # RFC 6238 test secret - not a real credential
@@ -51,6 +52,8 @@ class H(BaseHTTPRequestHandler):
         m = body.get("method"); p = body.get("params") or [{}]
         if isinstance(p, dict): p = [p]
         if m == "getUserData2017":
+            if os.environ.get("UNTIS_MOCK_LOGINS"):
+                with open(os.environ["UNTIS_MOCK_LOGINS"], "a") as f: f.write("login\n")
             a = p[0].get("auth", {})
             ok = MODE != "revoked" and a.get("user") == USER and "%06d" % int(a.get("otp", -1)) in {totp(time.time() + k * 30) for k in (-1, 0, 1)}
             if not ok: return self.reply({"jsonrpc": "2.0", "id": body.get("id"), "error": {"code": -8504, "message": "bad credentials"}})

@@ -79,10 +79,13 @@ function summary(lessons, now, group) {
 }
 
 // school-day indexes for the week grid: Monday .. last day with lessons (at least Friday)
-function weekDays(now) {
-    var wd = now.getDay(), base = wd === 6 ? addDays(now, 2) : (wd === 0 ? addDays(now, 1) : now);       // Saturday / Sunday: show the coming week
+// (Saturday only when there are lessons on it; the coming week is shown from Saturday on, or from Sunday on when there is school on that Saturday)
+function weekDays(now, lessons) {
+    var wd = now.getDay(), has = function (d) { var k = ymd(d); return (lessons || []).some(function (l) { return l.date === k; }); };
+    var base = wd === 0 ? addDays(now, 1) : (wd === 6 && !has(now) ? addDays(now, 2) : now);
     var mon = addDays(base, -((base.getDay() + 6) % 7)), out = [];
     for (var i = 0; i < 5; i++) out.push(addDays(mon, i));
+    if (has(addDays(mon, 5))) out.push(addDays(mon, 5));
     return out;
 }
 // distinct slot rows for a set of days from the grid (label + times), taken from the school's time grid
@@ -117,11 +120,11 @@ function cell(lessons, date, start, group) {
 // a break / free period: gap between two entries of the day (>= 30 min counts as a longer break)
 function gapAfter(es, i) { return i + 1 < es.length ? mins(es[i + 1].start) - mins(es[i].end) : 0; }
 
-// how much of the school week (Monday - Friday) or of today is over. A cancelled lesson does not count. A lesson is done when its end time has passed.
+// how much of the school week (Monday - Saturday, most schools have no lessons on the last one) or of today is over. A cancelled lesson does not count. A lesson is done when its end time has passed.
 // Saturday / Sunday: the week that just ended (100 %). -> {total, done, percent}
 function weekProgress(lessons, now, group) {
     var mon = addDays(now, -((now.getDay() + 6) % 7)), today = ymd(now), nm = minutesOf(now), total = 0, done = 0;
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 6; i++) {
         var ds = ymd(addDays(mon, i)), es = entries(lessons, ds, group);
         for (var j = 0; j < es.length; j++) {
             if (es[j].main.state === "cancelled") continue;

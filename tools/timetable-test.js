@@ -1,7 +1,7 @@
 // Tests of qml/widgets/timetable/Model.js with the invented demo data. node tools/timetable-test.js
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const src = fs.readFileSync(path.join(__dirname, '..', 'qml', 'widgets', 'timetable', 'Model.js'), 'utf8').split('\n').slice(1).join('\n');
-const M = new Function(src + '; return {trimRows,entries,currentIndex,nextIndex,progress,remaining,summary,nextSchoolDay,gridRows,weekDays,cell,ymd,mins,addDays};')();
+const M = new Function(src + '; return {trimRows,entries,currentIndex,nextIndex,progress,remaining,summary,nextSchoolDay,gridRows,weekDays,cell,weekProgress,ymd,mins,addDays};')();
 let fail = 0; const ok = (n, c, v) => { if (!c) { fail++; console.log('FAIL', n, JSON.stringify(v)); } else console.log('ok  ', n); };
 const demo = JSON.parse(cp.execFileSync('python3', ['-I', path.join(__dirname, '..', 'qml', 'widgets', 'timetable', 'untis.py'), 'demo']).toString());
 const L = demo.lessons;
@@ -57,4 +57,10 @@ ok('empty leading / trailing grid rows are trimmed', M.trimRows(M.gridRows(demo.
 ok('cell lookup', M.cell(L, monday, '08:00', '').main.subject === 'M', 0);
 const sat = M.addDays(monday, 5), sun = M.addDays(monday, 6), wed = M.addDays(monday, 2);
 ok('week view: weekend shows the coming week', M.ymd(M.weekDays(sat)[0]) === M.ymd(M.addDays(monday, 7)) && M.ymd(M.weekDays(sun)[0]) === M.ymd(M.addDays(monday, 7)) && M.ymd(M.weekDays(wed)[0]) === M.ymd(monday), 0);
+// Saturday lessons: a sixth column in that week, the week on screen stays until Sunday, and they count for the progress
+const satL = [{ date: M.ymd(monday), start: '08:00', end: '08:50', subject: 'M', state: 'normal' }, { date: M.ymd(sat), start: '08:00', end: '08:50', subject: 'D', state: 'normal' }];
+ok('week view: no Saturday column without lessons on it', M.weekDays(wed, L).length === 5, M.weekDays(wed, L).length);
+ok('week view: Saturday lessons get a column', M.weekDays(wed, satL).length === 6 && M.ymd(M.weekDays(wed, satL)[5]) === M.ymd(sat), M.weekDays(wed, satL).length);
+ok('week view: on a school Saturday the running week stays, on Sunday the next one comes', M.ymd(M.weekDays(sat, satL)[0]) === M.ymd(monday) && M.ymd(M.weekDays(sun, satL)[0]) === M.ymd(M.addDays(monday, 7)), 0);
+ok('week progress counts Saturday', M.weekProgress(satL, wed, '').total === 2 && M.weekProgress(satL, wed, '').percent === 50, M.weekProgress(satL, wed, ''));
 process.exit(fail ? 1 : 0);

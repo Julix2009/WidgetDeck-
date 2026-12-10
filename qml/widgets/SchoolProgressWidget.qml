@@ -1,6 +1,6 @@
 // School progress: how much of the school day or the school week is over - counted in lessons of the timetable (cancelled lessons do not count),
-// shown as a ring with the percentage. Click = switch between day and week (saved). Data: the cache of the timetable widget (timetable/untis.py writes it);
-// when that is older than 25 minutes (no timetable widget on the desktop) this widget refreshes it itself. Logic: timetable/Model.js.
+// shown as a ring with the percentage. Click = switch between day and week (saved). Data: the shared feed "timetable:fetch" (the same ONE
+// timetable/untis.py process the timetable widget uses, every 15 minutes while visible); its cache file is read at start. Logic: timetable/Model.js.
 // Look: the shared glass panel only - this item draws NO fill, NO tint: a ring, text.
 import QtQuick
 import QtQuick.Window
@@ -30,7 +30,7 @@ Item {
     Timer { interval: 30000; repeat: true; running: w.live; onTriggered: w.now = new Date() }
     onLiveChanged: if (live) { now = new Date(); fileView.reload(); }
 
-    // ---- data: the timetable cache (read only), refreshed here only when nobody else keeps it fresh
+    // ---- data: the timetable cache (read only, shown at once) and the shared timetable feed (keeps it fresh)
     property var d: null
     readonly property var lessons: d && d.lessons ? d.lessons : []
     readonly property bool hasData: d !== null && lessons.length > 0
@@ -39,17 +39,16 @@ Item {
         path: w.cachePath
         watchChanges: true
         printErrors: false
-        onLoaded: { try { const o = JSON.parse(text()); if (o && o.lessons) w.d = o; } catch (e) { } w.maybeFetch(); }
-        onLoadFailed: err => w.maybeFetch()
+        onLoaded: { try { const o = JSON.parse(text()); if (o && o.lessons && !(w.d && w.d.fetched > o.fetched)) w.d = o; } catch (e) { } }
         onFileChanged: reload()
     }
-    function maybeFetch() {
-        if (!live || fetch.running) return;
-        var age = d && d.fetched ? Date.now() / 1000 - d.fetched : 1e9;
-        if (age > 25 * 60) { fetch.command = ["python3", "-I", w.dir + "untis.py", "fetch"]; fetch.running = true; }
+    Feed {                                                  // same key and command as the timetable widget (source auto): one process for both
+        key: "timetable:fetch"
+        command: ["python3", "-I", w.dir + "untis.py", "fetch"]
+        interval: 900000
+        active: w.live
+        onGot: text => { try { const o = JSON.parse(text); if (o && o.lessons && o.lessons.length > 0) w.d = o; } catch (e) { } }
     }
-    Process { id: fetch; stdout: StdioCollector { onStreamFinished: fileView.reload() } }
-    Timer { interval: 600000; repeat: true; running: w.live; onTriggered: w.maybeFetch() }
 
     // ---- what is shown
     readonly property string mode: props.mode === "day" ? "day" : "week"
