@@ -18,17 +18,7 @@ Item {
     Behavior on tintCol { ColorAnimation { duration: 650; easing.type: Easing.OutCubic } }
 
     // ───────────── player selection ─────────────
-    readonly property var player: {
-        var list = Mpris.players.values, want = String(props.player || "").toLowerCase(), best = null;
-        for (var i = 0; i < list.length; i++) {
-            var p = list[i], id = (p.identity + " " + p.dbusName).toLowerCase();
-            if (id.indexOf("playerctld") >= 0) continue;
-            if (want !== "") { if (id.indexOf(want) >= 0) return p; continue; }
-            if (p.playbackState === MprisPlaybackState.Playing) return p;
-            if (!best) best = p;
-        }
-        return best;
-    }
+    readonly property var player: PlayerPick.find(props.player)          // core/PlayerPick.qml: the same choice in music and lyrics
     readonly property bool playing: player !== null && player.playbackState === MprisPlaybackState.Playing
     readonly property bool idle: player === null || player.playbackState === MprisPlaybackState.Stopped
 

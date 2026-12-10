@@ -1,5 +1,6 @@
 // Song lyrics of the playing track, in sync: the line that is being sung is bright, the others are dim, and the text scrolls along (like Spotify).
 // Source: LRCLIB (lyrics/lyrics.sh, one request per song, cached on disk). Needs an MPRIS player; the position comes from the player.
+// Only plain text (no time stamps) found: the text is shown and scrolls along with the song's progress.
 import QtQuick
 import QtQuick.Window
 import Quickshell
@@ -25,17 +26,7 @@ Item {
     readonly property var tstyle: noGlass ? Object.assign({}, style, { mode: "liquid" }) : style
 
     // ───────────── player (same rule as the music widget) ─────────────
-    readonly property var player: {
-        var list = Mpris.players.values, want = String(props.player || "").toLowerCase(), best = null;
-        for (var i = 0; i < list.length; i++) {
-            var p = list[i], id = (p.identity + " " + p.dbusName).toLowerCase();
-            if (id.indexOf("playerctld") >= 0) continue;
-            if (want !== "") { if (id.indexOf(want) >= 0) return p; continue; }
-            if (p.playbackState === MprisPlaybackState.Playing) return p;
-            if (!best) best = p;
-        }
-        return best;
-    }
+    readonly property var player: PlayerPick.find(props.player)          // core/PlayerPick.qml: the same choice in music and lyrics
     readonly property bool playing: player !== null && player.playbackState === MprisPlaybackState.Playing
     readonly property string title: player ? String(player.trackTitle || "") : ""
     readonly property string artist: player ? String(player.trackArtist || "") : ""
@@ -53,15 +44,28 @@ Item {
     property string dKey: ""                                   // the track the data belongs to (a new song clears the old text at once)
     readonly property bool mine: dKey === trackKey && trackKey === liveKey
     Feed {
+        id: lyricsFeed
         key: "lyrics:" + w.trackKey
         command: ["bash", w.dir + "lyrics.sh", w.artist, w.title, w.album, String(w.secs)]
         interval: 6 * 3600 * 1000
         active: w.live && w.trackKey !== ""
         onGot: text => {
             try { var o = JSON.parse(text); if (o && o.state) { w.d = o; w.dKey = w.trackKey; } } catch (e) { }
+            w.scheduleRetry();
         }
     }
+    // network error (e.g. the WLAN is not up yet after login): try again soon - 30 s, 1 min, 2 min ... at most 10 min - not only after the 6 h interval
+    property int retryStep: 0
+    function scheduleRetry() {
+        if (!mine || d.state !== "error") { retryStep = 0; retryTimer.stop(); return; }
+        retryTimer.interval = Math.min(600000, 30000 * Math.pow(2, retryStep));
+        retryStep++;
+        retryTimer.restart();
+    }
+    Timer { id: retryTimer; onTriggered: if (w.live && w.trackKey !== "") lyricsFeed.refresh() }
+    onTrackKeyChanged: { retryStep = 0; retryTimer.stop(); }
     readonly property string state: !player || liveKey === "" ? "idle" : (!mine ? "loading" : (d.state || "loading"))
+    readonly property string plainText: mine && lines.length === 0 && !d.instrumental ? String(d.plain || "").trim() : ""
 
     // "[mm:ss.xx] text" -> [{ t: seconds, text }] sorted by time; a line with several time tags counts for each; an empty text is an instrumental break
     readonly property var lines: {
@@ -83,7 +87,7 @@ Item {
     property real pos: 0                                        // seconds into the song
     readonly property bool wordMode: props.word_highlight !== false
     Timer {
-        interval: w.wordMode ? 100 : 200; repeat: true; running: w.live && w.playing && w.lines.length > 0
+        interval: w.wordMode ? 100 : 200; repeat: true; running: w.live && w.playing && (w.lines.length > 0 || w.plainText !== "")
         onTriggered: { try { w.player.positionChanged(); } catch (e) { } w.pos = w.player.positionSupported ? w.player.position : 0; }
     }
     onLinesChanged: pos = (player && player.positionSupported) ? player.position : 0
@@ -160,6 +164,26 @@ Item {
         }
     }
 
+    // only plain text: the whole text, scrolled by how far the song is (no time stamps to follow line by line)
+    Item {
+        id: plainView
+        anchors.fill: parent
+        clip: true
+        visible: w.lines.length === 0 && w.plainText !== ""
+        readonly property real progress: w.secs > 0 ? Math.max(0, Math.min(1, w.pos / w.secs)) : 0
+        GText {
+            id: plainT
+            width: parent.width; wrapMode: Text.WordWrap
+            horizontalAlignment: w.centered ? Text.AlignHCenter : Text.AlignLeft
+            wstyle: w.tstyle; font.bold: true; font.pixelSize: w.fs * 0.8; lineHeight: 1.15
+            textFormat: Text.PlainText
+            opacity: w.noGlass ? 0.85 : 0.75
+            text: w.plainText
+            y: -Math.max(0, implicitHeight - plainView.height) * plainView.progress
+            Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
+        }
+    }
+
     // the title above the text (optional)
     GText {
         visible: w.props.show_title === true && w.title !== ""
@@ -171,7 +195,7 @@ Item {
 
     // no lyrics to show: say why
     Column {
-        visible: w.lines.length === 0
+        visible: w.lines.length === 0 && w.plainText === ""
         anchors.centerIn: parent
         width: parent.width
         spacing: w.s(6)
@@ -186,7 +210,7 @@ Item {
             wstyle: w.tstyle; opacity: 0.55; font.pixelSize: (w.style.font_size || 16) * 0.85
             text: w.state === "loading" ? I18n.tr("Searching lyrics ...")
                 : (w.state === "error" ? I18n.tr("The lyrics service cannot be reached")
-                : (w.d.instrumental ? I18n.tr("Instrumental") : I18n.tr("No synchronised lyrics found for this song")))
+                : (w.d.instrumental ? I18n.tr("Instrumental") : I18n.tr("No lyrics found for this song")))
         }
     }
 }

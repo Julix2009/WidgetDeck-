@@ -46,5 +46,7 @@ jobs:
         run: node tools/monitors-test.js
       - name: Untis client tests (local mock server)
         run: tools/untis-test.sh
+      - name: Lyrics lookup (fake LRCLIB, no network)
+        run: tools/lyrics-test.sh
       - name: secret scan
         run: tools/secret-scan.sh
