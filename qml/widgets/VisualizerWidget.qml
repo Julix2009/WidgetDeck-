@@ -11,6 +11,7 @@ Item {
     property var props: ({})
     property real innerRadius: 8
     property var levels: []                 // 0..1 per bar
+    property bool missing: false            // cava is not installed
     readonly property int n: Math.max(2, Math.round(props.bars))
     readonly property int fps: Math.max(10, Math.min(60, Number(props.fps || 30)))        // frames per second of cava = redraws per second (every frame repaints the widget)
     readonly property bool live: Window.window !== null && Window.window.visible
@@ -27,10 +28,13 @@ Item {
     Feed {                                                  // one cava for every visualizer with the same settings
         id: cava
         key: "cava:" + w.conf
-        command: ["sh", "-c", "f=$(mktemp \"${XDG_RUNTIME_DIR:-/tmp}/widgetdeck-cava.XXXXXX\"); printf '%s' \"$1\" > \"$f\"; trap 'rm -f \"$f\"' EXIT; cava -p \"$f\"", "sh", w.conf]
+        // without cava: one "missing" line; the stream then ends and Feeds starts it again with a growing pause (3 s ... 1 min)
+        command: ["sh", "-c", "command -v cava >/dev/null 2>&1 || { echo missing; exit 0; }; f=$(mktemp \"${XDG_RUNTIME_DIR:-/tmp}/widgetdeck-cava.XXXXXX\"); printf '%s' \"$1\" > \"$f\"; (sleep 5; rm -f \"$f\") >/dev/null 2>&1 & exec cava -p \"$f\"", "sh", w.conf]
         interval: 0
         active: w.live                                      // no cava process while the widget is not on screen
         onGot: line => {
+            if (line === "missing") { w.missing = true; return; }
+            w.missing = false;
             var a = line.split(";"), out = [], changed = false;
             for (var i = 0; i < a.length; i++) { if (a[i] === "") continue; out.push(parseInt(a[i]) / 1000); }
             var old = w.levels;
@@ -108,5 +112,12 @@ Item {
                 }
             }
         }
+    }
+    GText {
+        anchors.centerIn: parent
+        width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+        visible: w.missing
+        wstyle: w.style; opacity: 0.7; font.pixelSize: (w.style.font_size || 16) * 0.85
+        text: I18n.tr("cava is not installed (package cava).")
     }
 }

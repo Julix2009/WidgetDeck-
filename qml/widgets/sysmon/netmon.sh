@@ -3,7 +3,8 @@
 #   rx / tx   bytes per second of the interface that carries the default route (follows it when it changes)
 #   ssid, signal   from nmcli (every 10 s, wifi only);  ping   latency in ms to the ping target
 # usage: netmon.sh [ping-target]      (the widget passes its "ping_target" prop; default 1.1.1.1)
-export LC_ALL=C
+# shellcheck source=common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 TARGET="${1:-1.1.1.1}"
 [[ "$TARGET" =~ ^[A-Za-z0-9._:][A-Za-z0-9._:-]*$ ]] || TARGET="1.1.1.1"
 PF=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/netmon-ping.XXXXXX")
@@ -23,20 +24,15 @@ counters() {
         read -r -a v <<<"${l#*:}"; RX=${v[0]}; TX=${v[8]}; return
     done < /proc/net/dev
 }
-# json <variable> <text>: the text as the inside of a JSON string
-json() {
-    local s=${2//[[:cntrl:]]/} bs='\' q='"'
-    s=${s//"$bs"/"$bs$bs"}; s=${s//"$q"/"$bs$q"}
-    printf -v "$1" '%s' "$s"
-}
 json JTARGET "$TARGET"
 
 FORCE_OFFLINE="${XDG_RUNTIME_DIR:-/tmp}/quickshell/netmon-force-offline"      # test hook: touch this file -> the widget shows "Offline"
 
 while true; do
     if [ -e "$FORCE_OFFLINE" ]; then printf '{"online":false}\n'; IF=""; sleep 1; continue; fi
-    # the interface of the default route (ip fails -> no route -> offline)
+    # the interface of the default route, IPv4 first, else IPv6 (no route at all -> offline)
     NIF=""; [[ "$(ip -4 route get 1.1.1.1 2>/dev/null)" =~ " dev "([^ $'\n']+) ]] && NIF=${BASH_REMATCH[1]}
+    [ -n "$NIF" ] || { [[ "$(ip -6 route get 2606:4700:4700::1111 2>/dev/null)" =~ " dev "([^ $'\n']+) ]] && NIF=${BASH_REMATCH[1]}; }
     if [ -z "$NIF" ]; then
         printf '{"online":false}\n'
         IF=""; sleep 1; continue

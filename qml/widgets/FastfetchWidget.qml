@@ -29,6 +29,7 @@ Item {
     readonly property var info: d.info || ({})
 
     Feed {                                                          // shared by all instances with the same settings
+        id: poll
         key: "fastfetch:" + w.poll + ":" + (w.showLogo ? "logo" : "plain")
         command: w.showLogo ? ["bash", w.dir + "fastfetch.sh", "logo"] : ["bash", w.dir + "fastfetch.sh"]
         interval: w.poll * 1000
@@ -37,7 +38,7 @@ Item {
             try {
                 var o = JSON.parse(text);
                 w.missing = o.missing === true;
-                if (!w.missing) { w.d = o; w.sampleMs = Date.now(); w.nowMs = w.sampleMs; }
+                if (!w.missing) { w.d = o; w.sampleMs = poll.stamp; w.nowMs = Date.now(); }
                 w.loaded = true;
             } catch (e) { }
         }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One-shot JSON for the weather widget (Open-Meteo, free, no API key). Cached for 10 minutes; offline -> the last values, "stale":true.
+# One-shot JSON for the weather widget (Open-Meteo, free, no API key). Cached for 10 minutes; offline -> the last values of this place, "stale":true.
 # usage: weather.sh [lat lon]      without arguments the location comes from location.sh
 # Output: {"current_temp":"18.1","current_icon":"<glyph>","unit":"°C","wind_unit":"m/s","place":"..","forecast":[{"desc","max","min","feels_like","wind","humidity","icon"}],
-#          "stale":false,"fetched":<epoch>}   or   {"error":"no-location"|"offline"}
+#          "stale":false,"fetched":<epoch>}   or   {"error":"no-location"|"offline"}   (+ "other_place":true: what a widget still shows is for another place)
 # Added for the weather card (the weather widget ignores them): "current_code" (WMO), "is_day", "pop" (rain probability %, this hour),
 #          "hourly":[{"t":"HH:MM","temp","code","day","pop"}] (from the current hour, 9 entries), "daily":[{"date","max","min","code","pop"}] (7 days).
 # Both widgets call this script, so they share ONE request per 10 minutes (the cache file below).
@@ -20,19 +20,26 @@ if [ -z "$lat" ] || [ -z "$lon" ]; then echo '{"error":"no-location"}'; exit 0; 
 units=$(sys_units); lang=$(sys_lang)
 key="$lat,$lon,$units,$lang,i3"
 cache="$WD_CACHE/weather.json"
-if [ -s "$cache" ] && [ "$(file_age "$cache")" -lt 600 ] && [ "$(jq -r '.key' "$cache" 2>/dev/null)" = "$key" ]; then jq -c 'del(.key)' "$cache"; exit 0; fi
+MAXAGE=570                # a little under the 10 minutes the widgets poll at: at exactly 600 the file is often only 599 s old (every second poll would be lost)
+if [ -s "$cache" ] && [ "$(file_age "$cache")" -lt "$MAXAGE" ] && [ "$(jq -r '.key' "$cache" 2>/dev/null)" = "$key" ]; then jq -c 'del(.key)' "$cache"; exit 0; fi
 
 # several widgets may call this at the same moment (weather widget + weather cards): the first one fetches, the others wait for the lock and then
 # read its cache - one request, not one per widget
 if command -v flock >/dev/null 2>&1; then
     exec 9>"$WD_CACHE/weather.lock"
     flock -w 20 9 || true
-    if [ -s "$cache" ] && [ "$(file_age "$cache")" -lt 600 ] && [ "$(jq -r '.key' "$cache" 2>/dev/null)" = "$key" ]; then jq -c 'del(.key)' "$cache"; exit 0; fi
+    if [ -s "$cache" ] && [ "$(file_age "$cache")" -lt "$MAXAGE" ] && [ "$(jq -r '.key' "$cache" 2>/dev/null)" = "$key" ]; then jq -c 'del(.key)' "$cache"; exit 0; fi
 fi
 if [ "$units" = imperial ]; then tu=fahrenheit; wu=mph; tsym="°F"; wsym="mph"; else tu=celsius; wu=ms; tsym="°C"; wsym="m/s"; fi
 raw=$(curl -sf --max-time 10 "https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&forecast_days=7&timezone=auto&temperature_unit=${tu}&wind_speed_unit=${wu}" 2>/dev/null) || raw=""
 if ! jq -e '.current.temperature_2m != null' >/dev/null 2>&1 <<<"$raw"; then
-    if [ -s "$cache" ]; then jq -c 'del(.key) | .stale = true' "$cache"; else echo '{"error":"offline"}'; fi
+    # the last values only when they are for this place (the units or the language may differ, the values carry their own unit)
+    old=$(jq -r '.key // ""' "$cache" 2>/dev/null) || old=""
+    case "$old" in
+        "$lat,$lon,"*) jq -c 'del(.key) | .stale = true' "$cache" ;;
+        "") echo '{"error":"offline"}' ;;
+        *) echo '{"error":"offline","other_place":true}' ;;
+    esac
     exit 0
 fi
 # WMO weather code -> icon name (drawn by core/Icon.qml) + description

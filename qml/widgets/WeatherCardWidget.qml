@@ -18,6 +18,7 @@ Item {
     property real innerRadius: 8
     property var palette: ({})
     property int configRev: 0
+    onConfigRevChanged: if (live) poll.refresh()      // new location / units: do not wait for the next poll
     property var appConfig: ({})
 
     readonly property real fs: style.font_size || 16
@@ -34,7 +35,7 @@ Item {
     readonly property real f: Math.max(0, Math.min(1, (u - 0.55) / 0.45))        // hours 5..8 and the day list
     readonly property real g: Math.max(0, Math.min(1, (u - 0.1) / 0.2))          // description and rain line
     readonly property bool liquid: style.mode === "liquid"
-    readonly property string family: Fonts.has(props.font) ? props.font : (Fonts.has("Inter") ? "Inter" : Fonts.ui)
+    readonly property string family: Fonts.has(props.font) ? props.font : (Fonts.has(style.font) ? style.font : (Fonts.has("Inter") ? "Inter" : Fonts.ui))
 
     // ---- data (shared script) ---------------------------------------------------------------------------------------------
     property var d: null
@@ -49,7 +50,7 @@ Item {
             try {
                 var o = JSON.parse(text);
                 if (o && o.current_temp !== undefined) { w.d = o; w.err = ""; }
-                else if (o && o.error) w.err = o.error;
+                else if (o && o.error) { w.err = o.error; if (o.other_place === true) w.d = null; }
             } catch (e) { w.err = "offline"; }
         }
     }

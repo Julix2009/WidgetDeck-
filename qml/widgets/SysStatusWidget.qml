@@ -38,7 +38,7 @@ Item {
         command: ["bash", w.dir + "sysstatus.sh"]
         interval: Math.max(5, Number(w.props.poll_s || 30)) * 1000
         active: w.live
-        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = Date.now(); w.nowMs = w.sampleMs; } catch (e) { } }
+        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = poll.stamp; w.nowMs = Date.now(); } catch (e) { } }
     }
     Timer { interval: 10000; repeat: true; running: w.live; onTriggered: w.nowMs = Date.now() }     // the clock part counts locally
 

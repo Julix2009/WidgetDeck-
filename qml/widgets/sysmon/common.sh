@@ -25,6 +25,12 @@ coord() {
     [[ "$v" =~ ^[+-]?[0-9]+(\.[0-9]+)?$ ]] || return 1
     LC_ALL=C awk -v v="$v" -v m="$2" 'BEGIN { n = v + 0; if (n > m || n < -m) exit 1; printf "%.10g", n }'
 }
+# json <variable> <text>: the text as the inside of a JSON string (shell builtins only)
+json() {
+    local s=${2//[[:cntrl:]]/} bs='\' q='"'
+    s=${s//"$bs"/"$bs$bs"}; s=${s//"$q"/"$bs$q"}
+    printf -v "$1" '%s' "$s"
+}
 # file_age <path>: seconds since the file was last written (huge when it does not exist)
 file_age() {
     if [ -f "$1" ]; then echo $(( $(date +%s) - $(stat -c %Y "$1") )); else echo 999999999; fi

@@ -33,7 +33,7 @@ Item {
         property real avail: 0
         onGot: line => {
                 if (line.indexOf("cpu ") === 0) {
-                    var v = line.trim().split(/\s+/).slice(1).map(Number);
+                    var v = line.trim().split(/\s+/).slice(1, 9).map(Number);      // without guest time: "user" already contains it
                     var idle = v[3] + v[4], tot = v.reduce(function (a, b) { return a + b; }, 0);
                     if (w.prev && tot > w.prev[1]) w.cpu = Math.max(0, Math.min(1, 1 - (idle - w.prev[0]) / (tot - w.prev[1])));
                     w.prev = [idle, tot];

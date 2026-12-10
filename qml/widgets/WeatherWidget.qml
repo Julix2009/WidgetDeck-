@@ -25,6 +25,7 @@ Item {
     readonly property bool live: Window.window !== null && Window.window.visible
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
     property int configRev: 0              // bumped by WidgetHost when config.json changes (location, units): fetch again
+    onConfigRevChanged: if (live) poll.refresh()      // new location / units: do not wait for the next poll
     property string err: ""
 
     property var d: null
@@ -59,7 +60,7 @@ Item {
             try {
                 var o = JSON.parse(text);
                 if (o && o.current_temp !== undefined) { w.d = o; w.err = ""; }
-                else if (o && o.error) w.err = o.error;
+                else if (o && o.error) { w.err = o.error; if (o.other_place === true) w.d = null; }
             } catch (e) { w.err = "offline"; }
         }
     }

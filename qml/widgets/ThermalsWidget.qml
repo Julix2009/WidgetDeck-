@@ -35,7 +35,13 @@ Item {
         for (var i = 0; i < q.length; i++) if (q[i] !== null) a.push({ label: q.length > 1 ? "SSD " + (i + 1) : "SSD", v: q[i], col: Qt.lighter(cAcc, 1.15) });
         return a;
     }
-    readonly property var fans: props.show_fans === false ? [] : (d.fans || [])
+    readonly property var allFans: props.show_fans === false ? [] : (d.fans || [])
+    readonly property bool bars: props.design === "bars"
+    // the temperatures come first: only as many fans as fit below them (bars: one row each; rings: room for rings of at least 56 px)
+    readonly property real tempMin: temps.length === 0 ? 0 : (bars ? temps.length * s(32) : s(56 + 22 + 8))
+    readonly property var fans: allFans.slice(0, Math.max(0, Math.min(allFans.length, Math.floor((height - tempMin + s(6)) / s(26)))))
+    // a ring fits the height above the fans AND its share of the width
+    readonly property real ringDia: Math.max(s(28), Math.min(s(96), height - fans.length * s(26) - s(34), (width - s(14) * (temps.length - 1)) / Math.max(1, temps.length)))
 
     Feed {
         id: feed
@@ -58,7 +64,7 @@ Item {
             delegate: Item {
                 id: ring
                 readonly property bool hot: modelData.v >= w.warn
-                readonly property real dia: Math.min(w.s(96), (w.height - (w.fans.length * w.s(26)) - w.s(34)))
+                readonly property real dia: w.ringDia
                 width: dia; height: dia + w.s(22)
                 Ring {
                     width: ring.dia; height: ring.dia
@@ -125,7 +131,7 @@ Item {
 
     GText {                                                         // no sensor at all (e.g. a VM)
         anchors.centerIn: parent
-        visible: w.temps.length === 0 && w.fans.length === 0
+        visible: w.temps.length === 0 && w.allFans.length === 0
         wstyle: w.style; opacity: 0.65; text: I18n.tr("No sensors found")
     }
 }

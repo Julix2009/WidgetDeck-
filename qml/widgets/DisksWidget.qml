@@ -23,7 +23,8 @@ Item {
 
     property var raw: []
     readonly property var hidden: String(props.hide === undefined ? "/boot, /efi" : props.hide).split(",").map(function (x) { return x.trim(); }).filter(function (x) { return x !== ""; })
-    function isNet(fs) { return /^(fuse|nfs|cifs|smb|sshfs|9p|davfs)/.test(fs); }
+    // FUSE is mostly network / cloud, but not always: NTFS / exFAT sticks ("fuseblk") and encrypted or merged local folders are drives of this computer
+    function isNet(fs) { return /^(fuse|nfs|cifs|smb|sshfs|9p|davfs)/.test(fs) && !/^(fuseblk|fuse\.(gocryptfs|cryfs|encfs|securefs|mergerfs|bindfs|ntfs|ntfs-3g|exfat))$/.test(fs); }
     readonly property var drives: raw.filter(function (d) { return w.hidden.indexOf(d.mount) < 0 && (w.props.show_network === true || !w.isNet(d.fs)); })
 
     function label(m) {
