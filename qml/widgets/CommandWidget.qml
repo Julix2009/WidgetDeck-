@@ -18,7 +18,7 @@ Item {
     readonly property bool live: Window.window !== null && Window.window.visible
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
     readonly property string cmd: String(props.command || "").trim()
-    readonly property int every: Math.max(1, Math.min(86400, Number(props.interval_s || 60)))
+    readonly property int every: Math.max(1, Math.min(86400, Number(props.poll_s || 60)))
     readonly property string title: String(props.title || "")
 
     property string out: ""

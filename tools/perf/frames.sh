@@ -46,9 +46,9 @@ record() {
     # music: the next track (cover crossfade)
     read -r x y w h <<<"$(rect music)"; y=$((y + by))
     series "$out" "music-next" "$x,$y $((w + 40))x$((h + 40))" 2.6 0.4 nexec "playerctl -p widgetdeck_mock next"; sleep 1
-    id=$(wid music); q setProp "$id" skin '"turntable"' >/dev/null; sleep 2
+    id=$(wid music); q setProp "$id" design '"turntable"' >/dev/null; sleep 2
     series "$out" "turntable" "$x,$y $((w + 160))x$((h + 160))" 1.6 0 true
-    q setProp "$id" skin '"normal"' >/dev/null
+    q setProp "$id" design '"normal"' >/dev/null
     # hover: the pointer enters the weather card (icon turn) and a clock (glass)
     read -r x y w h <<<"$(rect weathercard)"; y=$((y + by))
     series "$out" "hover-weathercard" "$x,$y $((w + 40))x$((h + 40))" 2.4 0.4 nh dispatch movecursor "$((x + 110))" "$((y + 90))"; sleep 1

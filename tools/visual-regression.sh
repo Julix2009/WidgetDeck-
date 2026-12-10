@@ -57,18 +57,18 @@ capture_pass() {   # capture_pass <outdir>
     # 2) weather card: every kind by day and night
     id="$(wid weathercard)"
     for k in clear mostly_clear partly cloudy fog drizzle rain heavy_rain thunder snow sleet hail unknown; do
-        for s in day night; do q setProp "$id" debug_kind "\"$k\"" >/dev/null; q setProp "$id" debug_time "\"$s\"" >/dev/null; SETTLE=1.8 shot "$out" "wc-$k-$s" && n=$((n + 1)); done
+        for s in day night; do q setProp "$id" debug_weather "\"$k\"" >/dev/null; q setProp "$id" debug_time "\"$s\"" >/dev/null; SETTLE=1.8 shot "$out" "wc-$k-$s" && n=$((n + 1)); done
     done
-    q setProp "$id" debug_kind '"partly"' >/dev/null; q setProp "$id" debug_time '"day"' >/dev/null
+    q setProp "$id" debug_weather '"partly"' >/dev/null; q setProp "$id" debug_time '"day"' >/dev/null
     id="$(wid weather)"; for k in rain snow off; do q setProp "$id" debug_weather "\"$k\"" >/dev/null; SETTLE=2 shot "$out" "weather-$k" && n=$((n + 1)); done; q setProp "$id" debug_weather '"auto"' >/dev/null
     # 3) Formula 1 scenarios
     id="$(wid f1)"
     for s in sprint running finished seasonend cancelled noresult; do q setProp "$id" debug_scenario "\"$s\"" >/dev/null; SETTLE=2 shot "$out" "f1-$s" && n=$((n + 1)); done
     q setProp "$id" debug_scenario '"weekend"' >/dev/null
     # 4) music: turntable, large and small; timetable demo variants
-    id="$(wid music)"; q setProp "$id" skin '"turntable"' >/dev/null
+    id="$(wid music)"; q setProp "$id" design '"turntable"' >/dev/null
     for s in large small; do q animateSize "$id" "$s" >/dev/null; SETTLE=2 shot "$out" "music-turntable-$s" && n=$((n + 1)); done
-    q setProp "$id" skin '"normal"' >/dev/null; q animateSize "$id" large >/dev/null
+    q setProp "$id" design '"normal"' >/dev/null; q animateSize "$id" large >/dev/null
     id="$(wid timetable)"; q setProp "$id" source '"demo-holiday"' >/dev/null; SETTLE=2 shot "$out" "timetable-holiday" && n=$((n + 1)); q setProp "$id" source '"demo"' >/dev/null
     # 5) glass presets of one widget (Liquid) and frosted for comparison
     id="$(wid clock)"

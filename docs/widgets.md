@@ -23,11 +23,11 @@ Ein leeres Zeit- oder Datumsformat bedeutet „automatisch“. Das Widget brauch
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Zeitformat (leer = automatisch) | `time_format` | leer | Text |
-| Datumsformat (leer = automatisch) | `date_format` | leer | Text |
+| Zeitformat (leer = automatisch) | `time_pattern` | leer | Text |
+| Datumsformat (leer = automatisch) | `date_pattern` | leer | Text |
 | Datum anzeigen | `show_date` | an | an / aus |
-| Uhr-Stil | `clock_style` | Digital | Digital / Blüte / Poster / Grußkarte / Gestapelt / Tagesring / Pixel / Zweifarbig / Datums-Chip / Nur Zeiger / Minimal / Material / Material-Zeiger |
-| Glas hinter dem Uhr-Stil | `clock_glass` | aus | an / aus |
+| Design | `design` | Digital | Digital / Blüte / Poster / Grußkarte / Gestapelt / Tagesring / Pixel / Zweifarbig / Datums-Chip / Nur Zeiger / Minimal / Material / Material-Zeiger |
+| Glas hinter dem Design | `design_glass` | aus | an / aus |
 | Sekunden (Zeiger / blinkender Doppelpunkt) | `show_seconds` | an | an / aus |
 | Blütenblätter | `petals` | 10 | 5 – 16 |
 | Blüte dreht sich langsam | `spin` | aus | an / aus |
@@ -47,10 +47,10 @@ Zeigt Auslastung von Prozessor und Arbeitsspeicher als Ringe oder Balken. Keine 
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Darstellung | `mode` | Ringe | Ringe / Balken |
+| Darstellung | `design` | Ringe | Ringe / Balken |
 | CPU anzeigen | `show_cpu` | an | an / aus |
 | RAM anzeigen | `show_ram` | an | an / aus |
-| Aktualisierung (ms) | `interval` | 1000 | 250 – 5000 |
+| Abfrage (Sekunden) | `poll_s` | 1 | 0.25 – 5 |
 
 </details>
 
@@ -85,8 +85,8 @@ Liest Sensoren aus `/sys/class/hwmon`: CPU (`coretemp`, `k10temp`), GPU (`amdgpu
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Darstellung | `mode` | Ringe | Ringe / Balken |
-| Warnschwelle (°C) | `warn_c` | 80 | 30 – 110 |
+| Darstellung | `design` | Ringe | Ringe / Balken |
+| Warnschwelle (°C) | `warn_at` | 80 | 30 – 110 |
 | Lüfter anzeigen | `show_fans` | an | an / aus |
 
 </details>
@@ -277,7 +277,7 @@ quickshell -p ~/.config/quickshell/widgetdeck ipc call todo add "Blumen gießen"
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
 | Erledigte anzeigen | `show_done` | an | an / aus |
-| Textgröße | `text_size` | 1.0 | 0.8 – 1.8 |
+| Textgröße | `text_scale` | 1.0 | 0.8 – 1.8 |
 
 </details>
 
@@ -301,7 +301,7 @@ Die Größe wird nur angepasst, wenn sich die Liste ändert. Die Position bleibt
 
 Zeigt den aktuellen Titel eines beliebigen MPRIS-Players. Die Option *Style* schaltet live zwischen **Normal** (Cover, Fortschrittsbalken, Tasten) und **Plattenspieler** um: drehende Platte mit dem Cover als Label und ein Tonarm, der beim Start auf die Platte schwenkt, dem Fortschritt folgt und bei Pause abhebt. Ein Klick auf Platte oder Tonarm schaltet Play/Pause.
 
-* **Datenquelle:** MPRIS über D-Bus; `playerctl` (optional) liefert die Sprungrichtung (vor / zurück) beim Titelwechsel. Das Widget selbst hat keinen Netzwerkzugriff.
+* **Datenquelle:** MPRIS über D-Bus; die Sprungrichtung (vor / zurück) beim Titelwechsel liest das Widget dort mit. Das Widget selbst hat keinen Netzwerkzugriff.
 * Bei Pause, ohne Player oder wenn das Widget nicht sichtbar ist, läuft nichts.
 
 <details>
@@ -309,15 +309,15 @@ Zeigt den aktuellen Titel eines beliebigen MPRIS-Players. Die Option *Style* sch
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Stil | `skin` | Normal | Normal / Schallplattenspieler |
+| Stil | `design` | Normal | Normal / Schallplattenspieler / Poster / Drehscheibe / Typografie / Kassette / Kapsel |
 | Drehzahl (U/min) (nur Stil turntable) | `rpm` | 33 U/min | 33 U/min / 45 U/min |
 | Tonarm folgt dem Fortschritt (nur Stil turntable) | `arm_follows` | an | an / aus |
 | Vinyl-Farbe (nur Stil turntable) | `vinyl_color` | Schwarz | Schwarz / Aus dem Cover |
 | Lichtreflex (nur Stil turntable) | `glare` | an | an / aus |
 | Cover anzeigen (nur Stil normal) | `show_cover` | an | an / aus |
-| Steuerung anzeigen (nur Stil normal) | `show_controls` | an | an / aus |
-| Farben aus dem Albumcover (nur Stil normal) | `cover_colors` | aus | an / aus |
-| Fortschrittsbalken (nur Stil normal) | `show_progress` | an | an / aus |
+| Steuerung anzeigen (nicht bei Schallplattenspieler und Kapsel) | `show_controls` | an | an / aus |
+| Farben aus dem Albumcover (nicht beim Schallplattenspieler) | `cover_colors` | aus | an / aus |
+| Fortschrittsbalken (nicht bei Schallplattenspieler und Drehscheibe) | `show_progress` | an | an / aus |
 | Player (leer = automatisch) | `player` | leer | Text |
 | Songwechsel-Animation | `anim_enabled` | an | an / aus |
 | Animationsstil | `anim_style` | Slide | Crossfade / Slide / Zoom |
@@ -387,7 +387,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Textgröße | `text_size` | 1.3 | 0.8 – 2.4 |
+| Textgröße | `text_scale` | 1.3 | 0.8 – 2.4 |
 | Ausrichtung | `align` | Links | Links / Mitte |
 | Wort für Wort aufleuchten | `word_highlight` | an | an / aus |
 | Aktuelle Zeile in der Akzentfarbe | `accent_current` | aus | an / aus |
@@ -422,7 +422,7 @@ Audio-reaktive Balken. `cava` läuft über PipeWire (Quelle: Standard, einstellb
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
 | Anzahl Balken | `bars` | 32 | 6 – 96 |
-| Darstellung | `mode` | Balken | Balken / Gespiegelt / Linie / Kreis (Balken rundherum, links und rechts gespiegelt; am schönsten in einem quadratischen Widget) |
+| Darstellung | `design` | Balken | Balken / Gespiegelt / Linie / Kreis (Balken rundherum, links und rechts gespiegelt; am schönsten in einem quadratischen Widget) |
 | Farbverlauf | `gradient` | an | an / aus |
 | Zweite Farbe (Verlauf) | `color2` | theme:secondary | Farbe |
 | Abstand | `gap` | 0.35 | 0.05 – 0.8 |
@@ -442,7 +442,7 @@ Zeigt für jedes eingehängte Laufwerk, wie voll es ist (Prozent wie bei `df`, a
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
-| Darstellung | `layout` | Balken | Balken / Ringe |
+| Darstellung | `design` | Balken | Balken / Ringe |
 | Netzwerk- und Cloud-Laufwerke | `show_network` | aus | an / aus |
 | Einhängepunkte ausblenden (durch Komma getrennt) | `hide` | /boot, /efi | Text |
 | Warnung ab (Prozent voll) | `warn_at` | 90 | 50 – 100 |
@@ -465,7 +465,7 @@ Führt den eingetragenen Befehl mit `sh -c` aus (höchstens 30 Sekunden) und zei
 |---|---|---|---|
 | Befehl (sh -c) | `command` | leer | Text |
 | Titel | `title` | leer | Text |
-| Ausführen alle (Sekunden) | `interval_s` | 60 | 1 – 86400 |
+| Ausführen alle (Sekunden) | `poll_s` | 60 | 1 – 86400 |
 | Festbreitenschrift | `mono` | an | an / aus |
 | Lange Zeilen umbrechen | `wrap` | aus | an / aus |
 | Textgröße | `text_scale` | 0.9 | 0.5 – 3 |

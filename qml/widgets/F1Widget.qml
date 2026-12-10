@@ -9,6 +9,8 @@ import "../core"
 import "../core/When.js" as When
 import "f1"
 import "f1/Model.js" as M
+import "../core/Defaults.js" as D
+import "Registry.js" as R
 
 Item {
     id: w
@@ -22,7 +24,7 @@ Item {
     // ---- designs: "classic" is the full card below; the others (f1/<Name>Skin.qml) are free shapes without the glass card
     readonly property var skinFiles: ({ track: "TrackSkin.qml", countdown: "CountdownSkin.qml", lights: "LightsSkin.qml", tower: "TowerSkin.qml", ticket: "TicketSkin.qml" })
     readonly property string skinFile: skinFiles[props.design] || ""
-    readonly property bool forcePlain: skinFile !== "" && props.design_glass !== true
+    readonly property bool forcePlain: D.plainDesign(R.TYPES.f1, props)
     readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     function s(v) { return v * Math.max(16, fs) / 16; }      // layout: never tighter than at font size 16
     readonly property color cFg: style.fg || "#f2f4f8"
@@ -309,7 +311,7 @@ Item {
             visible: w.hasTrack
             x: w.width - content.trackW; y: content.topY - w.s(4); width: content.trackW; height: content.trackH + w.s(4)
             circuit: w.circuit; runKey: w.race ? String(w.race.round) + w.race.circuitId : ""
-            color: Qt.rgba(w.cFg.r, w.cFg.g, w.cFg.b, 0.92); lineWidth: w.lerp(w.s(2.6), w.s(3.4)); draw: w.props.draw_in !== false && w.props.animations !== "off"
+            color: Qt.rgba(w.cFg.r, w.cFg.g, w.cFg.b, 0.92); lineWidth: w.lerp(w.s(2.6), w.s(3.4)); draw: w.props.draw_in !== false
         }
         // no outline for this circuit: nothing is drawn (the subtitle already names the circuit); F1Data.circuit() logs the missing outline once
 

@@ -50,7 +50,7 @@ Item {
     // bars / mirrored bars
     Item {
         anchors.fill: parent
-        visible: w.props.mode !== "line" && w.props.mode !== "circle"
+        visible: w.props.design !== "line" && w.props.design !== "circle"
         Repeater {
             model: w.n
             delegate: Rectangle {
@@ -59,7 +59,7 @@ Item {
                 readonly property real bh: Math.max(w.barW, v * w.height)
                 x: index * w.slot + (w.slot - w.barW) / 2
                 width: w.barW; height: bh; radius: w.barW / 2
-                y: w.props.mode === "mirror" ? (w.height - bh) / 2 : w.height - bh
+                y: w.props.design === "mirror" ? (w.height - bh) / 2 : w.height - bh
                 color: w.colorAt(index)
             }
         }
@@ -68,7 +68,7 @@ Item {
     Item {
         id: ring
         anchors.fill: parent
-        visible: w.props.mode === "circle"
+        visible: w.props.design === "circle"
         readonly property int m: 2 * w.n
         readonly property real big: Math.min(width, height) / 2 - 2
         readonly property real r0: big * 0.46                                    // radius of the ring the bars start on
@@ -97,7 +97,7 @@ Item {
     // line
     Shape {
         anchors.fill: parent
-        visible: w.props.mode === "line"
+        visible: w.props.design === "line"
         layer.enabled: visible
         layer.samples: 4
         ShapePath {

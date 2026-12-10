@@ -69,7 +69,7 @@ set_demo() {
     local t id
     while read -r t id _; do
         case "$t" in
-            weathercard) q setProp "$id" debug_kind '"partly"' >/dev/null; q setProp "$id" debug_time '"day"' >/dev/null ;;
+            weathercard) q setProp "$id" debug_weather '"partly"' >/dev/null; q setProp "$id" debug_time '"day"' >/dev/null ;;
             f1)          q setProp "$id" debug_scenario '"weekend"' >/dev/null; q setProp "$id" debug_circuit '"monza"' >/dev/null ;;
             timetable)   q setProp "$id" source '"demo"' >/dev/null ;;
         esac

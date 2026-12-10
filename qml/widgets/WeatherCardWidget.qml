@@ -62,7 +62,7 @@ Item {
     readonly property int hourCount: Math.min(hourProp, hourFit)                               // entries that exist; entries 5..8 fade with u (small layout shows 4)
     readonly property real hourShown: Math.min(hourCount, 4 + (hourCount - 4) * f)
     readonly property int dayCount: Math.max(3, Math.min(7, props.days !== undefined ? Number(props.days) : 3))
-    readonly property string dbgKind: props.debug_kind && props.debug_kind !== "auto" && M.isKind(props.debug_kind) ? props.debug_kind : ""
+    readonly property string dbgKind: props.debug_weather && props.debug_weather !== "auto" && M.isKind(props.debug_weather) ? props.debug_weather : ""
     readonly property var real_: M.model(d, hourCount, dayCount)
     // test switch: with a forced weather type the card also works without data (invented demo values), so every icon can be checked offline
     readonly property var m: {

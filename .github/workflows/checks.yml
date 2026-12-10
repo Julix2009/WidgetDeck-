@@ -24,6 +24,10 @@ jobs:
           /usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml -I . --unqualified disable --missing-property disable --compiler disable --unresolved-type disable --uncreatable-type disable --property-override disable --signal-handler-parameters disable --import disable --incompatible-type disable $(find . -name '*.qml')
       - name: translations
         run: python3 tools/check-i18n.py
+      - name: widget registry (files, settings, documentation)
+        run: node tools/check-widgets.js
+      - name: renamed widget settings
+        run: node tools/propmigrate-test.js
       - name: grid tests
         run: node tools/snapengine-test.js
       - name: timetable model tests

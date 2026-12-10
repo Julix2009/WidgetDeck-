@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Effects
 import "../core"
+import "../core/Defaults.js" as D
 
 GlassPanel {
     id: host
@@ -24,7 +25,7 @@ GlassPanel {
         if (o !== undefined) { s.tint_color = o; s.bg = o; }
         return s;
     }
-    plain: wprops.no_glass === true || (ld.item !== null && ld.item.forcePlain === true)      // "Text only (no glass container)", or a widget that is a free shape (clock styles)
+    plain: D.isFreeForm(tinfo, wprops) || (ld.item !== null && ld.item.forcePlain === true)      // "Text only (no glass container)", or a widget that is a free shape (clock styles)
     lightPulse: ld.item && ld.item.lightPulse !== undefined ? ld.item.lightPulse : 0
     readonly property var wprops: { store.rev; return theme.resolveProps(tinfo ? tinfo.props : null, cfg.preview ? store.previewProps(wtype, cfg.props) : store.propsOf(wid)); }
     peers: { store.rev; if (!(style.merge > 0)) return noPeers; store.geomRev; return store.peers(wid); }
@@ -70,7 +71,7 @@ GlassPanel {
     Binding { target: ld.item; property: "widgetId"; value: host.wid; when: ld.item !== null && ld.item.widgetId !== undefined && !host.cfg.preview }
     Binding { target: ld.item; property: "innerRadius"; value: host.innerRadius; when: ld.item !== null }
     // widgets that depend on config.json (location, units) re-fetch when it changes
-    Binding { target: ld.item; property: "configRev"; value: host.store.configRev; when: ld.item !== null && ld.item.configRev !== undefined }
+    Binding { target: ld.item; property: "configRev"; value: host.store.dataRev; when: ld.item !== null && ld.item.configRev !== undefined }
     Binding { target: ld.item; property: "appConfig"; value: host.store.config; when: ld.item !== null && ld.item.appConfig !== undefined }
     // plugin widgets: every Material role as hex, so no colour codes are needed (property var palette)
     Binding { target: ld.item; property: "palette"; value: host.theme.palette_(); when: ld.item !== null && ld.item.palette !== undefined }

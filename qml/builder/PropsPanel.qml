@@ -2,6 +2,7 @@
 import QtQuick
 import "../core"
 import "../core/Defaults.js" as D
+import "../widgets/Registry.js" as R
 
 Item {
     id: pp
@@ -22,20 +23,14 @@ Item {
     readonly property var designProp: { for (var i = 0; i < allProps.length; i++) if (allProps[i].design === true) return allProps[i]; return null; }
     // simple mode: the flagged options (plugins without flags: the first three); advanced: every option
     readonly property var shownProps: {
-        // the four keys of the box switch are not listed again among the options
-        var rest = allProps.filter(function (p) { return p.design !== true && ["no_glass", "clock_glass", "skin_glass", "design_glass"].indexOf(p.key) < 0; });
+        // the two keys of the box switch are not listed again among the options
+        var rest = allProps.filter(function (p) { return p.design !== true && ["no_glass", "design_glass"].indexOf(p.key) < 0; });
         if (adv) return rest;
         var s = rest.filter(function (p) { return p.simple === true; });
         return s.length > 0 || designProp ? s : rest.slice(0, 3);
     }
-    function setBox(on) {
-        var key = D.boxKey(c.type, wp);
-        if (key === "no_glass") { store.setProp(sel, "no_glass", !on); return; }
-        if (on && wp.no_glass === true) store.setProp(sel, "no_glass", false);
-        store.setProp(sel, key, on);
-    }
     function designSize(value) {
-        var s = tinfo && tinfo.skinSizes ? tinfo.skinSizes[value] : null;
+        var l = tinfo ? (tinfo.designSizes || tinfo.skinSizes) : null, s = l ? l[value] : null;
         return s ? s.large : (tinfo ? tinfo.size : null);
     }
     property real scrollRequest: -1           // dev/IPC: jump to a scroll position
@@ -201,7 +196,7 @@ Item {
                             previewProps: { var o = {}; o[pp.designProp.key] = tile.modelData[0]; return o; }
                         }
                         Text { y: 64; x: 4; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: I18n.tr(tile.modelData[1]); color: pp.th.fg; font.family: pp.th.font; font.pixelSize: 11 }
-                        MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pp.store.setProp(pp.sel, pp.designProp.key, tile.modelData[0]) }
+                        MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pp.store.setDesign(pp.sel, tile.modelData[0]) }
                     }
                 }
             }
@@ -259,8 +254,8 @@ Item {
             GSwitch {
                 visible: pp.showStyle && !!pp.c
                 width: parent.width; th: pp.th; label: I18n.tr("Box behind the widget")
-                checked: !!pp.c && !!pp.wp && D.hasBox(pp.c.type, pp.wp)
-                onToggled: v => pp.setBox(v)
+                checked: !!pp.c && !!pp.wp && D.hasBox(pp.tinfo, pp.wp)
+                onToggled: v => pp.store.setBox(pp.sel, v)
             }
             Text { visible: pp.showStyle; text: I18n.tr("GLASS"); color: th.dim; font.family: th.font; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; topPadding: 4 }
             Row {
@@ -350,13 +345,14 @@ Item {
             }
 
             Text { visible: (pp.showContent || !pp.adv) && pp.shownProps.length > 0; text: I18n.tr("Options"); color: th.dim; font.family: th.font; font.pixelSize: 12; font.bold: true; topPadding: 6 }
+            Text { visible: (pp.showContent || !pp.adv) && pp.shownProps.some(function (p) { return p.shared === true; }); width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("These options apply to every widget of this type."); color: th.dim; font.family: th.font; font.pixelSize: 11 }
             Repeater {
                 model: pp.shownProps
                 delegate: Loader {
                     required property var modelData
                     width: col.width
-                    // `when: { key, is }` shows an option only while another option has that value (e.g. turntable settings)
-                    visible: (pp.showContent || !pp.adv) && (!modelData.when || pp.propValue(modelData.when.key) === modelData.when.is)
+                    // `when: { key, is | in | not }` shows an option only while another option has that value (e.g. turntable settings)
+                    visible: (pp.showContent || !pp.adv) && R.whenOk(modelData.when, pp.propValue)
                     sourceComponent: ctl
                     onLoaded: { item.p = modelData; item.group = "props"; }
                 }
@@ -402,7 +398,7 @@ Item {
             }
         }
     }
-    Component { id: cSlider; GSlider { th: pp.th; label: I18n.tr(ed.p.label); from: ed.p.min; to: ed.p.max; step: ed.p.step; value: Number(ed.val); onMoved: v => ed.set(v) } }
+    Component { id: cSlider; GSlider { th: pp.th; label: I18n.tr(ed.p.label); from: ed.p.min; to: ed.p.max; step: ed.p.step || 0.01; value: Number(ed.val); onMoved: v => ed.set(v) } }
     Component { id: cSpin; GSpin { th: pp.th; label: I18n.tr(ed.p.label); from: ed.p.min; to: ed.p.max; step: ed.p.step || 1; value: Number(ed.val); onMoved: v => ed.set(v) } }
     Component { id: cSwitch; GSwitch { th: pp.th; label: I18n.tr(ed.p.label); checked: !!ed.val; onToggled: v => ed.set(v) } }
     Component { id: cChoice; GChoice { th: pp.th; label: I18n.tr(ed.p.label); options: ed.p.options; value: String(ed.val); onPicked: v => ed.set(v) } }

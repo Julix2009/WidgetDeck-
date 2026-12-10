@@ -18,7 +18,7 @@ Item {
     readonly property var svc: TodoService
     readonly property bool demo: props.demo === true          // the library preview shows invented tasks, never the real list
     readonly property real fs: style.font_size || 16
-    readonly property real k: fs / 16 * (props.text_size || 1)
+    readonly property real k: fs / 16 * (props.text_scale || 1)
     function s(v) { return v * Math.max(1, k); }           // layout: never tighter than at the default size
     function t(v) { return v * k; }                        // fonts
     readonly property color cFg: style.fg || "#f2f4f8"

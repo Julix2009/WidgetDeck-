@@ -1,6 +1,7 @@
 import QtQuick
 import "../core"
 import "../core/Defaults.js" as D
+import "Registry.js" as R
 
 Item {
     id: w
@@ -11,9 +12,9 @@ Item {
     property var appConfig: ({})          // config.json (WidgetHost): time_format auto|24h|12h
     property var palette: ({})
     // ───────────── clock styles ─────────────
-    // the card styles (Defaults.CARD_CLOCKS) sit on glass; every other style is a free shape or free text on the wallpaper (no container, unless "Glass behind it" is on)
-    readonly property string face: w.props.clock_style || "digital"
-    readonly property bool forcePlain: !D.isCardClock(face) && w.props.clock_glass !== true       // WidgetHost: draw no glass
+    // the card styles sit on glass; every other style (Registry.js: freeForms) is a free shape or free text on the wallpaper (no container, unless "Glass behind it" is on)
+    readonly property string face: w.props.design || "digital"
+    readonly property bool forcePlain: D.plainDesign(R.TYPES.clock, props)       // WidgetHost: draw no glass
     // free on the wallpaper: the fine dark shadow of Liquid Glass keeps the text readable on any picture
     readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     readonly property var faces: ({ flower: "FlowerClock.qml", poster: "PosterClock.qml", card: "CardClock.qml", stacked: "StackedClock.qml", ring: "DayRingClock.qml", pixel: "PixelClock.qml",
@@ -25,8 +26,8 @@ Item {
         if (t === "24h") return false;
         return /[aA]/.test(Qt.locale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, ""));
     }
-    readonly property string timeFmt: w.props.time_format ? w.props.time_format : (use12h ? "%I:%M %p" : "%H:%M")
-    function dateText(d) { return w.props.date_format ? fmt(d, w.props.date_format) : Qt.locale().toString(d, Qt.locale().dateFormat(Locale.LongFormat)); }
+    readonly property string timeFmt: w.props.time_pattern ? w.props.time_pattern : (use12h ? "%I:%M %p" : "%H:%M")
+    function dateText(d) { return w.props.date_pattern ? fmt(d, w.props.date_pattern) : Qt.locale().toString(d, Qt.locale().dateFormat(Locale.LongFormat)); }
 
     // strftime subset: %H %M %S %I %p %d %e %m %y %Y %A %a %B %b %j %%
     function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -57,8 +58,9 @@ Item {
 
     // redraw only when something shown can change: every second with seconds, else when the minute turns. The timer itself stays short, so the
     // time is right again at once after standby (a timer does not run while the computer sleeps)
-    readonly property bool live: Window.window !== null && Window.window.visible
-    readonly property bool needsSeconds: (timeFmt + (props.date_format || "")).indexOf("%S") >= 0
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
+    readonly property bool needsSeconds: (timeFmt + (props.date_pattern || "")).indexOf("%S") >= 0
         || (face === "flower" && (props.show_seconds !== false || props.spin === true)) || (["pixel", "chip", "hands", "minimal", "material_hands"].indexOf(face) >= 0 && props.show_seconds !== false)
     Timer {
         interval: w.needsSeconds ? 500 : 1000; running: w.live; repeat: true; triggeredOnStart: true

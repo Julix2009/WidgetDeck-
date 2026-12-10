@@ -60,7 +60,7 @@ Item {
     // bars: one row per drive, the list is clipped when the widget is too low
     Column {
         anchors { left: parent.left; right: parent.right; top: head.bottom; topMargin: w.s(8); bottom: parent.bottom }
-        visible: w.props.layout !== "rings"
+        visible: w.props.design !== "rings"
         clip: true
         spacing: w.s(10)
         Repeater {
@@ -90,7 +90,7 @@ Item {
     // rings: side by side, as many as fit
     Row {
         id: rings
-        visible: w.props.layout === "rings"
+        visible: w.props.design === "rings"
         anchors { horizontalCenter: parent.horizontalCenter; top: head.bottom; topMargin: w.s(8) }
         readonly property real cap: w.height - head.height - w.s(8) - w.s(6) - w.fs * 1.6       // room for the ring above its two text lines
         readonly property real d: Math.max(w.s(40), Math.min(cap, (w.width - (w.drives.length - 1) * w.s(14)) / Math.max(1, w.drives.length)))

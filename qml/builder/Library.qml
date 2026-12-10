@@ -16,7 +16,7 @@ Item {
     function variantProp(ti) {
         var ps = ti ? ti.props : [], i;
         for (i = 0; i < ps.length; i++) if (ps[i].design === true) return ps[i];
-        for (i = 0; i < ps.length; i++) if (ps[i].key === "mode" && ps[i].kind === "choice") return ps[i];
+        for (i = 0; i < ps.length; i++) if ((ps[i].key === "mode" || ps[i].key === "period") && ps[i].kind === "choice") return ps[i];
         return null;
     }
     function step(type, count, by) {
@@ -66,7 +66,7 @@ Item {
             // the standard look (first option) changes nothing: it is not written into the layout
             readonly property var chosen: { var o = {}; if (vp && index > 0) o[vp.key] = vp.options[index][0]; return o; }
             readonly property var chosenSize: {
-                var s = vp && ti.skinSizes ? ti.skinSizes[vp.options[index][0]] : null;
+                var s = vp && (ti.designSizes || ti.skinSizes) ? (ti.designSizes || ti.skinSizes)[vp.options[index][0]] : null;
                 return s ? s.large : null;
             }
             width: grid.cellWidth; height: grid.cellHeight

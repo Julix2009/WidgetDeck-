@@ -5,26 +5,18 @@
 // "solid" = no glass at all: an opaque card (nothing shines through, no blur, no refraction)
 var MODES = [["frosted", "Frosted Glass"], ["liquid", "Liquid Glass"], ["solid", "Solid"]];
 var BUILDER_MODES = [["frosted", "Frosted Glass"], ["liquid", "Liquid Glass"]];          // the builder window itself is never opaque
-// `only` can name several modes: "frosted,solid"
-// clock styles that sit on a glass card; all other clock styles are free shapes
-var CARD_CLOCKS = ["digital", "split", "chip", "hands", "minimal", "material", "material_hands"];
-function isCardClock(face) { return !face || CARD_CLOCKS.indexOf(face) >= 0; }
-// a widget that draws no glass at all (setting "Text only", or a free-shape clock style)
-function isFreeForm(type, props) {
-    if (!props) return false;
-    if (props.no_glass === true) return true;
-    if (type === "f1") return !!props.design && props.design !== "classic" && props.design_glass !== true;
-    if (type === "music") return ["poster", "disc", "minimal", "cassette"].indexOf(props.skin) >= 0 && props.skin_glass !== true;
-    return type === "clock" && !isCardClock(props.clock_style) && props.clock_glass !== true;
-}
+// t = the registry entry of the type (Registry.js, or a plugin's widget.json); its `freeForms` lists the designs that are free shapes without a glass card
+function designKey(t) { var p = t && t.props ? t.props : []; for (var i = 0; i < p.length; i++) if (p[i].design === true) return p[i].key; return ""; }
+function isFreeDesign(t, props) { var k = designKey(t); return !!(k && props && t.freeForms && t.freeForms.indexOf(props[k]) >= 0); }
+// the design itself draws no glass (a free shape, and "Glass behind the design" is off)
+function plainDesign(t, props) { return isFreeDesign(t, props) && props.design_glass !== true; }
+// a widget that draws no glass at all (setting "Text only", or a free-shape design)
+function isFreeForm(t, props) { return !!props && (props.no_glass === true || plainDesign(t, props)); }
 // the setting behind the builder switch "Box behind the widget": free-shape designs have their own "glass behind it" key
 // (true = box), every other widget uses no_glass (true = no box)
-function boxKey(type, props) {
-    var p = Object.assign({}, props || {}, { no_glass: false, clock_glass: false, skin_glass: false, design_glass: false });
-    if (!isFreeForm(type, p)) return "no_glass";
-    return type === "clock" ? "clock_glass" : (type === "music" ? "skin_glass" : "design_glass");
-}
-function hasBox(type, props) { return !isFreeForm(type, props || {}); }
+function boxKey(t, props) { return isFreeDesign(t, props) ? "design_glass" : "no_glass"; }
+function hasBox(t, props) { return !isFreeForm(t, props); }
+// `only` can name several modes: "frosted,solid"
 function shownIn(p, mode) { return !p.only || String(p.only).split(",").indexOf(mode) >= 0; }
 
 // kind: color | range | int | bool | font | choice   (only: show the control only for that glass mode)

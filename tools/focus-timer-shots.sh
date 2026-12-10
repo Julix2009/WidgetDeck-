@@ -24,7 +24,7 @@ for id in $(q list | tr -d '[]"' | tr ',' '\\n' | awk '{print $1}'); do [ -n "$i
 : > "$NB/layout.txt"
 for mode in frosted liquid; do
     y=40; [ "$mode" = liquid ] && y=470
-    wc="$(q addWidget weathercard)"; q geom "$wc" 40 "$y" 520 340 >/dev/null; q style "$wc" mode "\"$mode\"" >/dev/null; q setProp "$wc" debug_kind '"partly"' >/dev/null; q setProp "$wc" debug_time '"day"' >/dev/null
+    wc="$(q addWidget weathercard)"; q geom "$wc" 40 "$y" 520 340 >/dev/null; q style "$wc" mode "\"$mode\"" >/dev/null; q setProp "$wc" debug_weather '"partly"' >/dev/null; q setProp "$wc" debug_time '"day"' >/dev/null
     big="$(q addWidget focustimer)"; q geom "$big" 600 "$y" 300 380 >/dev/null; q style "$big" mode "\"$mode\"" >/dev/null
     small="$(q addWidget focustimer)"; q geom "$small" 940 "$y" 200 200 >/dev/null; q style "$small" mode "\"$mode\"" >/dev/null
     echo "weathercard $wc 40 $y 520 340" >> "$NB/layout.txt"; echo "focustimer $big 600 $y 300 380" >> "$NB/layout.txt"; echo "focustimer $small 940 $y 200 200" >> "$NB/layout.txt"

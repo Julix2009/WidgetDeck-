@@ -51,7 +51,7 @@ Item {
     }
 
     // ---- what is shown
-    readonly property string mode: props.mode === "day" ? "day" : "week"
+    readonly property string mode: props.period === "day" ? "day" : "week"
     readonly property var pr: M.schoolProgress(lessons, now, props.group ? String(props.group) : "", mode)
     readonly property bool empty: !hasData || pr.total === 0
     readonly property string label: (mode === "day" ? I18n.tr("School day") : I18n.tr("School week")).toUpperCase()

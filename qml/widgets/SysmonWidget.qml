@@ -12,8 +12,9 @@ Item {
     property real ramUsedGb: 0
     property real ramTotalGb: 0
     property var prev: null
-    readonly property bool live: Window.window !== null && Window.window.visible
-    readonly property real seconds: Math.max(250, Number(props.interval) || 1000) / 1000      // never "sleep NaN": the loop would spin
+    property bool covered: false           // a fullscreen window is in front (WidgetHost)
+    readonly property bool live: Window.window !== null && Window.window.visible && !covered
+    readonly property real seconds: Math.max(0.25, Number(props.poll_s) || 1)      // never "sleep NaN": the loop would spin
 
     readonly property var items: {
         var a = [];
@@ -47,10 +48,10 @@ Item {
 
     // rings
     Row {
-        visible: (w.props ? w.props.mode : "") === "rings"
+        visible: (w.props ? w.props.design : "") === "rings"
         anchors.fill: parent
         Repeater {
-            model: (w.props ? w.props.mode : "") === "rings" ? w.items : []
+            model: (w.props ? w.props.design : "") === "rings" ? w.items : []
             delegate: Item {
                 required property var modelData
                 width: w.width / Math.max(1, w.items.length); height: w.height
@@ -73,11 +74,11 @@ Item {
     }
     // bars
     Column {
-        visible: (w.props ? w.props.mode : "") === "bars"
+        visible: (w.props ? w.props.design : "") === "bars"
         anchors.fill: parent
         spacing: 0
         Repeater {
-            model: (w.props ? w.props.mode : "") === "bars" ? w.items : []
+            model: (w.props ? w.props.design : "") === "bars" ? w.items : []
             delegate: Item {
                 required property var modelData
                 width: w.width; height: w.height / Math.max(1, w.items.length)

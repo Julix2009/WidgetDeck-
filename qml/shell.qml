@@ -55,7 +55,7 @@ ShellRoot {
     function liquidInst(inst) {
         var id = inst.split("|")[0], key = inst.substring(inst.indexOf("|") + 1), m = theStore.monRec(key);
         var raw = theStore.cfg(id);
-        if (D.isFreeForm(raw ? raw.type : "", theStore.propsOf(id)) || theStore.styleOf(id).mode === "solid") return true;        // "text only": no glass; the namespace without the compositor blur rule, or the whole window would be blurred
+        if (D.isFreeForm(raw ? theStore.typeInfo(raw.type) : null, theStore.propsOf(id)) || theStore.styleOf(id).mode === "solid") return true;        // "text only": no glass; the namespace without the compositor blur rule, or the whole window would be blurred
         theWall.outputs; theWall.extra; theWall.extraOk; theWall.detected;
         return theStore.styleOf(id).mode === "liquid" && theBackend.ready && !!m && (theStore.data.wallpaperPath ? theWall.usable : theWall.usableFor(key, m.name));
     }

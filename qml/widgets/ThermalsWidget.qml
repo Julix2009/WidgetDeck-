@@ -1,7 +1,7 @@
 // Temperatures and fans: CPU / GPU / SSD as rings (or bars) with the value, fan speeds as bars.
 // Feed: sysmon/thermals.sh (every 2.5 s, only while the widget is on screen). Sensors are detected from /sys/class/hwmon;
 // one that does not exist (no GPU temperature on Intel iGPUs, no fan) is simply not drawn - never a made-up value.
-// From the threshold (prop warn_c, default 80 degC) a value turns into the theme's error colour.
+// From the threshold (prop warn_at, default 80 degC) a value turns into the theme's error colour.
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Window
@@ -26,7 +26,7 @@ Item {
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("sysmon/").toString().replace("file://", ""))
 
     property var d: ({})
-    readonly property real warn: Number(props.warn_c !== undefined ? props.warn_c : 80)
+    readonly property real warn: Number(props.warn_at !== undefined ? props.warn_at : 80)
     readonly property var temps: {            // what is there: [{ label, v, col }]
         var a = [];
         if (d.cpu !== undefined && d.cpu !== null) a.push({ label: "CPU", v: d.cpu, col: cAcc });
@@ -56,11 +56,11 @@ Item {
     // ---- temperatures: rings -------------------------------------------------------------------------------------
     Row {
         id: ringRow
-        visible: w.props.mode !== "bars"
+        visible: w.props.design !== "bars"
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top }
         spacing: w.s(14)
         Repeater {
-            model: w.props.mode !== "bars" ? w.temps : []
+            model: w.props.design !== "bars" ? w.temps : []
             delegate: Item {
                 id: ring
                 readonly property bool hot: modelData.v >= w.warn
@@ -81,11 +81,11 @@ Item {
     }
     // ---- temperatures: bars ------------------------------------------------------------------------------------------
     Column {
-        visible: w.props.mode === "bars"
+        visible: w.props.design === "bars"
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: w.s(8)
         Repeater {
-            model: w.props.mode === "bars" ? w.temps : []
+            model: w.props.design === "bars" ? w.temps : []
             delegate: Item {
                 readonly property bool hot: modelData.v >= w.warn
                 width: parent.width; height: w.s(24)

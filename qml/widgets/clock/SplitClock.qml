@@ -23,8 +23,8 @@ Item {
         GText {
             visible: s.date
             width: s.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-            wstyle: s.w.tstyle; font.family: s.family; font.pixelSize: Math.max(9, s.px * 0.15); font.letterSpacing: font.pixelSize * 0.15; opacity: 0.65
-            text: (s.w.props.date_format ? s.w.dateText(s.w.now) : s.w.fmt(s.w.now, "%A, %e. %B")).toUpperCase()
+            wstyle: s.w.tstyle; font.family: s.family; font.pixelSize: Math.max(9, s.px * 0.15); font.letterSpacing: Math.max(9, s.px * 0.15) * 0.15; opacity: 0.65
+            text: (s.w.props.date_pattern ? s.w.dateText(s.w.now) : s.w.fmt(s.w.now, "%A, %e. %B")).toUpperCase()
         }
     }
 }

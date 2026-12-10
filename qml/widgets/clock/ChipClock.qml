@@ -28,7 +28,7 @@ Item {
             GText {
                 id: dt; anchors.centerIn: parent
                 wstyle: c.w.tstyle; font.family: c.family; font.bold: true; font.pixelSize: Math.max(9, c.px * 0.38); opacity: 0.8
-                text: (c.w.props.date_format ? c.w.dateText(c.w.now) : c.w.fmt(c.w.now, "%e %b").replace(/\.$/, "")).toUpperCase()
+                text: (c.w.props.date_pattern ? c.w.dateText(c.w.now) : c.w.fmt(c.w.now, "%e %b").replace(/\.$/, "")).toUpperCase()
             }
         }
     }

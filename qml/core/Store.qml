@@ -6,6 +6,7 @@ import Quickshell.Io
 import "Defaults.js" as D
 import "SnapEngine.js" as SE
 import "MonitorModel.js" as MM
+import "PropMigrate.js" as PM
 import "../widgets/Registry.js" as R
 
 Scope {
@@ -63,6 +64,14 @@ Scope {
     })
     property var config: JSON.parse(JSON.stringify(configDefaults))
     property int configRev: 0                 // bumped AFTER the file was written / read: widgets that depend on it fetch again
+    // what the data of a widget depends on (location, units): widgets fetch again when dataRev changes, not when any other setting is saved
+    property int dataRev: 0
+    property string dataKey: ""
+    function bumpConfig() {
+        configRev++;
+        var k = JSON.stringify([config.location, config.units, config.language]);
+        if (k !== dataKey) { dataKey = k; dataRev++; }
+    }
     property bool configLoaded: false
     property string clast: ""
     function mergeDefaults(def, o) {          // deep: the user's values win, missing keys come from the defaults
@@ -95,7 +104,7 @@ Scope {
             if (t === root.clast) { root.setBroken("config.json", false); return; }      // our own save echoing back
             var o = root.parseObject(t);
             root.setBroken("config.json", !o && t.trim() !== "");      // before configLoaded: the setup assistant looks at both
-            if (o) { root.config = root.mergeDefaults(root.configDefaults, o); root.configRev++; }
+            if (o) { root.config = root.mergeDefaults(root.configDefaults, o); root.bumpConfig(); }
             root.configLoaded = true;
         }
         onLoadFailed: error => { root.setBroken("config.json", error !== FileViewError.FileNotFound); root.configLoaded = true; }
@@ -108,7 +117,7 @@ Scope {
             var t = JSON.stringify(root.config, null, 2) + "\n"; root.clast = t; cfile.setText(t); cbump.restart();
         }
     }
-    Timer { id: cbump; interval: 400; onTriggered: root.configRev++ }      // the scripts read the file: wait until it is on disk
+    Timer { id: cbump; interval: 400; onTriggered: root.bumpConfig() }      // the scripts read the file: wait until it is on disk
 
     // ───────────── monitors ─────────────
     // Positions are plain logical px at runtime (everything else reads them that way): px inside the widget's HOME monitor (0,0 = that monitor's
@@ -243,11 +252,20 @@ Scope {
     }
     // one write for many widgets: { id: {x, y, w, h} }
     // smooth size change (width and height, no scale transform): used by the Small / Large buttons of widgets that declare `sizes`
-    // size table lookup: a type may override its sizes per skin (`skinSizes: { <skin>: { small, large } }`, chosen by the widget prop `skin`)
+    // size table lookup: a type may override its sizes per design (`designSizes: { <design>: { small, large } }`, chosen by its first prop with design: true)
+    function sizesOf(type, design) { var t = typeInfo(type), d = t ? (t.designSizes || t.skinSizes) : null; return d && d[design] ? d[design] : (t && t.sizes ? t.sizes : null); }
     function sizeFor(id, which) {
-        var c = raw(id), t = c ? typeInfo(c.type) : null; if (!t || !t.sizes) return null;
-        var sk = c.props ? c.props.skin : undefined, o = (t.skinSizes && sk && t.skinSizes[sk]) ? t.skinSizes[sk] : t.sizes;
-        return o[which] || null;
+        var c = raw(id), o = c ? sizesOf(c.type, propsOf(id)[D.designKey(typeInfo(c.type))]) : null;
+        return o ? (o[which] || null) : null;
+    }
+    // another design (builder tiles). A design with its own sizes brings its shape along: the small or the large one, whichever is nearer to the size now
+    function setDesign(id, value) {
+        var c = raw(id), k = c ? D.designKey(typeInfo(c.type)) : ""; if (!k) return;
+        var old = sizesOf(c.type, propsOf(id)[k]), now = sizesOf(c.type, value);
+        setProp(id, k, value);
+        if (!now || now === old) return;
+        var a = c.w * c.h, d = function (s) { return s ? Math.abs(s[0] * s[1] - a) : Infinity; };
+        animateGeom(id, d(now.small) < d(now.large) ? now.small : now.large, 320);
     }
     property var sizeAnim: null
     function animateGeom(id, target, ms) {
@@ -475,11 +493,13 @@ Scope {
     // The copy is the EFFECTIVE style (type defaults included), so the pasted widget looks the same whatever its type is. The font SIZE is left out: it
     // depends on the size of the widget's content; the target keeps its own. Position, size and the widget's own settings are never touched.
     property var styleClip: null
+    property bool styleClipBox: true               // the switch "Box behind the widget" belongs to the look, too
     function copyStyle(id) {
         var c = raw(id); if (!c) return false;
         var o = JSON.parse(JSON.stringify(styleOf(id)));
         delete o.font_size; delete o.ui_scale;
         styleClip = o;
+        styleClipBox = D.hasBox(typeInfo(c.type), propsOf(id));
         return true;
     }
     function pasteStyle(ids) {                         // one id or a list; returns how many widgets got the look
@@ -491,6 +511,7 @@ Scope {
             c.style = JSON.parse(JSON.stringify(styleClip));
             if (keep !== undefined) c.style.font_size = keep;
             if (keepScale !== undefined) c.style.ui_scale = keepScale;
+            boxProps(c, styleClipBox);
             n++;
         }
         if (n > 0) touch(false);                       // one change for all of them: the glass redraws once
@@ -502,8 +523,19 @@ Scope {
         if (t && t.props) for (var i = 0; i < t.props.length; i++) if (t.props[i].shared === true) out.push(t.props[i].key);
         return out;
     }
+    // "Box behind the widget": one switch for the two settings behind it
+    function boxProps(c, on) {
+        var t = typeInfo(c.type), p = propsOf(c.id), key = D.boxKey(t, p);
+        if (D.hasBox(t, p) === on) return;
+        c.props = Object.assign({}, c.props || {});
+        if (key === "no_glass") c.props.no_glass = !on;
+        else { c.props[key] = on; if (on) c.props.no_glass = false; }
+    }
+    function setBox(id, on) { var c = raw(id); if (!c) return; boxProps(c, on); touch(false); }
     function setProp(id, key, value) {
         var c = raw(id); if (!c) return;
+        var now = PM.rename(c.type, key, value);      // old names from key binds and scripts
+        key = now.key; value = now.value;
         var all = sharedKeys(c.type).indexOf(key) >= 0 ? data.widgets.filter(function (x) { return x.type === c.type; }) : [c];
         for (var i = 0; i < all.length; i++) { all[i].props = Object.assign({}, all[i].props || {}); all[i].props[key] = value; }
         touch(false);
@@ -624,7 +656,8 @@ Scope {
                 }
                 w.style = w.style || {}; w.props = w.props || {};
             }
-            needsMigration = ver < 3; oldVersion = ver;
+            // settings with old names are renamed; like an old file version this saves the file again, with a backup of the old one
+            needsMigration = PM.migrateWidgets(o.widgets) > 0 || ver < 3; oldVersion = ver;
             // the old single-monitor choice (a connector name) becomes the preferred primary monitor when there are several
             if (ver < 3 && multi && o.monitor && configLoaded && !cget("monitors.primary", "")) { var lm = null; for (var q = 0; q < mons.length; q++) if (mons[q].name === o.monitor) lm = mons[q]; if (lm) setConfig("monitors.primary", lm.key); }
             o.version = 3; delete o.unit; delete o.origin; delete o.monitor; delete o.monitors; delete o.primary;
@@ -684,7 +717,7 @@ Scope {
         });
         return o;
     }
-    // first start with an older file (px, or cells without monitors): back it up, then rewrite it as v3 (exactly the same positions)
+    // first start with an older file (px, or cells without monitors, or old names of settings): back it up, then rewrite it as v3 (exactly the same positions)
     function maybeMigrate() {
         if (!needsMigration || !loaded || !areaKnown) return;
         needsMigration = false;
@@ -741,7 +774,7 @@ Scope {
                     var k = lines[i].indexOf("\t"); if (k < 0) continue;
                     try {
                         var j = JSON.parse(lines[i].substring(k + 1)), dir = lines[i].substring(0, k);
-                        j.url = "file://" + dir + "/Widget.qml";
+                        j.url = "file://" + dir.split("/").map(encodeURIComponent).join("/") + "/Widget.qml";      // a folder name may contain # % ? and spaces
                         j.size = j.size || [320, 160]; j.props = j.props || []; j.label = j.label || dir.split("/").pop();
                         j.glyph = j.glyph || "◇"; j.desc = j.desc || "";
                         t[j.type || dir.split("/").pop()] = j;

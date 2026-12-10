@@ -4,6 +4,8 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../core"
 import "music"
+import "../core/Defaults.js" as D
+import "Registry.js" as R
 
 Item {
     id: w
@@ -23,12 +25,12 @@ Item {
     readonly property bool idle: player === null || player.playbackState === MprisPlaybackState.Stopped
 
     // ───────────── style: "normal" (cover + progress bar) or "turntable" (record + tonearm); both read the state below ─────────────
-    readonly property bool turntable: props.skin === "turntable"
+    readonly property bool turntable: props.design === "turntable"
     // more styles (music/<Name>Skin.qml); they read the same state as the two above. All but "pill" are free shapes without the glass card
     // (unless "Glass behind the style" is on) - then WidgetHost draws no glass and the text gets the fine dark shadow.
     readonly property var skinFiles: ({ poster: "PosterSkin.qml", disc: "DiscSkin.qml", minimal: "MinimalSkin.qml", cassette: "CassetteSkin.qml", pill: "PillSkin.qml" })
-    readonly property string skinFile: skinFiles[props.skin] || ""
-    readonly property bool forcePlain: skinFile !== "" && props.skin !== "pill" && props.skin_glass !== true
+    readonly property string skinFile: skinFiles[props.design] || ""
+    readonly property bool forcePlain: D.plainDesign(R.TYPES.music, props)
     readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     readonly property bool live: Window.window !== null && Window.window.visible          // no animation work while the widget is not on screen
     function prevTrack() { noteSkip(-1); if (player) player.previous(); }
