@@ -2,6 +2,9 @@
 """Tests of the F1 data helper (qml/widgets/f1/f1.py) against tools/f1-mock.py (invented data, local): python3 tools/f1-helper-test.py"""
 import calendar
 import fcntl
+import http.client
+import importlib.util
+import io
 import json
 import os
 import socket
@@ -10,6 +13,8 @@ import sys
 import tempfile
 import time
 import urllib.request
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HELPER = os.path.join(HERE, "..", "qml", "widgets", "f1", "f1.py")
@@ -24,6 +29,44 @@ def ok(name, cond, val=None):
     else:
         print("ok  ", name)
 
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("f1", HELPER)
+f1 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(f1)
+
+# Fail at urlopen with a seeded cache so these cases require no server.
+cached = {
+    "v": 1,
+    "cal": {"at": 0, "season": 2026, "races": [{"round": 1, "name": "Cached GP", "sessions": []}]},
+    "std": {"at": 0, "round": 1, "drivers": [{"code": "AAA"}]},
+    "last": {"at": 0, "round": 1},
+    "backoff": {},
+    "req": [],
+}
+with tempfile.TemporaryDirectory() as transport_tmp:
+    for error in (http.client.IncompleteRead(b"partial", 10), http.client.RemoteDisconnected()):
+        when = f1.CAL_EVERY
+        with patch.object(f1, "CACHE", os.path.join(transport_tmp, "f1.json")):
+            f1.save_cache(cached)
+            output = io.StringIO()
+            with (patch.object(f1, "now", return_value=when),
+                  patch.object(f1.urllib.request, "urlopen", side_effect=error) as request,
+                  redirect_stdout(output)):
+                try:
+                    f1.fetch()
+                    result = json.loads(output.getvalue())
+                except http.client.HTTPException as e:
+                    result = {"exception": repr(e)}
+            backoff = f1.load_cache()["backoff"].get("jolpica", {})
+        ok(type(error).__name__ + ": returns the cached F1 data as stale and backs off",
+           request.call_count == 1 and result.get("state") == "ok" and result.get("stale") is True
+           and result.get("fetched") == cached["cal"]["at"] and result.get("races") == cached["cal"]["races"]
+           and result.get("standings") == cached["std"]["drivers"] and result.get("last") == cached["last"]
+           and backoff == {"fails": 1, "until": when + 300}, (result, backoff))
+
+if sys.argv[1:] == ["--transport-only"]:
+    sys.exit(1 if fails else 0)
 
 sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
 srv = subprocess.Popen([sys.executable, os.path.join(HERE, "f1-mock.py"), str(port)])
@@ -187,10 +230,6 @@ for cmd in ("fetch", "live"):
     ok(cmd + " with an unwritable cache still prints JSON", p.returncode == 0 and o.startswith("{"), err[-300:])
 
 # 13) a cancelled race never gets a result: it must not be polled
-import importlib.util
-sys.dont_write_bytecode = True                                  # no __pycache__ between the program files
-os.environ["F1_CACHE"] = os.path.join(tmp, "cImport.json")      # whatever happens on import stays in the test folder
-spec = importlib.util.spec_from_file_location("f1", HELPER); f1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(f1)
 race = {"round": 3, "sessions": [{"key": "Race", "start": iso(T0 - 5 * 3600)}]}
 ok("a finished race without result is polled", f1.pending_result({"cal": {"races": [race]}}, T0) is True)
 ok("the result of last season does not count for this one", f1.pending_result({"cal": {"season": 2026, "races": [race]}, "last": {"round": 24, "date": "2025-12-07"}}, T0) is True)
