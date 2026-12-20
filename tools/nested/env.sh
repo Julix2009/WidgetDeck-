@@ -5,10 +5,18 @@ export REPO; REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 Q=$N/.config/quickshell/widgetdeck
 # the signature and the Wayland socket of THIS nested session (found through its hyprland.lock: pid + socket name), so several sessions can run at once
 nested_find() {
-    local d l pid
-    for d in /run/user/${UID:-1000}/hypr/*/; do
+    local d l pid exe
+    local -a args
+    for d in "/run/user/${UID:-1000}/hypr"/*/; do
         l="$d/hyprland.lock"; [ -f "$l" ] || continue; pid="$(sed -n 1p "$l")"
-        if tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q -- "-c $N/.config/hypr/hyprland.conf"; then SIG="$(basename "$d")"; NDISP="$(sed -n 2p "$l")"; return 0; fi
+        [[ "$pid" =~ ^[1-9][0-9]*$ && -O "/proc/$pid" ]] || continue
+        mapfile -d '' -t args 2>/dev/null < "/proc/$pid/cmdline" || continue
+        exe="${args[0]:-}"
+        if [[ "${exe##*/}" == Hyprland && "${args[1]:-}" == -c && "${args[2]:-}" == "$N/.config/hypr/hyprland.conf" ]]; then
+            # shellcheck disable=SC2034 # Read by stop.sh.
+            NESTED_PID="$pid"
+            SIG="$(basename "$d")"; NDISP="$(sed -n 2p "$l")"; return 0
+        fi
     done
     return 1
 }

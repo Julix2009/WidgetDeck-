@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# stop.sh: stop the nested test session(s) only (never your own Hyprland)
-for p in $(pgrep -x Hyprland); do
-    if tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'hyprland.conf' && tr '\0' ' ' < "/proc/$p/cmdline" | grep -q "${NB:-/tmp/widgetdeck-nested}"; then kill "$p"; fi
-done
-sleep 2
-for p in $(pgrep -x dbus-run-session); do kill "$p" 2>/dev/null; done
+# stop.sh: stop the selected nested test session.
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+# shellcheck source=env.sh
+. "$HERE/env.sh"
+nested_need || exit 1
+# dbus-run-session shuts down its own bus when Hyprland exits.
+kill -- "$NESTED_PID"
