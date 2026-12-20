@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints the path of the current wallpaper (one line, empty when nothing is found). Never fails.
-# Chain: awww -> swww -> hyprpaper (live, or config when wpaperd is not running) -> swaybg -> wpaperd (running). A manual path in the settings wins over all of it (handled in Wallpaper.qml).
+# Chain: awww -> swww -> hyprpaper (live, or config unless wpaperd is running) -> swaybg -> wpaperd (config unless only hyprpaper is running). A manual path in the settings wins over all of it (handled in Wallpaper.qml).
 # Prints "<tool>\t<path>" with --verbose (used by `widgetdeck doctor`).
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 VERBOSE=0; [ "${1:-}" = "--verbose" ] && VERBOSE=1
@@ -39,9 +39,11 @@ swaybg_pairs() {
     done
 }
 
-# When both daemons run, prefer hyprpaper only if it reports an active wallpaper.
-hyprpaper_config_active() { pgrep -u "$UID" -x hyprpaper >/dev/null && ! wpaperd_active; }
-wpaperd_active() { pgrep -u "$UID" -x wpaperd >/dev/null; }
+# A config file only decides when the other daemon is not the one in charge: a running wpaperd wins over hyprpaper.conf, a running hyprpaper over the wpaperd config. With neither running, both configs count as before.
+wpaperd_running() { pgrep -u "$UID" -x wpaperd >/dev/null; }
+hyprpaper_running() { pgrep -u "$UID" -x hyprpaper >/dev/null; }
+hyprpaper_config_ok() { ! wpaperd_running; }
+wpaperd_config_ok() { wpaperd_running || ! hyprpaper_running; }
 
 # --all: one line per output "<output>\t<tool>\t<path>" ("*" = the same picture on every output / not told per output). Used for several monitors.
 if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then
@@ -65,7 +67,7 @@ if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then
         done < <(hyprctl hyprpaper listactive 2>/dev/null)
     fi
     f="$CFG/hypr/hyprpaper.conf"
-    if [ "$emitted" = 0 ] && [ -f "$f" ] && hyprpaper_config_active; then
+    if [ "$emitted" = 0 ] && [ -f "$f" ] && hyprpaper_config_ok; then
         # old syntax: wallpaper = DP-1,/path (an empty monitor = all)     new syntax: wallpaper { monitor = DP-1 / path = /path }
         while IFS= read -r l; do
             v="$(sed -E 's/^[^=]*=//' <<<"$l" | clean)"; emit "$(clean <<<"${v%%,*}" | sed 's/^$/*/')" hyprpaper "${v#*,}"
@@ -75,7 +77,7 @@ if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then
     if [ "$emitted" = 0 ]; then
         while IFS=$'\t' read -r o p; do emit "$o" swaybg "$p"; done < <(swaybg_pairs)
     fi
-    if [ "$emitted" = 0 ] && wpaperd_active; then
+    if [ "$emitted" = 0 ] && wpaperd_config_ok; then
         for f in "$CFG/wpaperd/config.toml" "$CFG/wpaperd/wallpaper.toml"; do
             [ -f "$f" ] || continue
             awk '/^\[/ {sec=$0; gsub(/[\[\]" ]/,"",sec)} /^[[:space:]]*path[[:space:]]*=/ {v=$0; sub(/^[^=]*=/,"",v); gsub(/^[ \t"]+|[ \t"]+$/,"",v); print (sec==""||sec=="default"||sec=="any"?"*":sec) "\t" v}' "$f" | while IFS=$'\t' read -r o p; do emit "$o" wpaperd "$p"; done
@@ -90,7 +92,7 @@ if command -v hyprctl >/dev/null 2>&1; then
     p="$(hyprctl hyprpaper listactive 2>/dev/null | head -n1 | sed -n 's/.* = //p' | clean)"; [ -n "$p" ] && found hyprpaper "$p"
 fi
 f="$CFG/hypr/hyprpaper.conf"
-if [ -f "$f" ] && hyprpaper_config_active; then
+if [ -f "$f" ] && hyprpaper_config_ok; then
     # old syntax: preload/wallpaper = monitor,path     new syntax: wallpaper { monitor = ...  path = ... }
     p="$(grep -E '^[[:space:]]*path[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//' | clean)"
     [ -z "$p" ] && p="$(grep -E '^[[:space:]]*wallpaper[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//; s/^[^,]*,//' | clean)"
@@ -98,7 +100,7 @@ if [ -f "$f" ] && hyprpaper_config_active; then
 fi
 p="$(swaybg_pairs | head -n1 | cut -f2-)"
 [ -n "$p" ] && found swaybg "$p"
-wpaperd_active || exit 0
+wpaperd_config_ok || exit 0
 for f in "$CFG/wpaperd/config.toml" "$CFG/wpaperd/wallpaper.toml"; do
     [ -f "$f" ] || continue
     p="$(grep -E '^[[:space:]]*path[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//' | clean)"

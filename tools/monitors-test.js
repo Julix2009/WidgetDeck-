@@ -93,7 +93,9 @@ for (const mode of ['--all', '--verbose']) {
     ok(mode + ': running wpaperd wins when hyprpaper reports no active picture',
         r.length > 0 && r.every(row => row.includes('wpaperd')), r);
     r = run({}, mode);
-    ok(mode + ': an installed config alone does not select a wallpaper', r.length === 0, r);
+    ok(mode + ': with no daemon running the installed config still counts', r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
+    r = run({ HYPRPAPER: '1' }, mode);
+    ok(mode + ': a running hyprpaper keeps its own config ahead of the wpaperd one', r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
     sh('hyprctl', 'printf "DP-1 = ' + left + '\\n"');
     r = run({ WPAPERD: '1', HYPRPAPER: '1' }, mode);
     ok(mode + ': live hyprpaper output wins when both daemons run',
