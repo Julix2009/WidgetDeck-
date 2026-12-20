@@ -719,17 +719,23 @@ Scope {
     }
     // first start with an older file (px, or cells without monitors, or old names of settings): back it up, then rewrite it as v3 (exactly the same positions)
     function maybeMigrate() {
-        if (!needsMigration || !loaded || !areaKnown) return;
-        needsMigration = false;
-        // the backup must be finished BEFORE the new file is written
-        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; [ -f \"$f\" ] && cp -n \"$f\" \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)\"; exit 0", "sh", dir, String(oldVersion)];
+        if (!needsMigration || !loaded || !areaKnown || bak.running) return;
+        // A unique name ensures a backup of this file even if another migration ran in the same second.
+        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; dest=$(mktemp \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)-XXXXXX\") || exit 1; cp \"$f\" \"$dest\" || { rm -f \"$dest\"; exit 1; }", "sh", dir, String(oldVersion)];
         bak.running = true;
     }
-    Process { id: bak; onExited: root.saveNow() }
+    Process {
+        id: bak
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0) { console.log("[widgetdeck] layout backup failed, keeping widgets.json"); return; }
+            root.needsMigration = false;
+            root.saveNow();
+        }
+    }
     Timer { id: migrateFallback; interval: 3000; running: root.needsMigration; onTriggered: { root.areaKnown = true; root.maybeMigrate(); } }
     function saveNow() {
         recordHistory();
-        if (broken["widgets.json"] || (!monsReady && pendingText !== "")) return;      // unreadable, or read but not applied yet
+        if (needsMigration || broken["widgets.json"] || (!monsReady && pendingText !== "")) return;      // unreadable, or read but not applied yet
         if (monsReady && mons.length === 0) return;        // all monitors gone (suspend): there is no area to save against, the next change saves
         var t = JSON.stringify(toFile(), null, 2) + "\n";
         lastWritten = t;

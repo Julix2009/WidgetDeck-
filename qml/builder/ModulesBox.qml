@@ -18,17 +18,23 @@ Column {
     function toggle(name, on) {
         if (!on) { store.setConfig("modules." + name, false); if (pending === name) pending = ""; if (name === "notifications") handBack = true; return; }
         if (name === "notifications") handBack = false;
-        if (name === "bar" || name === "notifications") { pending = name; conflict = ""; probe.command = ["bash", script, name]; probe.running = true; }
+        if (name === "bar" || name === "notifications") { pending = name; conflict = ""; (name === "bar" ? barProbe : notificationProbe).running = true; }
         else store.setConfig("modules." + name, true);
     }
+    function probeFinished(name, text) {
+        if (name !== pending) return;
+        conflict = text.trim();
+        if (conflict === "") { store.setConfig("modules." + name, true); pending = ""; }
+    }
     Process {
-        id: probe
-        stdout: StdioCollector {
-            onStreamFinished: {
-                mb.conflict = text.trim();
-                if (mb.conflict === "") { mb.store.setConfig("modules." + mb.pending, true); mb.pending = ""; }
-            }
-        }
+        id: barProbe
+        command: ["bash", mb.script, "bar"]
+        stdout: StdioCollector { onStreamFinished: mb.probeFinished("bar", text) }
+    }
+    Process {
+        id: notificationProbe
+        command: ["bash", mb.script, "notifications"]
+        stdout: StdioCollector { onStreamFinished: mb.probeFinished("notifications", text) }
     }
 
     GSwitch { width: parent.width; th: mb.th; label: I18n.tr("Widgets (weather, network, sensors, music …)"); checked: mb.store.cget("modules.widgets", true); onToggled: v => mb.toggle("widgets", v) }
