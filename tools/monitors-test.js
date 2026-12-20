@@ -38,6 +38,29 @@ const big = M.convert({ x: 0, y: 0, w: 5000, h: 3000 }, A, B, false, 20);
 ok('a widget bigger than the target is shrunk to the area', big.w === 1920 && big.h === 1080, big);
 ok('grid snapping uses the target monitor cell', M.convert({ x: 333, y: 333, w: 200, h: 100 }, A, A, true, 24).x % 24 === 0, 0);
 
+// ---- polling must keep the published list until its contents change
+const monitorQml = fs.readFileSync(path.join(__dirname, '..', 'qml', 'core', 'Monitors.qml'), 'utf8');
+const rebuild = monitorQml.match(/    function rebuild\(\) \{[\s\S]*?^    \}/m)[0];
+const poll = new Function('MM', rebuild + `
+    var list = [], rev = 0, mon = { sigPending: "", sigPublished: "" };
+    var Quickshell = { screens: [{ name: "DP-1", width: 1920, height: 1080 }] };
+    var hypr = [{ name: "DP-1", id: 0, width: 1920, height: 1080, scale: 1, refreshRate: 60 }];
+    var Qt = { rect: (x, y, width, height) => ({x, y, width, height}) };
+    rebuild();
+    var first = list;
+    rebuild();
+    var unchanged = list === first && rev === 1;
+    hypr[0].reserved = [0, 30, 0, 0];
+    rebuild();
+    var reserved = list !== first && list[0].area.y === 30;
+    first = list;
+    Quickshell.screens[0] = {...Quickshell.screens[0]};
+    rebuild();
+    return { unchanged, reserved, replaced: list !== first && list[0].screen === Quickshell.screens[0] };
+`)(M);
+ok('identical monitor refresh leaves the published list and revision alone', poll.unchanged, poll);
+ok('reserved area and screen identity changes are published', poll.reserved && poll.replaced, poll);
+
 // ---- wallpaper per output (core/wallpaper.sh --all) with invented tool answers
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'wdmon-')), bin = path.join(T, 'bin'); fs.mkdirSync(bin);
 const sh = (name, body) => { fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + body + '\n'); fs.chmodSync(path.join(bin, name), 0o755); };
