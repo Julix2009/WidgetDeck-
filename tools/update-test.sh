@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Update recovery and shell lifecycle using stubs in temporary clones: bash tools/update-test.sh
+# shellcheck disable=SC2034 # rc is read by the eval in check()
 set -u
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
