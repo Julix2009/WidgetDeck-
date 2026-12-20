@@ -163,6 +163,11 @@ Item {
         spacing: 14
         Card { title: I18n.tr("START")
         GSwitch { width: parent.width; th: sp.th; label: I18n.tr("Start animation of the builder"); checked: sp.store.builder.splash !== false; onToggled: v => sp.store.setBuilder("splash", v) }
+        GChoice {
+            width: parent.width; th: sp.th; label: I18n.tr("Christmas mode")
+            options: D.XMAS_MODES; value: sp.store.builder.christmasMode
+            onPicked: v => sp.store.setBuilder("christmasMode", v)
+        }
         GSwitch { width: parent.width; th: sp.th; label: I18n.tr("Icon in the system tray"); checked: sp.store.cget("tray", true); onToggled: v => sp.store.setConfig("tray", v) }
         }
         Card { title: "GITHUB"
