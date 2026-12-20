@@ -8,8 +8,61 @@ T="$(mktemp -d)"; PORT=$((20000 + RANDOM % 20000)); fail=0; MPID=""
 cleanup() { [ -n "$MPID" ] && kill "$MPID" 2>/dev/null; rm -rf "$T"; }; trap cleanup EXIT
 ok() { echo "ok   $1"; }; bad() { echo "FAIL $1 ($2)"; fail=1; }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "got '$2', wanted '$3'"; fi; }
-openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/key.pem" -out "$T/cert.pem" -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null
 printf '{"server":"localhost:%s","school":"testschule","user":"test.user","key":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"}\n' "$PORT" > "$T/secret.json"; chmod 600 "$T/secret.json"
+
+# Untis uses its own urllib opener to retain certificate and redirect settings.
+WIDGETDECK_UNTIS_FILE="$T/secret.json" XDG_CACHE_HOME="$T/transport-cache" python3 -I -B - "$CLIENT" <<'PY' || fail=1
+import http.client
+import io
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import urllib.request
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+client = sys.argv[1]
+cached = {"fetched": 0, "grid": {"MON": []}, "lessons": [{"subject": "Cached lesson"}]}
+failed = False
+for error in (http.client.IncompleteRead(b"partial", 10), http.client.RemoteDisconnected()):
+    cache_home = Path(os.environ["XDG_CACHE_HOME"]) / type(error).__name__
+    cache = cache_home / "widgetdeck" / "timetable.json"
+    cache.parent.mkdir(parents=True)
+    cache.write_text(json.dumps(cached), encoding="utf-8")
+    output = io.StringIO()
+    with patch.object(urllib.request.OpenerDirector, "open", side_effect=error) as request, \
+            patch.dict(os.environ, XDG_CACHE_HOME=str(cache_home)), \
+            patch.object(sys, "argv", [client, "fetch"]), redirect_stdout(output):
+        runpy.run_path(client, run_name="__main__")
+    result = json.loads(output.getvalue())
+    name = type(error).__name__ + ": returns the cached timetable as stale"
+    if request.call_count == 1 and result == dict(cached, state="stale", source="untis"):
+        print("ok  ", name)
+    else:
+        print("FAIL", name, result)
+        failed = True
+for error in (http.client.IncompleteRead(b"partial", 10), http.client.BadStatusLine("invalid status")):
+    output = io.StringIO()
+    with patch.object(urllib.request.OpenerDirector, "open", side_effect=error) as request, \
+            patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1)), \
+            patch.object(sys, "argv", [client, "doctor"]), redirect_stdout(output):
+        runpy.run_path(client, run_name="__main__")
+    lines = output.getvalue().splitlines()
+    name = type(error).__name__ + ": doctor reports the HEAD probe failed and still prints cache status"
+    if request.call_count == 1 and request.call_args.args[0].get_method() == "HEAD" \
+            and lines[-2:] == ["server: not reachable", "last fetch: never"]:
+        print("ok  ", name)
+    else:
+        print("FAIL", name, lines)
+        failed = True
+sys.exit(failed)
+PY
+if [ "${1:-}" = --transport-only ]; then exit "$fail"; fi
+
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/key.pem" -out "$T/cert.pem" -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null
 export WIDGETDECK_UNTIS_FILE="$T/secret.json" WIDGETDECK_UNTIS_CAFILE="$T/cert.pem" XDG_CACHE_HOME="$T/cache" UNTIS_MOCK_LOGINS="$T/logins"
 # the client takes data that is only a few seconds old from the cache: make it old, so the next fetch asks the server
 age() { local f="$T/cache/widgetdeck/timetable.json"; [ -f "$f" ] || return 0; jq -c '.fetched = 0' "$f" > "$T/aged" && cat "$T/aged" > "$f"; }

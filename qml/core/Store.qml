@@ -627,12 +627,14 @@ Scope {
 
     // ───────────── persistence ─────────────
     property string lastWritten: ""
+    property string layoutText: ""                 // source text of the last layout applied from disk
     property string pendingText: ""                // a layout file read before the monitors are known: parsed as soon as they are
     function parseLayout(text) {
         if (!monsReady) { pendingText = text; return true; }
         return applyText(text);
     }
     function applyText(text) {
+        layoutText = "";
         try {
             var o = JSON.parse(text);
             if (!o || !Array.isArray(o.widgets)) { setBroken("widgets.json", true); return false; }
@@ -666,6 +668,7 @@ Scope {
             widgetIds = o.widgets.map(function (w) { return w.id; });
             rev++; geomRev++;
             setBroken("widgets.json", false);
+            layoutText = text;
             return true;
         } catch (e) { console.log("[widgetdeck] layout error:", e); setBroken("widgets.json", text.trim() !== ""); return false; }
     }
@@ -683,6 +686,7 @@ Scope {
             if (t !== root.lastWritten) root.resetHistory();
         }
         onLoadFailed: error => {
+            root.layoutText = "";
             var missing = error === FileViewError.FileNotFound;
             root.setBroken("widgets.json", !missing);
             if (!root.loaded) {
@@ -719,17 +723,40 @@ Scope {
     }
     // first start with an older file (px, or cells without monitors, or old names of settings): back it up, then rewrite it as v3 (exactly the same positions)
     function maybeMigrate() {
-        if (!needsMigration || !loaded || !areaKnown) return;
-        needsMigration = false;
-        // the backup must be finished BEFORE the new file is written
-        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; [ -f \"$f\" ] && cp -n \"$f\" \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)\"; exit 0", "sh", dir, String(oldVersion)];
+        if (!needsMigration || !loaded || !areaKnown || !layoutText || bak.running) return;
+        // A unique name ensures a backup of this file even if another migration ran in the same second.
+        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; dest=$(mktemp \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)-XXXXXX\") || exit 1; cp \"$f\" \"$dest\" || { rm -f \"$dest\"; exit 1; }; cat \"$dest\"", "sh", dir, String(oldVersion)];
         bak.running = true;
     }
-    Process { id: bak; onExited: root.saveNow() }
+    FileView {
+        id: migrationCheck
+        path: lfile.path
+        preload: false
+        blockAllReads: true
+        printErrors: false
+    }
+    Process {
+        id: bak
+        stdout: StdioCollector { id: backupContents }
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0) { console.log("[widgetdeck] layout backup failed, keeping widgets.json"); return; }
+            if (!root.needsMigration) return;
+            // Read the disk directly because the layout watcher may still be catching up.
+            migrationCheck.reload();
+            if (!root.layoutText || backupContents.text !== root.layoutText || migrationCheck.text() !== root.layoutText) {
+                lfile.reload();
+                return;
+            }
+            root.needsMigration = false;
+            root.saveNow();
+        }
+    }
     Timer { id: migrateFallback; interval: 3000; running: root.needsMigration; onTriggered: { root.areaKnown = true; root.maybeMigrate(); } }
+    // A failed backup keeps widgets.json untouched and blocks saving; try again so a short-lived failure (full disk, busy file) does not block it for good.
+    Timer { id: backupRetry; interval: 30000; repeat: true; running: root.needsMigration && root.loaded && !bak.running; onTriggered: root.maybeMigrate() }
     function saveNow() {
         recordHistory();
-        if (broken["widgets.json"] || (!monsReady && pendingText !== "")) return;      // unreadable, or read but not applied yet
+        if (needsMigration || broken["widgets.json"] || (!monsReady && pendingText !== "")) return;      // unreadable, or read but not applied yet
         if (monsReady && mons.length === 0) return;        // all monitors gone (suspend): there is no area to save against, the next change saves
         var t = JSON.stringify(toFile(), null, 2) + "\n";
         lastWritten = t;

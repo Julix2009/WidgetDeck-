@@ -38,31 +38,87 @@ const big = M.convert({ x: 0, y: 0, w: 5000, h: 3000 }, A, B, false, 20);
 ok('a widget bigger than the target is shrunk to the area', big.w === 1920 && big.h === 1080, big);
 ok('grid snapping uses the target monitor cell', M.convert({ x: 333, y: 333, w: 200, h: 100 }, A, A, true, 24).x % 24 === 0, 0);
 
+// ---- polling must keep the published list until its contents change
+const monitorQml = fs.readFileSync(path.join(__dirname, '..', 'qml', 'core', 'Monitors.qml'), 'utf8');
+const rebuild = monitorQml.match(/    function rebuild\(\) \{[\s\S]*?^    \}/m)[0];
+const poll = new Function('MM', rebuild + `
+    var list = [], rev = 0, mon = { sigPending: "", sigPublished: "" };
+    var Quickshell = { screens: [{ name: "DP-1", width: 1920, height: 1080 }] };
+    var hypr = [{ name: "DP-1", id: 0, width: 1920, height: 1080, scale: 1, refreshRate: 60 }];
+    var Qt = { rect: (x, y, width, height) => ({x, y, width, height}) };
+    rebuild();
+    var first = list;
+    rebuild();
+    var unchanged = list === first && rev === 1;
+    hypr[0].reserved = [0, 30, 0, 0];
+    rebuild();
+    var reserved = list !== first && list[0].area.y === 30;
+    first = list;
+    Quickshell.screens[0] = {...Quickshell.screens[0]};
+    rebuild();
+    return { unchanged, reserved, replaced: list !== first && list[0].screen === Quickshell.screens[0] };
+`)(M);
+ok('identical monitor refresh leaves the published list and revision alone', poll.unchanged, poll);
+ok('reserved area and screen identity changes are published', poll.reserved && poll.replaced, poll);
+
 // ---- wallpaper per output (core/wallpaper.sh --all) with invented tool answers
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'wdmon-')), bin = path.join(T, 'bin'); fs.mkdirSync(bin);
 const sh = (name, body) => { fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + body + '\n'); fs.chmodSync(path.join(bin, name), 0o755); };
 const img = n => { const p = path.join(T, n); fs.writeFileSync(p, 'x'); return p; };
 const left = img('left.png'), right = img('right.png'), one = img('one.png');
-const run = (env) => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), '--all'], { env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg' }, env || {}) }).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+const run = (env, mode = '--all') => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), mode], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg', LC_ALL: 'C' }, env || {})
+}).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+sh('swww', 'exit 0');
+sh('pgrep', 'case "$*" in *hyprpaper) test "$HYPRPAPER" = 1;; *wpaperd) test "$WPAPERD" = 1;; *) exit 1;; esac');
 sh('awww', 'printf ": DP-1: 2560x1440, scale: 1, currently displaying: image: ' + left + '\\n: DP-2: 1920x1080, scale: 1, currently displaying: image: ' + right + '\\n"');
 let r = run();
 ok('awww: one line per output', r.length === 2 && r[0][0] === 'DP-1' && r[0][2] === left && r[1][0] === 'DP-2' && r[1][2] === right && r[0][1] === 'awww', r);
-fs.unlinkSync(path.join(bin, 'awww'));
+sh('awww', 'exit 0');
 sh('hyprctl', 'case "$*" in *listactive*) printf "DP-1 = ' + left + '\\nDP-2 = ' + right + '\\n";; esac');
 r = run();
 ok('hyprpaper listactive: per output', r.length === 2 && r[0][0] === 'DP-1' && r[1][2] === right, r);
-fs.unlinkSync(path.join(bin, 'hyprctl'));
+sh('hyprctl', 'exit 0');
 fs.mkdirSync(path.join(T, 'cfg', 'hypr'), { recursive: true });
 fs.writeFileSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'), 'preload = ' + left + '\nwallpaper = DP-1,' + left + '\nwallpaper = DP-2,' + right + '\n');
-r = run();
+r = run({ HYPRPAPER: '1' });
 ok('hyprpaper.conf (old syntax): per monitor', r.length === 2 && r[0][0] === 'DP-1' && r[1][0] === 'DP-2' && r[1][2] === right, r);
 fs.writeFileSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'), 'wallpaper {\n    monitor = DP-1\n    path = ' + left + '\n}\nwallpaper {\n    monitor =\n    path = ' + one + '\n}\n');
-r = run();
+r = run({ HYPRPAPER: '1' });
 ok('hyprpaper.conf (new syntax): per monitor, empty monitor = everywhere', r.length === 2 && r[0][0] === 'DP-1' && r[1][0] === '*' && r[1][2] === one, r);
-fs.unlinkSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'));
 fs.mkdirSync(path.join(T, 'cfg', 'wpaperd'), { recursive: true });
 fs.writeFileSync(path.join(T, 'cfg', 'wpaperd', 'config.toml'), '[default]\npath = "' + one + '"\n\n[DP-2]\npath = "' + right + '"\n');
-r = run();
+r = run({ WPAPERD: '1' });
 ok('wpaperd config: [default] = everywhere, a section per output', r.length === 2 && r[0][0] === '*' && r[1][0] === 'DP-2' && r[1][2] === right, r);
+for (const mode of ['--all', '--verbose']) {
+    r = run({ WPAPERD: '1', HYPRPAPER: '1' }, mode);
+    ok(mode + ': running wpaperd wins when hyprpaper reports no active picture',
+        r.length > 0 && r.every(row => row.includes('wpaperd')), r);
+    r = run({}, mode);
+    ok(mode + ': with no daemon running the installed config still counts', r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
+    r = run({ HYPRPAPER: '1' }, mode);
+    ok(mode + ': a running hyprpaper keeps its own config ahead of the wpaperd one', r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
+    sh('hyprctl', 'printf "DP-1 = ' + left + '\\n"');
+    r = run({ WPAPERD: '1', HYPRPAPER: '1' }, mode);
+    ok(mode + ': live hyprpaper output wins when both daemons run',
+        r.length === 1 && r[0].includes('hyprpaper') && r[0].includes(left), r);
+    sh('hyprctl', 'exit 0');
+}
+// Use a stand-in process so the real /proc environment lookup runs without a compositor.
+const daemon = cp.spawn('/usr/bin/sleep', ['15'], { stdio: 'ignore', env: { WAYLAND_DISPLAY: 'wayland-test' } });
+try {
+    sh('pgrep', 'case "$*" in *wpaperd) echo "$DAEMON_PID";; *) exit 1;; esac');
+    for (const mode of ['--all', '--verbose']) {
+        r = run({ DAEMON_PID: daemon.pid, WAYLAND_DISPLAY: 'wayland-other' }, mode);
+        ok(mode + ': wpaperd in another session does not suppress hyprpaper.conf',
+            r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
+        r = run({ DAEMON_PID: daemon.pid, WAYLAND_DISPLAY: 'wayland-test' }, mode);
+        ok(mode + ': wpaperd on the current display still wins',
+            r.length > 0 && r.every(row => row.includes('wpaperd')), r);
+    }
+} finally {
+    daemon.kill();
+}
 fs.rmSync(T, { recursive: true, force: true });
 process.exit(fail ? 1 : 0);

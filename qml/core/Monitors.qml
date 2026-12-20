@@ -76,6 +76,12 @@ Scope {
             if (settle.running) return;                                   // the same data again, but not stable for long enough yet
         }
         mon.sigPending = ""; mon.sigPublished = sig;
+        // Compare screen identity separately. The usable area is derived from size and reserved edges.
+        var fields = function (key, value) { return key === "screen" || key === "area" ? undefined : value; };
+        if (out.length === list.length && out.every(function (m, n) {
+            var previous = list[n];
+            return m.screen === previous.screen && JSON.stringify(m, fields) === JSON.stringify(previous, fields);
+        })) return;
         list = out;
         rev++;
     }
