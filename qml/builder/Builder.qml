@@ -1,8 +1,10 @@
 // The visual editor window.
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import "../core"
 import "../core/Defaults.js" as D
+import "../core/Xmas.js" as Xmas
 
 FloatingWindow {
     id: win
@@ -81,6 +83,8 @@ FloatingWindow {
 
     Theme { id: th; themeStore: win.theme }
     readonly property Theme thm: th
+    property date christmasDate: new Date()
+    readonly property bool christmas: Xmas.active(store.builder.christmasMode, christmasDate)
 
     function addFromLibrary(type, props, size) {
         var id = canvas.addAtFree(type, size);
@@ -135,6 +139,8 @@ FloatingWindow {
         id: root
         anchors.fill: parent
         focus: true
+        // Check the date again when the builder regains focus, without a background clock.
+        Window.onActiveChanged: if (Window.active) win.christmasDate = new Date()
         Keys.onPressed: event => {
             if (splashLoader.item) { splashLoader.item.skip(); event.accepted = true; return; }
             if (updateDialog.visible) { if (event.key === Qt.Key_Escape) updateDialog.later(); event.accepted = true; return; }
@@ -158,6 +164,12 @@ FloatingWindow {
         Shortcut { sequence: "Ctrl+Z"; enabled: win.visible && !win.textFocus && !commands.visible; onActivated: win.store.undo() }
         Shortcut { sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]; enabled: win.visible && !win.textFocus && !commands.visible; onActivated: win.store.redo() }
 
+        Loader {
+            anchors.fill: parent
+            active: win.visible && win.christmas && !splashLoader.active
+            sourceComponent: Snowfall { subtle: true; flakeColor: th.fg }
+        }
+
         // header (drag area): name, pages, command search, undo / redo, close
         Item {
             id: header
@@ -167,7 +179,7 @@ FloatingWindow {
                 onPressed: mouse => { if (typeof win.startSystemMove === "function") win.startSystemMove(); }
             }
             Text { x: 14; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.StyledText; color: th.fg; font.family: th.font; font.pixelSize: 17; font.bold: true
-                text: "Widget<font color=\"" + th.accent + "\">Deck</font>" }
+                text: "Widget<font color=\"" + (win.christmas ? th.christmasGreen : th.accent) + "\">Deck</font>" }
             Row {
                 x: 220; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                 Repeater {
@@ -383,6 +395,7 @@ FloatingWindow {
             active: !done && win.store.loaded && win.store.builder.splash !== false
             sourceComponent: Splash {
                 th: win.thm; ready: win.store.loaded && win.store.monsReady
+                christmas: win.christmas; christmasDate: win.christmasDate
                 onFinished: splashLoader.done = true
                 // a short moment for the window to appear, so the animation is seen from its first frame
                 Timer { interval: 90; running: true; onTriggered: parent.start() }

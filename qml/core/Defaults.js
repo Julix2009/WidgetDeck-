@@ -80,7 +80,9 @@ var LIQUID_PRESETS = {
     // "Water drop" = like a drop of water: the edge bends the backdrop and splits it into a faint rainbow, the rim is a soft glow instead of a white
     // outline (little highlight, little edge light), a clear middle.
     "Water drop": { lens: 1, lens_refraction: 1.0, lens_edge: 0.12, lens_aberration: 0.6, lens_fresnel: 0.35, lens_specular: 0.45, lens_tint: 0.07, lens_dome: 0.3,
-                 blur: 8, saturation: 0.95, highlight: 0.10, grain: 0.02, shadow: 0.6, light_angle: 236.46, tint_color: "#8899aa", theme_tint: 1.0 }
+                 blur: 8, saturation: 0.95, highlight: 0.10, grain: 0.02, shadow: 0.6, light_angle: 236.46, tint_color: "#8899aa", theme_tint: 1.0 },
+    "Christmas": { dark: "dark", tint_color: "#174637", theme_tint: 0.90, bg_alpha: 0.75, blur: 18,
+                   highlight: 0.50, lens: 0, fg: "#fff0c7", accent: "#ff9394" }
 };
 
 // applied when the glass mode of a widget is switched
@@ -103,7 +105,8 @@ var SOLID_PRESETS = {
 // the built-in presets of a glass style (Frosted has none)
 function presetsFor(mode) { return mode === "liquid" ? LIQUID_PRESETS : (mode === "solid" ? SOLID_PRESETS : {}); }
 
-var BUILDER_DEFAULT = { glass: "frosted", opacity: 0.78, liveCapture: false, splash: true, neutralSurfaces: true,
+var XMAS_MODES = [["auto", "Auto"], ["on", "On"], ["off", "Off"]];
+var BUILDER_DEFAULT = { glass: "frosted", opacity: 0.78, liveCapture: false, splash: true, christmasMode: "auto", neutralSurfaces: true,
                         themeEnabled: true, themeSource: "auto", themeFile: "", themeMode: "dark", themeScheme: "scheme-tonal-spot" };
 var SCHEMES = [["scheme-tonal-spot", "Tonal Spot"], ["scheme-vibrant", "Vibrant"], ["scheme-expressive", "Expressive"], ["scheme-content", "Content"],
                ["scheme-monochrome", "Monochrome"], ["scheme-fidelity", "Fidelity"], ["scheme-fruit-salad", "Fruit Salad"],
