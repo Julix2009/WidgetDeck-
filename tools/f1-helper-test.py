@@ -65,6 +65,18 @@ with tempfile.TemporaryDirectory() as transport_tmp:
            and result.get("standings") == cached["std"]["drivers"] and result.get("last") == cached["last"]
            and backoff == {"fails": 1, "until": when + 300}, (result, backoff))
 
+for error in (http.client.IncompleteRead(b"partial", 10), http.client.BadStatusLine("invalid status")):
+    output = io.StringIO()
+    with (patch.object(f1, "load_cache", return_value=cached),
+          patch.object(f1, "now", return_value=600),
+          patch.object(f1.urllib.request, "urlopen", side_effect=error) as request,
+          redirect_stdout(output)):
+        f1.doctor()
+    lines = output.getvalue().splitlines()
+    ok(type(error).__name__ + ": doctor reports both sources unreachable and still prints cache status",
+       request.call_count == 2 and lines[0].startswith("Jolpica-F1: not reachable")
+       and lines[1].startswith("OpenF1: not reachable") and "cache calendar: age 10 min" in lines, lines)
+
 if sys.argv[1:] == ["--transport-only"]:
     sys.exit(1 if fails else 0)
 

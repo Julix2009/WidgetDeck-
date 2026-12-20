@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import urllib.request
 from contextlib import redirect_stdout
@@ -42,6 +43,20 @@ for error in (http.client.IncompleteRead(b"partial", 10), http.client.RemoteDisc
         print("ok  ", name)
     else:
         print("FAIL", name, result)
+        failed = True
+for error in (http.client.IncompleteRead(b"partial", 10), http.client.BadStatusLine("invalid status")):
+    output = io.StringIO()
+    with patch.object(urllib.request.OpenerDirector, "open", side_effect=error) as request, \
+            patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1)), \
+            patch.object(sys, "argv", [client, "doctor"]), redirect_stdout(output):
+        runpy.run_path(client, run_name="__main__")
+    lines = output.getvalue().splitlines()
+    name = type(error).__name__ + ": doctor reports the HEAD probe failed and still prints cache status"
+    if request.call_count == 1 and request.call_args.args[0].get_method() == "HEAD" \
+            and lines[-2:] == ["server: not reachable", "last fetch: never"]:
+        print("ok  ", name)
+    else:
+        print("FAIL", name, lines)
         failed = True
 sys.exit(failed)
 PY

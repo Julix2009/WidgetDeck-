@@ -413,7 +413,7 @@ def doctor():
             print(name + ": reachable")
         except urllib.error.HTTPError as e:
             print(name + ": HTTP " + str(e.code))
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, OSError, ValueError, HTTPException) as e:
             print(name + ": not reachable (" + str(e)[:50] + ")")
     for key, label in (("cal", "calendar"), ("std", "standings"), ("last", "last result")):
         v = c.get(key)

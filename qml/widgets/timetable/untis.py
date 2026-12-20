@@ -416,7 +416,7 @@ def cmd_doctor():
             print("server: reachable")
         except urllib.error.HTTPError:
             print("server: reachable")
-        except (urllib.error.URLError, OSError, ssl.SSLError):
+        except (urllib.error.URLError, OSError, ssl.SSLError, HTTPException):
             print("server: not reachable")
     c = read_cache()
     print("last fetch: " + ("%d min ago" % ((time.time() - c.get("fetched", 0)) // 60) if c and c.get("fetched") else "never"))
