@@ -30,6 +30,12 @@ jobs:
         run: node tools/propmigrate-test.js
       - name: grid tests
         run: node tools/snapengine-test.js
+      - name: coordinate parsing tests
+        run: node tools/geo-test.js
+      - name: palette tests
+        run: node tools/palette-test.js
+      - name: GitHub helper tests (mocked network)
+        run: python3 tools/github-test.py
       - name: timetable model tests
         run: node tools/timetable-test.js
       - name: weather card tests
@@ -52,5 +58,11 @@ jobs:
         run: tools/untis-test.sh
       - name: Lyrics lookup (fake LRCLIB, no network)
         run: tools/lyrics-test.sh
+      - name: settings migration tests
+        run: tools/migrate-test.sh
+      - name: update and rollback tests (local clones)
+        run: tools/update-test.sh
+      - name: shell helper tests
+        run: tools/low-test.sh
       - name: secret scan
         run: tools/secret-scan.sh
