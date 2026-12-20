@@ -30,7 +30,7 @@ Item {
     readonly property int days: Math.floor(upSec / 86400)
     readonly property int hours: Math.floor(upSec % 86400 / 3600)
     readonly property int mins: Math.floor(upSec % 3600 / 60)
-    readonly property var failed: (d.sys || []).concat(d.user || [])
+    readonly property var failed: checked ? (d.sys || []).concat(d.user || []) : []
     property bool checked: false
     readonly property bool ok: checked && failed.length === 0
 
@@ -40,7 +40,7 @@ Item {
         command: ["bash", w.dir + "sysstatus.sh"]
         interval: Math.max(5, Number(w.props.poll_s || 30)) * 1000
         active: w.live
-        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = poll.stamp; w.nowMs = Date.now(); w.checked = true; } catch (e) { } }
+        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = poll.stamp; w.nowMs = Date.now(); w.checked = w.d.ok === true; } catch (e) { w.checked = false; } }
     }
     Timer { interval: 10000; repeat: true; running: w.live; onTriggered: w.nowMs = Date.now() }     // the clock part counts locally
 
