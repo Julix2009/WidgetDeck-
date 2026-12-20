@@ -40,6 +40,12 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.1.1] - 2026-12-20
+
+### Hinzugefügt
+- Weihnachts-Modus (Einstellungen → Start: Automatisch vom 1. Dezember bis 6. Januar, An oder Aus): Die Start-Animation des Builders hat fallenden Schnee, festliche Farben, einen Stern am W und eine Zeile mit dem Advents-Zähler (nach Weihnachten Grüße zum Fest und zum neuen Jahr). Im Builder fällt dezenter Schnee hinter den Bedienelementen, „Deck“ in der Kopfzeile ist grün. Außerhalb der Saison läuft im Modus „Automatisch“ nichts Zusätzliches.
+- Neues Preset „Weihnachten“ (Rot, Grün und Gold) für Liquid Glass, in der Preset-Liste. Bestehende Widgets ändern sich nur, wenn du es anwendest.
+
 ## [1.6.1.0] - 2026-12-20
 
 ### Geändert
