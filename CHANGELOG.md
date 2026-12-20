@@ -40,6 +40,22 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.1.0] - 2026-12-20
+
+### Geändert
+- Weniger unnötige Arbeit: Ringe und Zahlen bei CPU & RAM, Temperaturen und Netzwerk werden bei neuen Messwerten nicht mehr neu gebaut, der Visualizer baut nur das gezeigte Design (Balken oder Linie), und kleine Wetter-Symbole bauen den großen Teil nicht mehr unsichtbar mit. Aussehen und Verhalten bleiben gleich.
+- Tests und CI: Die CI führt jetzt auch die Tests für Koordinaten, Paletten, GitHub, Migration, Update und die Shell-Helfer aus. `snapengine-test.js` kann jetzt scheitern. `visual-regression.sh check` kopiert zuerst das aktuelle `qml/` in die Testsitzung. `tools/nested/stop.sh` beendet nur noch die eigene Testsitzung statt aller `dbus-run-session`.
+
+### Behoben
+- Builder: Rückgängig war nach wenigen Sekunden leer, weil die Monitorliste bei jedem Abruf neu veröffentlicht wurde. Sie wird jetzt nur noch bei einer echten Änderung veröffentlicht.
+- Layout-Migration: Scheiterte das Backup, wurde `widgets.json` trotzdem überschrieben. Jetzt wird erst nach einem erfolgreichen Backup geschrieben, ein fehlgeschlagenes Backup wird alle 30 Sekunden neu versucht, und wurde die Datei zwischendurch ersetzt, beginnt die Migration neu.
+- Module „Leiste“ und „Benachrichtigungen“: Die Konfliktprüfung teilte sich einen Prozess, ein spätes Ergebnis konnte beim falschen Modul landen. Jede Prüfung ist jetzt getrennt, veraltete Ergebnisse werden verworfen.
+- `update.sh`: Nach einem Fehler beim Update oder Rollback blieben die Widgets ausgeschaltet. Sie werden jetzt auf jedem Weg wieder gestartet.
+- Systemstatus: Zeigte „OK“, bevor die erste Prüfung lief oder wenn `systemctl` nicht antwortete. Jetzt steht dort „Noch keine Daten“.
+- Einrichtungsassistent: Startete beim zweiten Öffnen auf der letzten Seite, jetzt immer auf der ersten.
+- Untis, GitHub und Formel 1: Eine abgebrochene Verbindung (unvollständige HTTP-Antwort) führte zu einer leeren Anzeige statt der zwischengespeicherten Daten, auch im `widgetdeck-doctor`.
+- Hintergrundbild: Sind hyprpaper und wpaperd beide installiert, konnte das falsche gewählt werden. Es zählt jetzt der Dienst, der in der eigenen Sitzung läuft; reine Konfigurationsdateien gelten wie bisher.
+
 ## [1.6.0.0] - 2026-12-10
 
 ### Geändert
