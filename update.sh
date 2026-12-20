@@ -155,7 +155,7 @@ main() {
     state_set PREV_REV "$cur_rev"; state_set PREV_VERSION "$cur_ver"; state_set CONFIG_BACKUP ""
     local was_running=0
     if [ "$NO_RESTART" = 0 ] && [ -x "$BIN_DEST" ] && HOME="$H" "$BIN_DEST" status >/dev/null 2>&1 9>&-; then was_running=1; fi
-    if [ "$was_running" = 1 ]; then HOME="$H" "$BIN_DEST" stop >/dev/null 2>&1 9>&- || true; sleep 0.5; fi     # nobody writes the settings during the update
+    if [ "$was_running" = 1 ]; then stop_shell; fi     # nobody writes the settings during the update
 
     step "$(t 'Updating the program files')"
     checkout_target "$target_rev" "$default_branch" "$channel"
@@ -203,7 +203,14 @@ run_install() {
     "${a[@]}"
 }
 
+stop_shell() {
+    trap 'restart_shell || true' EXIT
+    HOME="$H" "$BIN_DEST" stop >/dev/null 2>&1 9>&- || true
+    sleep 0.5
+}
+
 restart_shell() {
+    trap - EXIT
     if [ -x "$BIN_DEST" ]; then HOME="$H" "$BIN_DEST" restart >/dev/null 2>&1 9>&- && ok "$(t 'Widgets restarted')" || warn "$(t 'Restart did not work: start it yourself with widgetdeck restart')"; fi
 }
 
@@ -268,7 +275,7 @@ do_rollback() {
     handle_local_changes "$(state_get INSTALLED_REV)"
     ask "$(t 'Roll back now?')" y || { say "$(t 'Cancelled.')"; return 0; }
     local was_running=0
-    if [ "$NO_RESTART" = 0 ] && [ -x "$BIN_DEST" ] && HOME="$H" "$BIN_DEST" status >/dev/null 2>&1 9>&-; then was_running=1; HOME="$H" "$BIN_DEST" stop >/dev/null 2>&1 9>&- || true; sleep 0.5; fi
+    if [ "$NO_RESTART" = 0 ] && [ -x "$BIN_DEST" ] && HOME="$H" "$BIN_DEST" status >/dev/null 2>&1 9>&-; then was_running=1; stop_shell; fi
     if [ -n "$bak" ] && [ -d "$bak" ]; then
         local pre; pre="$CONFIG_HOME/widgetdeck.pre-rollback-$(stamp)"
         if [ -d "$CONF_DIR" ] && ! conf_backup "$CONF_DIR" "$pre"; then
