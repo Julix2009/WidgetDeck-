@@ -40,10 +40,34 @@ swaybg_pairs() {
 }
 
 # A config file only decides when the other daemon is not the one in charge: a running wpaperd wins over hyprpaper.conf, a running hyprpaper over the wpaperd config. With neither running, both configs count as before.
-wpaperd_running() { pgrep -u "$UID" -x wpaperd >/dev/null; }
-hyprpaper_running() { pgrep -u "$UID" -x hyprpaper >/dev/null; }
-hyprpaper_config_ok() { ! wpaperd_running; }
-wpaperd_config_ok() { wpaperd_running || ! hyprpaper_running; }
+daemon_running() {
+    if [ -z "${WAYLAND_DISPLAY:-}${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        pgrep -u "$UID" -x "$1" >/dev/null
+        return
+    fi
+    local pid entry display signature env
+    for pid in $(pgrep -u "$UID" -x "$1"); do
+        display='' signature=''
+        # If the session is unknown, fall back to the same-user process check.
+        mapfile -d '' -t env 2>/dev/null < "/proc/$pid/environ" || return 0
+        for entry in "${env[@]}"; do
+            case "$entry" in
+                WAYLAND_DISPLAY=*) display="${entry#*=}" ;;
+                HYPRLAND_INSTANCE_SIGNATURE=*) signature="${entry#*=}" ;;
+            esac
+        done
+        if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -n "$signature" ]; then
+            [ "$signature" = "$HYPRLAND_INSTANCE_SIGNATURE" ] && return 0
+        elif [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$display" ]; then
+            [ "$display" = "$WAYLAND_DISPLAY" ] && return 0
+        else
+            return 0
+        fi
+    done
+    return 1
+}
+hyprpaper_config_ok() { ! daemon_running wpaperd; }
+wpaperd_config_ok() { daemon_running wpaperd || ! daemon_running hyprpaper; }
 
 # --all: one line per output "<output>\t<tool>\t<path>" ("*" = the same picture on every output / not told per output). Used for several monitors.
 if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then

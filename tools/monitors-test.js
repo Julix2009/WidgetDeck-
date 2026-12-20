@@ -66,7 +66,10 @@ const T = fs.mkdtempSync(path.join(os.tmpdir(), 'wdmon-')), bin = path.join(T, '
 const sh = (name, body) => { fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + body + '\n'); fs.chmodSync(path.join(bin, name), 0o755); };
 const img = n => { const p = path.join(T, n); fs.writeFileSync(p, 'x'); return p; };
 const left = img('left.png'), right = img('right.png'), one = img('one.png');
-const run = (env, mode = '--all') => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), mode], { env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg' }, env || {}) }).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+const run = (env, mode = '--all') => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), mode], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg', LC_ALL: 'C' }, env || {})
+}).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
 sh('swww', 'exit 0');
 sh('pgrep', 'case "$*" in *hyprpaper) test "$HYPRPAPER" = 1;; *wpaperd) test "$WPAPERD" = 1;; *) exit 1;; esac');
 sh('awww', 'printf ": DP-1: 2560x1440, scale: 1, currently displaying: image: ' + left + '\\n: DP-2: 1920x1080, scale: 1, currently displaying: image: ' + right + '\\n"');
@@ -101,6 +104,21 @@ for (const mode of ['--all', '--verbose']) {
     ok(mode + ': live hyprpaper output wins when both daemons run',
         r.length === 1 && r[0].includes('hyprpaper') && r[0].includes(left), r);
     sh('hyprctl', 'exit 0');
+}
+// Use a stand-in process so the real /proc environment lookup runs without a compositor.
+const daemon = cp.spawn('/usr/bin/sleep', ['15'], { stdio: 'ignore', env: { WAYLAND_DISPLAY: 'wayland-test' } });
+try {
+    sh('pgrep', 'case "$*" in *wpaperd) echo "$DAEMON_PID";; *) exit 1;; esac');
+    for (const mode of ['--all', '--verbose']) {
+        r = run({ DAEMON_PID: daemon.pid, WAYLAND_DISPLAY: 'wayland-other' }, mode);
+        ok(mode + ': wpaperd in another session does not suppress hyprpaper.conf',
+            r.length > 0 && r.every(row => row.includes('hyprpaper')), r);
+        r = run({ DAEMON_PID: daemon.pid, WAYLAND_DISPLAY: 'wayland-test' }, mode);
+        ok(mode + ': wpaperd on the current display still wins',
+            r.length > 0 && r.every(row => row.includes('wpaperd')), r);
+    }
+} finally {
+    daemon.kill();
 }
 fs.rmSync(T, { recursive: true, force: true });
 process.exit(fail ? 1 : 0);
