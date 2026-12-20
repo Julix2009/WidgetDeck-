@@ -733,6 +733,8 @@ Scope {
         }
     }
     Timer { id: migrateFallback; interval: 3000; running: root.needsMigration; onTriggered: { root.areaKnown = true; root.maybeMigrate(); } }
+    // A failed backup keeps widgets.json untouched and blocks saving; try again so a short-lived failure (full disk, busy file) does not block it for good.
+    Timer { id: backupRetry; interval: 30000; repeat: true; running: root.needsMigration && root.loaded && !bak.running; onTriggered: root.maybeMigrate() }
     function saveNow() {
         recordHistory();
         if (needsMigration || broken["widgets.json"] || (!monsReady && pendingText !== "")) return;      // unreadable, or read but not applied yet

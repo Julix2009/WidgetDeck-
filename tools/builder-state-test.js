@@ -58,3 +58,8 @@ test('only the pending module may consume its probe result', () => {
     assert.deepEqual(writes, [['modules.notifications', true]]);
     assert.equal(mb.pending, '');
 });
+
+test('a failed layout backup is retried', () => {
+    const store = read('core/Store.qml');
+    assert.match(store, /id: backupRetry;[^\n]*running: root\.needsMigration && root\.loaded && !bak\.running;[^\n]*root\.maybeMigrate\(\)/);
+});
