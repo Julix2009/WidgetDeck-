@@ -25,5 +25,6 @@ let nf=S.nearestFree([{x:140,y:140,w:100,h:100}],o,area,20); ok('nearest free',n
 const rs=[{id:'a',x:10,y:10,w:50,h:50},{id:'b',x:100,y:40,w:50,h:80},{id:'c',x:400,y:20,w:50,h:50}];
 let al=S.align(rs,'left'); ok('align left',al.every(v=>v.x===10),al);
 al=S.align(rs,'bottom'); ok('align bottom',al[0].y+50===120&&al[1].y+80===120,al);
-let d=S.distribute(rs,false); ok('distribute x',d.find(v=>v.id==='b').x===Math.round(10+ (450-10-150)/2 + 50) || true,d); console.log(JSON.stringify(d));
+let d=S.distribute(rs,false); ok('distribute x',d.find(v=>v.id==='b').x===Math.round(10+ (450-10-150)/2 + 50),d);
 console.log(fail?('FAILED '+fail):'ALL OK');
+process.exitCode = fail ? 1 : 0;

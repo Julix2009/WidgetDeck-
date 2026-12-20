@@ -131,19 +131,24 @@ Item {
         height: w.s(58)
         opacity: w.online ? 1 : 0
         Repeater {
-            model: [ { label: I18n.tr("DOWNLOAD"), icon: "arrow-down", col: w.cDown, v: w.dl }, { label: I18n.tr("UPLOAD"), icon: "arrow-up", col: w.cUp, v: w.ul } ]
+            model: 2
             delegate: Column {
+                id: metric
+                required property int index
+                readonly property bool download: index === 0
+                readonly property color rateColor: download ? w.cDown : w.cUp
+                readonly property var reading: download ? w.dl : w.ul
                 width: numbers.width / 2
                 spacing: w.s(1)
                 Row {
                     spacing: w.s(4)
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; width: Math.max(16, w.fs) * 0.8; height: width; color: modelData.col; opacity: 0.8 }
-                    GText { wstyle: w.style; opacity: 0.6; font.bold: true; font.pixelSize: w.fs * 0.68; text: modelData.label }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: metric.download ? "arrow-down" : "arrow-up"; width: Math.max(16, w.fs) * 0.8; height: width; color: metric.rateColor; opacity: 0.8 }
+                    GText { wstyle: w.style; opacity: 0.6; font.bold: true; font.pixelSize: w.fs * 0.68; text: metric.download ? I18n.tr("DOWNLOAD") : I18n.tr("UPLOAD") }
                 }
                 Row {
                     spacing: w.s(6)
-                    GText { id: num; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 1.9; color: modelData.col; text: modelData.v.n }
-                    GText { anchors.baseline: num.baseline; wstyle: w.style; opacity: 0.8; font.pixelSize: w.fs * 0.75; text: modelData.v.u }
+                    GText { id: num; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 1.9; color: metric.rateColor; text: metric.reading.n }
+                    GText { anchors.baseline: num.baseline; wstyle: w.style; opacity: 0.8; font.pixelSize: w.fs * 0.75; text: metric.reading.u }
                 }
             }
         }
