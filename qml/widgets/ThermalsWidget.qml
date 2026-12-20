@@ -61,22 +61,24 @@ Item {
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top }
         spacing: w.s(14)
         Repeater {
-            model: w.props.design !== "bars" ? w.temps : []
+            model: !w.bars ? w.temps.length : 0
             delegate: Item {
                 id: ring
-                readonly property bool hot: modelData.v >= w.warn
+                required property int index
+                readonly property var reading: w.temps[index] || ({ label: "", v: 0, col: w.cAcc })
+                readonly property bool hot: reading.v >= w.warn
                 readonly property real dia: w.ringDia
                 width: dia; height: dia + w.s(22)
                 Ring {
                     width: ring.dia; height: ring.dia
-                    value: Math.max(0.02, Math.min(1, (modelData.v - 20) / 80))
-                    barColor: ring.hot ? w.cErr : modelData.col
+                    // Recreating the ring used to snap it to the latest sample.
+                    value: Math.max(0.02, Math.min(1, (ring.reading.v - 20) / 80))
+                    barColor: ring.hot ? w.cErr : ring.reading.col
                     trackColor: Qt.alpha(w.cFg, 0.13)
                     thickness: ring.dia * 0.09
-                    Behavior on value { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-                    GText { shrink: 1; anchors.centerIn: parent; wstyle: w.style; font.bold: true; font.pixelSize: ring.dia * 0.28; color: ring.hot ? w.cErr : w.style.fg; text: modelData.v + "°" }
+                    GText { shrink: 1; anchors.centerIn: parent; wstyle: w.style; font.bold: true; font.pixelSize: ring.dia * 0.28; color: ring.hot ? w.cErr : w.style.fg; text: ring.reading.v + "°" }
                 }
-                GText { y: ring.dia + w.s(2); width: ring.dia; horizontalAlignment: Text.AlignHCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 0.78; opacity: ring.hot ? 1 : 0.65; color: ring.hot ? w.cErr : w.style.fg; text: modelData.label }
+                GText { y: ring.dia + w.s(2); width: ring.dia; horizontalAlignment: Text.AlignHCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 0.78; opacity: ring.hot ? 1 : 0.65; color: ring.hot ? w.cErr : w.style.fg; text: ring.reading.label }
             }
         }
     }

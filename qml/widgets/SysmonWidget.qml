@@ -51,22 +51,24 @@ Item {
         visible: (w.props ? w.props.design : "") === "rings"
         anchors.fill: parent
         Repeater {
-            model: (w.props ? w.props.design : "") === "rings" ? w.items : []
+            model: (w.props ? w.props.design : "") === "rings" ? w.items.length : 0
             delegate: Item {
-                required property var modelData
+                id: metric
+                required property int index
+                readonly property var reading: w.items[index] || ({ name: "", v: 0 })
                 width: w.width / Math.max(1, w.items.length); height: w.height
                 Ring {
                     anchors.centerIn: parent
                     width: Math.min(parent.width * 0.92, parent.height * 0.98); height: width
-                    value: modelData.v
+                    // Recreating the ring used to snap it to the latest sample.
+                    value: metric.reading.v
                     barColor: w.style.accent
                     trackColor: Qt.rgba(1, 1, 1, 0.13)
-                    Behavior on value { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
                     Column {
                         anchors.centerIn: parent
                         spacing: -2
-                        GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.style.font_size * 1.7; text: Math.round(modelData.v * 100) + "%" }
-                        GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; opacity: 0.6; font.pixelSize: w.style.font_size * 0.85; text: modelData.name }
+                        GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.style.font_size * 1.7; text: Math.round(metric.reading.v * 100) + "%" }
+                        GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: w.style; opacity: 0.6; font.pixelSize: w.style.font_size * 0.85; text: metric.reading.name }
                     }
                 }
             }
