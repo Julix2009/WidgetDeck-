@@ -627,12 +627,14 @@ Scope {
 
     // ───────────── persistence ─────────────
     property string lastWritten: ""
+    property string layoutText: ""                 // source text of the last layout applied from disk
     property string pendingText: ""                // a layout file read before the monitors are known: parsed as soon as they are
     function parseLayout(text) {
         if (!monsReady) { pendingText = text; return true; }
         return applyText(text);
     }
     function applyText(text) {
+        layoutText = "";
         try {
             var o = JSON.parse(text);
             if (!o || !Array.isArray(o.widgets)) { setBroken("widgets.json", true); return false; }
@@ -666,6 +668,7 @@ Scope {
             widgetIds = o.widgets.map(function (w) { return w.id; });
             rev++; geomRev++;
             setBroken("widgets.json", false);
+            layoutText = text;
             return true;
         } catch (e) { console.log("[widgetdeck] layout error:", e); setBroken("widgets.json", text.trim() !== ""); return false; }
     }
@@ -683,6 +686,7 @@ Scope {
             if (t !== root.lastWritten) root.resetHistory();
         }
         onLoadFailed: error => {
+            root.layoutText = "";
             var missing = error === FileViewError.FileNotFound;
             root.setBroken("widgets.json", !missing);
             if (!root.loaded) {
@@ -719,15 +723,30 @@ Scope {
     }
     // first start with an older file (px, or cells without monitors, or old names of settings): back it up, then rewrite it as v3 (exactly the same positions)
     function maybeMigrate() {
-        if (!needsMigration || !loaded || !areaKnown || bak.running) return;
+        if (!needsMigration || !loaded || !areaKnown || !layoutText || bak.running) return;
         // A unique name ensures a backup of this file even if another migration ran in the same second.
-        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; dest=$(mktemp \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)-XXXXXX\") || exit 1; cp \"$f\" \"$dest\" || { rm -f \"$dest\"; exit 1; }", "sh", dir, String(oldVersion)];
+        bak.command = ["sh", "-c", "f=\"$1/widgets.json\"; dest=$(mktemp \"$f.v$2-backup-$(date +%Y%m%d-%H%M%S)-XXXXXX\") || exit 1; cp \"$f\" \"$dest\" || { rm -f \"$dest\"; exit 1; }; cat \"$dest\"", "sh", dir, String(oldVersion)];
         bak.running = true;
+    }
+    FileView {
+        id: migrationCheck
+        path: lfile.path
+        preload: false
+        blockAllReads: true
+        printErrors: false
     }
     Process {
         id: bak
+        stdout: StdioCollector { id: backupContents }
         onExited: (code, status) => {
             if (code !== 0 || status !== 0) { console.log("[widgetdeck] layout backup failed, keeping widgets.json"); return; }
+            if (!root.needsMigration) return;
+            // Read the disk directly because the layout watcher may still be catching up.
+            migrationCheck.reload();
+            if (!root.layoutText || backupContents.text !== root.layoutText || migrationCheck.text() !== root.layoutText) {
+                lfile.reload();
+                return;
+            }
             root.needsMigration = false;
             root.saveNow();
         }

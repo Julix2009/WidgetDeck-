@@ -6,57 +6,117 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', 'qml', file), 'utf8');
-test('layout write waits for a successful backup', () => {
+test('layout write waits for a successful backup of the current layout', () => {
     const store = read('core/Store.qml');
     const migrate = store.match(/    function maybeMigrate\(\) \{[\s\S]*?^    \}/m)[0];
-    const onBackupExit = store.match(/id: bak\s+onExited: ([\s\S]*?^        \})/m)?.[1]
-        || store.match(/id: bak; onExited: (.*) \}/)[1];
+    const onBackupExit = store.match(/id: bak\s+stdout: [^\n]+\n\s+onExited: ([\s\S]*?^        \})/m)[1];
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-layout-'));
     try {
         const layout = path.join(directory, 'widgets.json');
-        fs.writeFileSync(layout, '{"widgets":[]}');
-        const once = new Function('dir', migrate + `
+        const original = '{"widgets":[]}\n';
+        const replacement = '{"widgets":[{"id":"new"}]}\n';
+        fs.writeFileSync(layout, original);
+        const once = new Function('dir', 'layoutText', migrate + `
             var needsMigration = true, loaded = true, areaKnown = true, oldVersion = 2, bak = {};
             maybeMigrate();
             return bak.command;
         `);
-        let saves = 0;
-        const root = { saveNow() { saves++; } };
-        const finish = new Function('root', 'code', 'status', onBackupExit.startsWith('(')
-            ? `(${onBackupExit})(code, status)` : onBackupExit);
-        const [backupShell, ...failedArgs] = once(path.join(directory, 'missing'));
-        const failed = spawnSync(backupShell, failedArgs);
+        let saves = 0, reloads = 0, checkedText;
+        const root = { needsMigration: true, layoutText: original, saveNow() { saves++; } };
+        const lfile = { reload() { reloads++; } };
+        const migrationCheck = {
+            reload() { checkedText = fs.readFileSync(layout, 'utf8'); },
+            text() { return checkedText; }
+        };
+        const onExit = new Function('root', 'lfile', 'migrationCheck', 'backupContents', 'code',
+            `(${onBackupExit})(code, 0)`);
+        const finish = result => onExit(root, lfile, migrationCheck, { text: result.stdout }, result.status);
+        const [backupShell, ...failedArgs] = once(path.join(directory, 'missing'), original);
+        const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
+        const failed = spawnSync(backupShell, failedArgs, options);
         assert.ifError(failed.error);
         assert.notEqual(failed.status, 0, 'backup failure must propagate from the process');
-        finish(root, failed.status, 0);
+        finish(failed);
         assert.equal(saves, 0, 'a failed backup must never trigger the layout write');
-        const [shell, ...args] = once(directory);
-        assert.equal(spawnSync(shell, args).status, 0);
+        const [shell, ...args] = once(directory, original);
+        const backUp = () => spawnSync(shell, args, options);
+        const result = backUp();
+        assert.equal(result.status, 0);
         const backup = fs.readdirSync(directory).find(name => name.startsWith('widgets.json.v2-backup-'));
         assert.equal(fs.readFileSync(path.join(directory, backup), 'utf8'), fs.readFileSync(layout, 'utf8'));
-        finish(root, 0, 0);
-        assert.equal(saves, 1, 'a successful backup permits the layout write');
+        fs.writeFileSync(layout, replacement);
+        finish(result);
+        assert.equal(saves, 0, 'a replacement after the copy blocks a stale write before the watcher sees it');
+        assert.equal(reloads, 1, 'the replacement is reloaded');
+        assert.equal(root.needsMigration, true);
+
+        const newBackup = backUp();
+        assert.equal(newBackup.status, 0);
+        finish(newBackup);
+        assert.equal(saves, 0, 'a replacement copied before the watcher sees it cannot be overwritten either');
+        assert.equal(reloads, 2);
+
+        root.layoutText = replacement;
+        finish(newBackup);
+        assert.equal(saves, 1, 'a backup matching both memory and disk permits the layout write');
     } finally {
         fs.rmSync(directory, { recursive: true, force: true });
     }
 
 });
 
-test('only the pending module may consume its probe result', () => {
+test('only the latest request for the pending module may consume its probe result', () => {
     const modules = read('builder/ModulesBox.qml');
-    const result = modules.match(/    function probeFinished\(name, text\) \{([\s\S]*?)^    \}/m);
-    const handle = new Function('mb', 'name', 'text', result
-        ? 'with (mb) {' + result[1] + '}'
-        : modules.match(/onStreamFinished: \{([\s\S]*?)^            \}/m)[1]);
+    const functions = ['toggle', 'startProbe', 'probeFinished'].map(name =>
+        modules.match(new RegExp(`    function ${name}\\([\\s\\S]*?^    \\}`, 'm'))[0]).join('\n');
     const writes = [];
-    const mb = { pending: 'notifications', conflict: '', store: { setConfig: (...args) => writes.push(args) } };
-    handle(mb, 'bar', '');
-    assert.deepEqual(writes, [], 'a bar result must not enable notifications');
-    handle(mb, 'bar', 'waybar');
+    const barProbe = { running: false }, notificationProbe = { running: false };
+    const mb = { pending: '', conflict: '', requestId: 0, handBack: false, store: { setConfig: (...args) => writes.push(args) } };
+    const { toggle, probeFinished } = new Function('mb', 'barProbe', 'notificationProbe',
+        `with (mb) { ${functions}; return { toggle, probeFinished }; }`)(mb, barProbe, notificationProbe);
+    toggle('notifications', true);
+    const first = notificationProbe.requestId;
+    toggle('bar', true);
+    toggle('notifications', true);
+    assert.equal(notificationProbe.requestId, first, 'the running probe keeps its original request ID');
+    probeFinished('bar', barProbe.requestId, 'waybar');
     assert.equal(mb.conflict, '', 'a bar conflict must not be shown for notifications');
-    handle(mb, 'notifications', '');
+    notificationProbe.running = false;
+    probeFinished('notifications', first, '');
+    assert.deepEqual(writes, [], 'the stale notification result cannot enable the module');
+    assert.equal(notificationProbe.running, true, 'the pending request starts a fresh probe');
+    assert.notEqual(notificationProbe.requestId, first);
+    probeFinished('notifications', notificationProbe.requestId, '');
     assert.deepEqual(writes, [['modules.notifications', true]]);
     assert.equal(mb.pending, '');
+});
+
+test('a failed systemd query clears the checked status', () => {
+    const widget = read('widgets/SysStatusWidget.qml');
+    const onGot = widget.match(/onGot: (.*)/)[1];
+    const w = { checked: false };
+    const update = new Function('w', 'poll', 'text', `(${onGot})(text)`);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wd-sysstatus-'));
+    try {
+        fs.writeFileSync(path.join(dir, 'systemctl'),
+            '#!/bin/sh\ncase "$1" in --user) exit "$USER_STATUS";; *) echo failed.service;; esac\n',
+            { mode: 0o755 });
+        const helper = path.join(__dirname, '..', 'qml', 'widgets', 'sysmon', 'sysstatus.sh');
+        for (const status of [0, 1, 124]) {
+            const result = spawnSync('bash', [helper], {
+                encoding: 'utf8',
+                stdio: ['ignore', 'pipe', 'pipe'],
+                env: { HOME: dir, LC_ALL: 'C', PATH: dir + ':/usr/bin:/bin', USER_STATUS: String(status) }
+            });
+            assert.ifError(result.error);
+            assert.equal(result.status, 0, result.stderr);
+            assert.equal(JSON.parse(result.stdout).ok, status === 0);
+            update(w, { stamp: 1 }, result.stdout);
+            assert.equal(w.checked, status === 0);
+        }
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 test('a failed layout backup is retried', () => {
