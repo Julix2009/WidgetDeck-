@@ -50,10 +50,11 @@ Item {
 
     // bars / mirrored bars
     Item {
+        id: bars
         anchors.fill: parent
         visible: w.props.design !== "line" && w.props.design !== "circle"
         Repeater {
-            model: w.n
+            model: bars.visible ? w.n : 0
             delegate: Rectangle {
                 required property int index
                 readonly property real v: Math.max(0, Math.min(1, w.levels[index] || 0))
@@ -97,6 +98,7 @@ Item {
     }
     // line
     Shape {
+        id: line
         anchors.fill: parent
         visible: w.props.design === "line"
         layer.enabled: visible
@@ -107,6 +109,7 @@ Item {
             fillColor: "transparent"; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
             PathPolyline {
                 path: {
+                    if (!line.visible) return [];
                     var pts = [], step = w.width / Math.max(1, w.n - 1);
                     for (var i = 0; i < w.n; i++) pts.push(Qt.point(i * step, w.height - Math.max(0.02, w.levels[i] || 0) * (w.height - 4) - 2));
                     return pts;
