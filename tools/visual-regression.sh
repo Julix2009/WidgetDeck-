@@ -121,6 +121,8 @@ case "$CMD" in
         capture_pass "$REF/B"; make_masks "$REF"; echo "reference in $REF (masks: $REF/mask)" ;;
     check)
         REF="${1:?reference directory}"; NEW="${2:-$NB/check-$(date +%H%M%S)}"
+        # start.sh only copies QML when creating a session home.
+        mkdir -p "$Q" && "$HERE/nested/sync.sh" || exit 2
         capture_pass "$NEW" || exit 2
         compare_pass "$REF" "$NEW" "$NEW/diff"; rc=$?
         echo "pictures and differences: $NEW"; exit $rc ;;
