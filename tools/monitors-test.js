@@ -66,26 +66,39 @@ const T = fs.mkdtempSync(path.join(os.tmpdir(), 'wdmon-')), bin = path.join(T, '
 const sh = (name, body) => { fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + body + '\n'); fs.chmodSync(path.join(bin, name), 0o755); };
 const img = n => { const p = path.join(T, n); fs.writeFileSync(p, 'x'); return p; };
 const left = img('left.png'), right = img('right.png'), one = img('one.png');
-const run = (env) => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), '--all'], { env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg' }, env || {}) }).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+const run = (env, mode = '--all') => cp.execFileSync('bash', [path.join(__dirname, '..', 'qml', 'core', 'wallpaper.sh'), mode], { env: Object.assign({ PATH: bin + ':/usr/bin:/bin', HOME: T, XDG_CONFIG_HOME: T + '/cfg' }, env || {}) }).toString().trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+sh('swww', 'exit 0');
+sh('pgrep', 'case "$*" in *hyprpaper) test "$HYPRPAPER" = 1;; *wpaperd) test "$WPAPERD" = 1;; *) exit 1;; esac');
 sh('awww', 'printf ": DP-1: 2560x1440, scale: 1, currently displaying: image: ' + left + '\\n: DP-2: 1920x1080, scale: 1, currently displaying: image: ' + right + '\\n"');
 let r = run();
 ok('awww: one line per output', r.length === 2 && r[0][0] === 'DP-1' && r[0][2] === left && r[1][0] === 'DP-2' && r[1][2] === right && r[0][1] === 'awww', r);
-fs.unlinkSync(path.join(bin, 'awww'));
+sh('awww', 'exit 0');
 sh('hyprctl', 'case "$*" in *listactive*) printf "DP-1 = ' + left + '\\nDP-2 = ' + right + '\\n";; esac');
 r = run();
 ok('hyprpaper listactive: per output', r.length === 2 && r[0][0] === 'DP-1' && r[1][2] === right, r);
-fs.unlinkSync(path.join(bin, 'hyprctl'));
+sh('hyprctl', 'exit 0');
 fs.mkdirSync(path.join(T, 'cfg', 'hypr'), { recursive: true });
 fs.writeFileSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'), 'preload = ' + left + '\nwallpaper = DP-1,' + left + '\nwallpaper = DP-2,' + right + '\n');
-r = run();
+r = run({ HYPRPAPER: '1' });
 ok('hyprpaper.conf (old syntax): per monitor', r.length === 2 && r[0][0] === 'DP-1' && r[1][0] === 'DP-2' && r[1][2] === right, r);
 fs.writeFileSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'), 'wallpaper {\n    monitor = DP-1\n    path = ' + left + '\n}\nwallpaper {\n    monitor =\n    path = ' + one + '\n}\n');
-r = run();
+r = run({ HYPRPAPER: '1' });
 ok('hyprpaper.conf (new syntax): per monitor, empty monitor = everywhere', r.length === 2 && r[0][0] === 'DP-1' && r[1][0] === '*' && r[1][2] === one, r);
-fs.unlinkSync(path.join(T, 'cfg', 'hypr', 'hyprpaper.conf'));
 fs.mkdirSync(path.join(T, 'cfg', 'wpaperd'), { recursive: true });
 fs.writeFileSync(path.join(T, 'cfg', 'wpaperd', 'config.toml'), '[default]\npath = "' + one + '"\n\n[DP-2]\npath = "' + right + '"\n');
-r = run();
+r = run({ WPAPERD: '1' });
 ok('wpaperd config: [default] = everywhere, a section per output', r.length === 2 && r[0][0] === '*' && r[1][0] === 'DP-2' && r[1][2] === right, r);
+for (const mode of ['--all', '--verbose']) {
+    r = run({ WPAPERD: '1', HYPRPAPER: '1' }, mode);
+    ok(mode + ': running wpaperd wins when hyprpaper reports no active picture',
+        r.length > 0 && r.every(row => row.includes('wpaperd')), r);
+    r = run({}, mode);
+    ok(mode + ': an installed config alone does not select a wallpaper', r.length === 0, r);
+    sh('hyprctl', 'printf "DP-1 = ' + left + '\\n"');
+    r = run({ WPAPERD: '1', HYPRPAPER: '1' }, mode);
+    ok(mode + ': live hyprpaper output wins when both daemons run',
+        r.length === 1 && r[0].includes('hyprpaper') && r[0].includes(left), r);
+    sh('hyprctl', 'exit 0');
+}
 fs.rmSync(T, { recursive: true, force: true });
 process.exit(fail ? 1 : 0);

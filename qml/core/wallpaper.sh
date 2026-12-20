@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints the path of the current wallpaper (one line, empty when nothing is found). Never fails.
-# Chain: awww -> swww -> hyprpaper (running / config) -> swaybg -> wpaperd (config). A manual path in the settings wins over all of it (handled in Wallpaper.qml).
+# Chain: awww -> swww -> hyprpaper (live, or config when wpaperd is not running) -> swaybg -> wpaperd (running). A manual path in the settings wins over all of it (handled in Wallpaper.qml).
 # Prints "<tool>\t<path>" with --verbose (used by `widgetdeck doctor`).
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 VERBOSE=0; [ "${1:-}" = "--verbose" ] && VERBOSE=1
@@ -39,6 +39,10 @@ swaybg_pairs() {
     done
 }
 
+# When both daemons run, prefer hyprpaper only if it reports an active wallpaper.
+hyprpaper_config_active() { pgrep -u "$UID" -x hyprpaper >/dev/null && ! wpaperd_active; }
+wpaperd_active() { pgrep -u "$UID" -x wpaperd >/dev/null; }
+
 # --all: one line per output "<output>\t<tool>\t<path>" ("*" = the same picture on every output / not told per output). Used for several monitors.
 if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then
     emitted=0
@@ -61,17 +65,17 @@ if [ "${1:-}" = "--all" ] || [ "${2:-}" = "--all" ]; then
         done < <(hyprctl hyprpaper listactive 2>/dev/null)
     fi
     f="$CFG/hypr/hyprpaper.conf"
-    if [ "$emitted" = 0 ] && [ -f "$f" ]; then
+    if [ "$emitted" = 0 ] && [ -f "$f" ] && hyprpaper_config_active; then
         # old syntax: wallpaper = DP-1,/path (an empty monitor = all)     new syntax: wallpaper { monitor = DP-1 / path = /path }
         while IFS= read -r l; do
             v="$(sed -E 's/^[^=]*=//' <<<"$l" | clean)"; emit "$(clean <<<"${v%%,*}" | sed 's/^$/*/')" hyprpaper "${v#*,}"
         done < <(grep -E '^[[:space:]]*wallpaper[[:space:]]*=' "$f")
-        awk '/^[[:space:]]*wallpaper[[:space:]]*\{/ {inb=1; m=""; p=""; next} inb && /^[[:space:]]*monitor[[:space:]]*=/ {sub(/^[^=]*=/,""); gsub(/^[ \t]+|[ \t]+$/,""); m=$0} inb && /^[[:space:]]*path[[:space:]]*=/ {sub(/^[^=]*=/,""); gsub(/^[ \t]+|[ \t]+$/,""); p=$0} inb && /\}/ {inb=0; if (p != "") print (m==""?"*":m) "\t" p}' "$f" | while IFS=$'\t' read -r o p; do emit "$o" hyprpaper "$p"; done
+        while IFS=$'\t' read -r o p; do emit "$o" hyprpaper "$p"; done < <(awk '/^[[:space:]]*wallpaper[[:space:]]*\{/ {inb=1; m=""; p=""; next} inb && /^[[:space:]]*monitor[[:space:]]*=/ {sub(/^[^=]*=/,""); gsub(/^[ \t]+|[ \t]+$/,""); m=$0} inb && /^[[:space:]]*path[[:space:]]*=/ {sub(/^[^=]*=/,""); gsub(/^[ \t]+|[ \t]+$/,""); p=$0} inb && /\}/ {inb=0; if (p != "") print (m==""?"*":m) "\t" p}' "$f")
     fi
     if [ "$emitted" = 0 ]; then
         while IFS=$'\t' read -r o p; do emit "$o" swaybg "$p"; done < <(swaybg_pairs)
     fi
-    if [ "$emitted" = 0 ]; then
+    if [ "$emitted" = 0 ] && wpaperd_active; then
         for f in "$CFG/wpaperd/config.toml" "$CFG/wpaperd/wallpaper.toml"; do
             [ -f "$f" ] || continue
             awk '/^\[/ {sec=$0; gsub(/[\[\]" ]/,"",sec)} /^[[:space:]]*path[[:space:]]*=/ {v=$0; sub(/^[^=]*=/,"",v); gsub(/^[ \t"]+|[ \t"]+$/,"",v); print (sec==""||sec=="default"||sec=="any"?"*":sec) "\t" v}' "$f" | while IFS=$'\t' read -r o p; do emit "$o" wpaperd "$p"; done
@@ -83,10 +87,10 @@ fi
 if command -v awww >/dev/null 2>&1; then p="$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1 | clean)"; [ -n "$p" ] && found awww "$p"; fi
 if command -v swww >/dev/null 2>&1; then p="$(swww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1 | clean)"; [ -n "$p" ] && found swww "$p"; fi
 if command -v hyprctl >/dev/null 2>&1; then
-    p="$(hyprctl hyprpaper listactive 2>/dev/null | head -n1 | sed 's/.*= //' | clean)"; [ -n "$p" ] && found hyprpaper "$p"
+    p="$(hyprctl hyprpaper listactive 2>/dev/null | head -n1 | sed -n 's/.* = //p' | clean)"; [ -n "$p" ] && found hyprpaper "$p"
 fi
 f="$CFG/hypr/hyprpaper.conf"
-if [ -f "$f" ]; then
+if [ -f "$f" ] && hyprpaper_config_active; then
     # old syntax: preload/wallpaper = monitor,path     new syntax: wallpaper { monitor = ...  path = ... }
     p="$(grep -E '^[[:space:]]*path[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//' | clean)"
     [ -z "$p" ] && p="$(grep -E '^[[:space:]]*wallpaper[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//; s/^[^,]*,//' | clean)"
@@ -94,6 +98,7 @@ if [ -f "$f" ]; then
 fi
 p="$(swaybg_pairs | head -n1 | cut -f2-)"
 [ -n "$p" ] && found swaybg "$p"
+wpaperd_active || exit 0
 for f in "$CFG/wpaperd/config.toml" "$CFG/wpaperd/wallpaper.toml"; do
     [ -f "$f" ] || continue
     p="$(grep -E '^[[:space:]]*path[[:space:]]*=' "$f" | head -n1 | sed -E 's/^[^=]*=//' | clean)"
