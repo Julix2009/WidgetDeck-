@@ -17,6 +17,7 @@ FloatingWindow {
     property bool dismissed: false
     onActiveChanged: if (active) { dismissed = false; locTried = false; }
     visible: active && !dismissed
+    onVisibleChanged: if (visible) step = 0
     onClosed: dismissed = true
     title: "WidgetDeck Setup"
     color: "transparent"
