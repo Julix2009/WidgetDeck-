@@ -31,7 +31,8 @@ Item {
     readonly property int hours: Math.floor(upSec % 86400 / 3600)
     readonly property int mins: Math.floor(upSec % 3600 / 60)
     readonly property var failed: (d.sys || []).concat(d.user || [])
-    readonly property bool ok: failed.length === 0
+    property bool checked: false
+    readonly property bool ok: checked && failed.length === 0
 
     Feed {                                                          // fresh reading when the widget appears and every N seconds (default 30), shared by all instances
         id: poll
@@ -39,7 +40,7 @@ Item {
         command: ["bash", w.dir + "sysstatus.sh"]
         interval: Math.max(5, Number(w.props.poll_s || 30)) * 1000
         active: w.live
-        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = poll.stamp; w.nowMs = Date.now(); } catch (e) { } }
+        onGot: text => { try { w.d = JSON.parse(text); w.sampleMs = poll.stamp; w.nowMs = Date.now(); w.checked = true; } catch (e) { } }
     }
     Timer { interval: 10000; repeat: true; running: w.live; onTriggered: w.nowMs = Date.now() }     // the clock part counts locally
 
@@ -71,11 +72,11 @@ Item {
         spacing: w.s(4)
         Row {
             spacing: w.s(8)
-            Icon { anchors.verticalCenter: parent.verticalCenter; name: w.ok ? "check" : "warning"; width: Math.max(16, w.fs) * 1.4; height: width; color: w.ok ? w.cAcc : w.cErr }
+            Icon { anchors.verticalCenter: parent.verticalCenter; visible: w.checked; name: w.ok ? "check" : "warning"; width: Math.max(16, w.fs) * 1.4; height: width; color: w.ok ? w.cAcc : w.cErr }
             GText {
                 anchors.verticalCenter: parent.verticalCenter; wstyle: w.style; font.bold: true; font.pixelSize: w.fs * 1.0
-                color: w.ok ? w.style.fg : w.cErr
-                text: w.ok ? "OK" : (w.failed.length === 1 ? I18n.tr("1 service failed") : I18n.trf("%1 services failed", w.failed.length))
+                color: !w.checked || w.ok ? w.style.fg : w.cErr
+                text: !w.checked ? I18n.tr("No data yet") : w.ok ? "OK" : (w.failed.length === 1 ? I18n.tr("1 service failed") : I18n.trf("%1 services failed", w.failed.length))
             }
         }
         Repeater {                                                  // at most three names, then "+N"
