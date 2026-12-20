@@ -22,6 +22,7 @@ import ssl
 import sys
 import tempfile
 import time
+from http.client import HTTPException
 import urllib.error
 import urllib.request
 
@@ -135,9 +136,11 @@ def http_json(c, host, url, t):
         bo["fails"] += 1
         bo["until"] = t + (wait if wait else min(7200, 300 * 2 ** (bo["fails"] - 1)))
         raise
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError, HTTPException) as e:
         bo["fails"] += 1
         bo["until"] = t + min(7200, 300 * 2 ** (bo["fails"] - 1))
+        if isinstance(e, HTTPException):
+            raise urllib.error.URLError("incomplete HTTP response") from e
         raise
 
 

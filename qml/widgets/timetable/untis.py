@@ -13,6 +13,7 @@ The key (QR code secret) lives only in the Secret Service (secret-tool); it is n
 gets a one-time code (TOTP) computed from it. HTTPS with certificate verification only.
 """
 import base64, datetime, fcntl, hashlib, hmac, json, os, re, ssl, struct, subprocess, sys, tempfile, time
+from http.client import HTTPException
 import urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -108,7 +109,7 @@ class Session:
             if e.code in (401, 403):
                 raise AuthError()
             raise ServerError()
-        except (urllib.error.URLError, OSError, ssl.SSLError):
+        except (urllib.error.URLError, OSError, ssl.SSLError, HTTPException):
             raise NetError()
         except ValueError:
             raise ServerError()

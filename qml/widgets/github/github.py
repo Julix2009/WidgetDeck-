@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from http.client import HTTPException
 import urllib.error
 import urllib.request
 
@@ -66,7 +67,7 @@ def get(url):
             return r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         raise Problem("notfound" if e.code == 404 else ("ratelimit" if e.code in (403, 429) else "network"))
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, OSError, HTTPException):
         raise Problem("network")
 
 
