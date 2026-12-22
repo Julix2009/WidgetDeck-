@@ -19,6 +19,10 @@ Item {
     readonly property var tstyle: Object.assign({}, style, forcePlain ? { mode: "liquid", lead: false } : { lead: false })
     readonly property var faces: ({ flower: "FlowerClock.qml", poster: "PosterClock.qml", card: "CardClock.qml", stacked: "StackedClock.qml", ring: "DayRingClock.qml", pixel: "PixelClock.qml",
         split: "SplitClock.qml", chip: "ChipClock.qml", hands: "HandsClock.qml", minimal: "MinimalClock.qml", material: "MaterialClock.qml", material_hands: "MaterialHandsClock.qml" })
+    // "Thickness" (-5 thin … 0 as designed … 5 thick). Relative, because the designs start from different weights; at 0 every design looks as before
+    readonly property real thickness: Math.max(-1, Math.min(1, (Number(w.props.thickness) || 0) / 5))
+    function weight(base) { return Math.round(base + thickness * (thickness < 0 ? base - 100 : 900 - base)); }      // font weight 100 … 900
+    readonly property real strokeScale: 1 + thickness * (thickness < 0 ? 0.6 : 0.7)                                 // width of the hands
     // empty format in the widget props = follow the global setting (24 h / 12 h / the system locale)
     readonly property bool use12h: {
         var t = appConfig && appConfig.time_format ? appConfig.time_format : "auto";
@@ -91,7 +95,7 @@ Item {
             wstyle: w.style
             text: w.timeFmt === "" ? "" : w.fmt(w.now, w.timeFmt)
             font.pixelSize: w.style.font_size * w.props.time_scale
-            font.bold: true
+            font.weight: w.weight(Font.Bold)
             horizontalAlignment: w.hAlign(w.props.align)
         }
         GText {

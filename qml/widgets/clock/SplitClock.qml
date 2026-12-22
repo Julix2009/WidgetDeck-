@@ -16,9 +16,9 @@ Item {
         spacing: s.px * 0.06
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            GText { wstyle: s.w.tstyle; font.family: s.family; font.bold: true; font.pixelSize: s.px; color: s.cAcc; text: s.w.fmt(s.w.now, s.w.use12h ? "%I" : "%H") }
-            GText { wstyle: s.w.tstyle; font.family: s.family; font.bold: true; font.pixelSize: s.px; color: s.cFg; opacity: 0.7; text: ":" }
-            GText { wstyle: s.w.tstyle; font.family: s.family; font.bold: true; font.pixelSize: s.px; color: s.cFg; text: s.w.fmt(s.w.now, "%M") }
+            GText { wstyle: s.w.tstyle; font.family: s.family; font.weight: s.w.weight(Font.Bold); font.pixelSize: s.px; color: s.cAcc; text: s.w.fmt(s.w.now, s.w.use12h ? "%I" : "%H") }
+            GText { wstyle: s.w.tstyle; font.family: s.family; font.weight: s.w.weight(Font.Bold); font.pixelSize: s.px; color: s.cFg; opacity: 0.7; text: ":" }
+            GText { wstyle: s.w.tstyle; font.family: s.family; font.weight: s.w.weight(Font.Bold); font.pixelSize: s.px; color: s.cFg; text: s.w.fmt(s.w.now, "%M") }
         }
         GText {
             visible: s.date

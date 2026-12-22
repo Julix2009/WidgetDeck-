@@ -15,7 +15,7 @@ Item {
         id: hand
         property real len: 0.5
         property real angle: 0
-        width: a.r * 0.16; height: a.r * len + width / 2; radius: width / 2
+        width: a.r * 0.16 * a.w.strokeScale; height: a.r * len + width / 2; radius: width / 2
         x: a.width / 2 - width / 2; y: a.height / 2 - height + width / 2
         antialiasing: true
         transform: Rotation { origin.x: hand.width / 2; origin.y: hand.height - hand.width / 2; angle: hand.angle }

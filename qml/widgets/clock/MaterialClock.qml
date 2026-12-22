@@ -15,7 +15,7 @@ Item {
     component Digit: GText {
         width: m.px * 0.64; height: m.px * 0.82
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-        wstyle: m.w.tstyle; font.family: m.family; font.weight: Font.Black; font.pixelSize: m.px
+        wstyle: m.w.tstyle; font.family: m.family; font.weight: m.w.weight(Font.Black); font.pixelSize: m.px
     }
     Grid {
         anchors.centerIn: parent

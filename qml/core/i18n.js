@@ -659,6 +659,7 @@ var de = {
  "Theme tint: amount": "Theme-Tint: Anteil",
  "Theme tint: colour": "Theme-Tint: Farbe",
  "This monitor has no widgets yet.": "Dieser Monitor hat noch keine Widgets.",
+ "Thickness (0 = normal)": "Stärke (0 = normal)",
  "Thu": "Do",
  "Thunderstorm": "Gewitter",
  "Thursday": "Donnerstag",

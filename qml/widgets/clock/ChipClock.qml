@@ -17,7 +17,7 @@ Item {
         spacing: c.px * 0.3
         GText {
             id: time
-            wstyle: c.w.tstyle; font.family: c.family; font.bold: true; font.pixelSize: c.px; color: c.cFg
+            wstyle: c.w.tstyle; font.family: c.family; font.weight: c.w.weight(Font.Bold); font.pixelSize: c.px; color: c.cFg
             text: c.w.fmt(c.w.now, (c.w.use12h ? "%I" : "%H") + ":%M" + (c.seconds ? ":%S" : "") + (c.w.use12h ? " %p" : ""))
         }
         Rectangle {

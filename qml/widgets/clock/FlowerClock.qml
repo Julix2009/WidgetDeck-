@@ -60,7 +60,7 @@ Item {
         property real len: 0.5
         property real thick: 0.05
         property real angle: 0
-        width: f.side * thick; height: f.r * len + width / 2; radius: width / 2
+        width: f.side * thick * f.w.strokeScale; height: f.r * len + width / 2; radius: width / 2
         x: f.width / 2 - width / 2; y: f.height / 2 - height + width / 2
         antialiasing: true
         transform: Rotation { origin.x: width / 2; origin.y: height - width / 2; angle: hand.angle }

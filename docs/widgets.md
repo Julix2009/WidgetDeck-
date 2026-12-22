@@ -29,6 +29,7 @@ Ein leeres Zeit- oder Datumsformat bedeutet „automatisch“. Das Widget brauch
 | Design | `design` | Digital | Digital / Blüte / Poster / Grußkarte / Gestapelt / Tagesring / Pixel / Zweifarbig / Datums-Chip / Nur Zeiger / Minimal / Material / Material-Zeiger |
 | Glas hinter dem Design | `design_glass` | aus | an / aus |
 | Sekunden (Zeiger / blinkender Doppelpunkt) | `show_seconds` | an | an / aus |
+| Stärke von Schrift, Punkten und Zeigern (0 = normal) | `thickness` | 0 | -5 – 5 |
 | Blütenblätter | `petals` | 10 | 5 – 16 |
 | Blüte dreht sich langsam | `spin` | aus | an / aus |
 | Größe der Uhrzeit | `time_scale` | 3.6 | 1.5 – 7 |
