@@ -40,6 +40,14 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.1.2] - 2026-12-22
+
+### Hinzugefügt
+- Uhr: Neuer Regler „Stärke“ (−5 dünn bis 5 dick, 0 = wie bisher) für alle Uhr-Stile, auch im einfachen Modus. Er ändert die Schriftstärke der Uhrzeit, bei „Pixel“ die Größe der Punkte und bei den Zeiger-Uhren die Breite der Zeiger. Wie dick es höchstens wird, hängt von der Schriftart ab; „Gestapelt“ und „Material“ sind schon bei 0 am dicksten.
+
+### Behoben
+- Uhr-Stil „Gestapelt“: Die Ziffern werden jetzt immer gleich dick gezeichnet.
+
 ## [1.6.1.1] - 2026-12-20
 
 ### Hinzugefügt
