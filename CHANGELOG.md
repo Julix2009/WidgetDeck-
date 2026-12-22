@@ -40,6 +40,14 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.2.0] - 2026-12-22
+
+### Geändert
+- Builder: Die Einstellungen der Widgets sind neu geordnet. *Stil*: das Design und direkt darunter seine Optionen, *Text & Farben* (bisher unter „Feineinstellungen“ versteckt) und die *Box* mit dem Glas. *Inhalt*: *Anzeige*, *Verhalten* und *Daten*; Test-Schalter sind eingeklappt. *Layout*: Position, Größe und Monitor. Der einfache Modus hat dieselbe Reihenfolge und dazu „Widget skalieren“. Gespeicherte Werte bleiben unverändert.
+- Builder: Einstellungen, die gerade nichts bewirken, sind ausgeblendet, zum Beispiel Glas-Optionen ohne Box, „Stärke des Zoom-Effekts“ ohne Zoom oder die Lautstärke ohne Ton. Die Feineinstellungen haben Überschriften (Fläche, Rand, Licht und Schatten, Kantenlinse, Maus).
+- Uhr: „Stärke“ endet nicht mehr bei der dicksten Schriftstärke. Jede Stufe bis 5 macht jeden Stil sichtbar dicker, auch „Gestapelt“ und „Material“. Dicke Ziffern rücken auseinander, statt kleiner zu werden, und dürfen über den Rand des Widgets hinausragen.
+- Eigene Widgets: neues Feld `group` für Einstellungen, `when` nimmt auch eine Liste von Bedingungen.
+
 ## [1.6.1.2] - 2026-12-22
 
 ### Hinzugefügt
