@@ -40,6 +40,15 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.2.2] - 2026-12-22
+
+### Geändert
+- Uhr: Nichts ragt mehr aus der Box. Mit „Stärke“ (ab 1) und „Widget skalieren“ wird die Box automatisch mit größer oder kleiner, von der Mitte aus und innerhalb des Bildschirms; zurück auf den alten Wert ergibt wieder die alte Größe. „Widget skalieren“ gilt genauso für Musik (Poster, Drehscheibe, Typografie, Kassette) und Formel 1 (Strecke, Countdown, Startampel, Ticket).
+- Bestehende Layouts bleiben beim Update gleich groß; nur Uhren mit „Stärke“ über 0 bekommen einmalig ihre größere Box.
+
+### Behoben
+- Uhr „Digital“: Uhrzeit und langes Datum bleiben in der Box und werden dafür kleiner, statt über den Rand zu laufen.
+
 ## [1.6.2.1] - 2026-12-22
 
 ### Hinzugefügt
