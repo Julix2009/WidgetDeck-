@@ -30,7 +30,7 @@ for (const [type, t] of Object.entries(R.TYPES)) {
     if (P.filter(p => p.design === true).length > 1) bad(type, 'more than one setting with design: true');
     const values = design ? design.options.map(o => o[0]) : [];
     for (const v of t.freeForms || []) if (!values.includes(v)) bad(type, 'freeForms: "' + v + '" is no design');
-    if (t.fits) { const o = P.find(p => p.key === t.fits.key); for (const v of [].concat(t.fits.is ?? t.fits.in ?? t.fits.not ?? [])) if (!o || !o.options.some(x => x[0] === v)) bad(type, 'fits: "' + v + '" is no design'); }
+    for (const f of ['fits', 'grows']) if (t[f] && t[f] !== true) { const o = P.find(p => p.key === t[f].key); for (const v of [].concat(t[f].is ?? t[f].in ?? t[f].not ?? [])) if (!o || !o.options.some(x => x[0] === v)) bad(type, f + ': "' + v + '" is no design'); }
     for (const v of Object.keys(t.designSizes || {})) if (!values.includes(v)) bad(type, 'designSizes: "' + v + '" is no design');
     for (const [n, s] of [['sizes', t.sizes]].concat(Object.entries(t.designSizes || {}))) if (s && !(Array.isArray(s.small) && Array.isArray(s.large))) bad(type, n + ' needs small and large');
     if ((t.freeForms || []).length && !keys.includes('design_glass')) bad(type, 'freeForms without the setting design_glass');

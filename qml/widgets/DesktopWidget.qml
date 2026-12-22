@@ -40,7 +40,7 @@ PanelWindow {
         if (win.snapStep === 1) return c;
         return Object.assign({}, c, { x: win.snap(c.x), y: win.snap(c.y), w: Math.max(win.snapStep, win.snap(c.w)), h: Math.max(win.snapStep, win.snap(c.h)) });
     }
-    readonly property real pad: Math.max(win.snapStep, win.snap(Math.max(56, host.bleedPx)))           // thick clock digits may need more room
+    readonly property real pad: Math.max(win.snapStep, win.snap(56))
 
     screen: rec ? rec.screen : null
     property bool recreate: false                  // true for a moment: the layer surface is destroyed and created again (see the scale check below)
@@ -59,7 +59,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.wantsKeys ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     HyprlandFocusGrab { id: grab; windows: [win]; onCleared: if (win.wantsKeys) host.contentItem.release() }
     onWantsKeysChanged: if (wantsKeys) Qt.callLater(function () { grab.active = win.wantsKeys; }); else grab.active = false
-    mask: Region { item: host.hitItem }
+    mask: Region { item: host }
 
     // Self-healing: a layer surface that was created while the monitor still had another scale (right after boot or login, resume from suspend) can keep that
     // scale. Its buffer is then drawn too big or too small (a factor of 1.4 for 1.75 vs 1.25). The window's real pixel ratio is compared with the scale Hyprland

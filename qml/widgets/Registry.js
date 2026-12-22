@@ -12,8 +12,8 @@
 // prop flag when: the option is only shown while another option has a certain value: { key: "design", is: "flower" },
 //   { key: "design", in: [values] } or { key: "design", not: "digital" } (a value or a list), or a list of them (all have to fit); see whenOk() below
 // type field freeForms: [values of the design prop] = designs without a glass card (free shapes on the wallpaper); they get the option design_glass
-// type field fits: a condition like `when` = designs that size themselves to the box. "Widget scale" makes them bigger or smaller than the box (WidgetHost);
-//   the others lay their content out in a smaller or bigger box
+// type field fits: true, or a condition like `when` = designs that size themselves to the box: "Widget scale" scales their box, too (boxFactor below)
+// type field grows: the same for "Thickness": every step makes the box 15 % bigger, and the digits with it
 // type field designSizes: { <design>: { small: [w, h], large: [w, h] } } = sizes that differ from `sizes` for one design
 // prop flag shared: true = the value is the same for every instance of the type (setting it on one sets it on all; a new instance takes it over):
 //   for widgets that show ONE shared thing (the focus timer)
@@ -22,7 +22,8 @@ var TYPES = {
     clock: {
         label: "Clock", desc: "Clock with date in several styles: digital, analogue, minimal, Material, flower, poster and more", icon: "clock", size: [380, 190], file: "ClockWidget.qml",
         freeForms: ["flower", "poster", "card", "stacked", "ring", "pixel"],
-        fits: { key: "design", not: "digital" },
+        fits: true,
+        grows: { key: "design", not: ["flower", "ring", "hands", "material_hands"] },
         props: [
             { key: "design", group: "look", design: true, label: "Clock style", kind: "choice", def: "digital", options: [["digital", "Digital"], ["flower", "Flower (analogue)"], ["poster", "Poster"], ["card", "Greeting card"], ["stacked", "Stacked"], ["ring", "Day ring"], ["pixel", "Pixel"], ["split", "Two-tone"], ["chip", "Date chip"], ["hands", "Bare hands"], ["minimal", "Minimal"], ["material", "Material"], ["material_hands", "Material hands"]] },
             { key: "design_glass", group: "look", simple: true, label: "Glass behind the design", kind: "bool", def: false },
@@ -286,6 +287,12 @@ function resolveProps(type, partial, extra) {
 var GROUPS = ["look", "content", "behaviour", "data", "test"];
 function groupOf(p) { return GROUPS.indexOf(p.group) >= 0 ? p.group : (/^debug_/.test(p.key) ? "test" : "content"); }
 
+// how much bigger the box of a widget is because of "Widget scale" and "Thickness" (1 = not at all). Store.followBoxes() keeps the stored size in step.
+function boxFactor(t, props, style) {
+    var get = function (k) { return props[k]; }, on = function (c) { return c === true || (!!c && whenOk(c, get)); };
+    return (t && on(t.fits) ? Math.max(0.4, Math.min(3, Number(style.ui_scale) || 1)) : 1)
+         * (t && on(t.grows) ? 1 + 0.15 * Math.max(0, Math.min(5, Number(props.thickness) || 0)) : 1);
+}
 function whenOk(w, get) {
     if (!w) return true;
     if (w.key === undefined && w.length !== undefined) {           // a list (not Array.isArray: in a delegate's modelData it is a QML sequence)

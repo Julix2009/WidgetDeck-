@@ -1,5 +1,5 @@
 // The big digits of a clock style with the "Thickness" setting: thinner = a lighter weight of the font, thicker = its heaviest weight, and the
-// style makes `px` bigger (ClockWidget.grow). Set `px` instead of font.pixelSize, `track` instead of font.letterSpacing and `family` instead of font.family.
+// box grows with every step (Registry.js: boxFactor). Set `px` instead of font.pixelSize, `track` instead of font.letterSpacing and `family` instead of font.family.
 import QtQuick
 import "../../core"
 

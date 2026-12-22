@@ -15,7 +15,7 @@ Item {
     })
     readonly property string hm: w.use12h ? w.fmt(w.now, "%I:%M") : w.fmt(w.now, "%H:%M")
     readonly property int cols: hm.length * 5 + (hm.length - 1)               // one empty column between the characters
-    readonly property real cell: Math.max(2, Math.min(width / cols, height / (w.props.show_date !== false ? 9.4 : 7))) * w.grow
+    readonly property real cell: Math.max(2, Math.min(width / cols, height / (w.props.show_date !== false ? 9.4 : 7)))
     readonly property real dot: 0.78 + w.thickness * (w.thickness < 0 ? 0.42 : 0.16)        // size of a dot, part of a cell
     readonly property bool blink: w.props.show_seconds !== false && w.now.getSeconds() % 2 === 1
 

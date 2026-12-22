@@ -256,7 +256,7 @@ Scope {
     function sizesOf(type, design) { var t = typeInfo(type), d = t ? (t.designSizes || t.skinSizes) : null; return d && d[design] ? d[design] : (t && t.sizes ? t.sizes : null); }
     function sizeFor(id, which) {
         var c = raw(id), o = c ? sizesOf(c.type, propsOf(id)[D.designKey(typeInfo(c.type))]) : null;
-        return o ? (o[which] || null) : null;
+        return o && o[which] ? o[which].map(function (v) { return v * (c.grown || 1); }) : null;
     }
     // another design (builder tiles). A design with its own sizes brings its shape along: the small or the large one, whichever is nearer to the size now
     function setDesign(id, value) {
@@ -264,8 +264,8 @@ Scope {
         var old = sizesOf(c.type, propsOf(id)[k]), now = sizesOf(c.type, value);
         setProp(id, k, value);
         if (!now || now === old) return;
-        var a = c.w * c.h, d = function (s) { return s ? Math.abs(s[0] * s[1] - a) : Infinity; };
-        animateGeom(id, d(now.small) < d(now.large) ? now.small : now.large, 320);
+        var a = c.w * c.h, small = sizeFor(id, "small"), large = sizeFor(id, "large"), d = function (s) { return s ? Math.abs(s[0] * s[1] - a) : Infinity; };
+        animateGeom(id, d(small) < d(large) ? small : large, 320);
     }
     property var sizeAnim: null
     function animateGeom(id, target, ms) {
@@ -402,7 +402,27 @@ Scope {
     }
 
     // ───────────── editing ─────────────
+    // The box follows the content: "Widget scale" and "Thickness" (Registry.js: boxFactor) resize the widget around its middle, inside the usable area.
+    // The entry remembers in `grown` which factor its size already includes. Without it: 1, and in a file from before that the widget scale is included
+    // (the content already filled that box), the thickness is not.
+    property var boxMemo: ({})                    // id -> the exact size and middle behind the rounded ones: a slider moved there and back ends where it began
+    function followBoxes(fromFile) {
+        for (var i = 0; i < data.widgets.length; i++) {
+            var c = data.widgets[i], t = typeInfo(c.type); if (!t || !(t.fits || t.grows)) continue;
+            var p = propsOf(c.id), s = styleOf(c.id), k = R.boxFactor(t, p, s);
+            var was = c.grown > 0 ? c.grown : (fromFile ? R.boxFactor(t, Object.assign({}, p, { thickness: 0 }), s) : 1);
+            if (Math.abs(k - was) > 0.0005) {
+                var m = boxMemo[c.id];
+                if (!m || m.x !== c.x || m.y !== c.y || m.w !== c.w || m.h !== c.h) m = { cx: c.x + c.w / 2, cy: c.y + c.h / 2, bw: c.w / was, bh: c.h / was };
+                var r = SE.fit({ x: m.cx - m.bw * k / 2, y: m.cy - m.bh * k / 2, w: Math.max(24, m.bw * k), h: Math.max(24, m.bh * k) }, areaOfKey(homeKey(c)));
+                c.x = Math.round(r.x); c.y = Math.round(r.y); c.w = Math.round(r.w); c.h = Math.round(r.h);
+                boxMemo[c.id] = { x: c.x, y: c.y, w: c.w, h: c.h, cx: m.cx, cy: m.cy, bw: m.bw, bh: m.bh };
+            }
+            if (Math.abs(k - 1) > 0.0005) c.grown = Math.round(k * 10000) / 10000; else delete c.grown;
+        }
+    }
     function touch(rebuildIds) {
+        followBoxes(false);
         data = Object.assign({}, data);     // new reference so bindings on `data` re-evaluate
         if (rebuildIds) widgetIds = data.widgets.map(function (w) { return w.id; });
         rev++; geomRev++;
@@ -665,6 +685,7 @@ Scope {
             o.version = 3; delete o.unit; delete o.origin; delete o.monitor; delete o.monitors; delete o.primary;
             o.wallpapers = o.wallpapers || {};
             data = o;
+            followBoxes(true);
             widgetIds = o.widgets.map(function (w) { return w.id; });
             rev++; geomRev++;
             setBroken("widgets.json", false);

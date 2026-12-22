@@ -11,7 +11,7 @@ Item {
     // room for the widest digit: fonts differ (the 4 of a wide font would overlap its neighbour)
     FontMetrics { id: fm; font.family: m.family; font.weight: m.w.weight(Font.Black); font.pixelSize: 100 }
     readonly property real cell: { var f = fm.font, r = 0.64; for (var i = 0; i < 10; i++) r = Math.max(r, fm.advanceWidth(String(i)) / 100); return r; }
-    readonly property real px: Math.max(10, Math.min(height / 1.8, width / (2 * cell + 0.12))) * w.grow
+    readonly property real px: Math.max(10, Math.min(height / 1.8, width / (2 * cell + 0.12)))
     readonly property string hh: w.fmt(w.now, w.use12h ? "%I" : "%H")
     readonly property string mm: w.fmt(w.now, "%M")
 

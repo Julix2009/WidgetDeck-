@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Effects
 import "../core"
 import "../core/Defaults.js" as D
-import "Registry.js" as R
 
 GlassPanel {
     id: host
@@ -36,22 +35,10 @@ GlassPanel {
     screenX: cfg.x
     screenY: cfg.y
 
-    // "Widget scale". A design that sizes itself to the box (Registry.js: fits) would just fill a smaller virtual box again, so the scale would do
-    // nothing: it is laid out in the real box and zoomed from the middle, over the edge if need be. The padding does not take part.
-    readonly property real uis: Math.max(0.4, Math.min(3, Number(style.ui_scale) || 1))
-    readonly property bool fitted: !!tinfo && !!tinfo.fits && R.whenOk(tinfo.fits, function (k) { return host.wprops[k]; })
-    contentPad: Math.round(1.1 * Math.max(16, style.font_size) * (fitted ? 1 : uis))
-    // content that may leave its box (zoomed, or thick clock digits: `bleed`): the room it wants around the box, part of the box size; the window leaves that much (padPx)
-    readonly property real bleedShare: (fitted ? Math.max(0, uis - 1) / 2 : 0) + (ld.item !== null && ld.item.bleed > 0 ? ld.item.bleed * uis : 0)
-    // what takes the pointer: the box, and the content around it
-    readonly property Item hitItem: hitArea
-    Item { id: hitArea; readonly property real k: host.fitted ? Math.max(1, host.uis) : 1; width: host.width * k; height: host.height * k; x: (host.width - width) / 2; y: (host.height - height) / 2 }
-    readonly property real bleedPx: bleedShare > 0 ? Math.max(56, bleedShare * Math.max(width, height)) : 0
-
     Item {
         id: wrap
         anchors.fill: parent
-        anchors.margins: host.contentPad - host.bleedPx        // the layer below cuts at the edge of this item
+        anchors.margins: host.contentPad
         // without a box the content stands on the wallpaper: a soft shadow keeps text and lines readable
         // (the layer sits on this unscaled item, so scaled content is still drawn sharp)
         layer.enabled: host.wprops.no_glass === true
@@ -60,11 +47,9 @@ GlassPanel {
             id: ld
             // "Widget scale": the content lays itself out in a box of (box size / scale) and is then zoomed by scale. So every distance, text and
             // icon grows or shrinks together, the layout breakpoints (e.g. timetable small / large) follow the virtual size, and nothing can leave the box.
-            // Only a design that fits itself to the box (host.fitted) gets the real box.
-            readonly property real room: host.fitted ? 1 : host.uis
-            x: host.bleedPx; y: host.bleedPx
-            width: (host.width - 2 * host.contentPad) / room; height: (host.height - 2 * host.contentPad) / room
-            scale: host.uis; transformOrigin: host.fitted ? Item.Center : Item.TopLeft
+            readonly property real uis: Math.max(0.4, Math.min(3, Number(host.style.ui_scale) || 1))
+            width: wrap.width / uis; height: wrap.height / uis
+            scale: uis; transformOrigin: Item.TopLeft
             opacity: host.panelReady ? 1 : 0           // content appears together with its glass
             Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
             source: host.tinfo ? (host.tinfo.url ? host.tinfo.url : Qt.resolvedUrl(host.tinfo.file)) : ""

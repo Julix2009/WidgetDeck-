@@ -123,3 +123,35 @@ test('a failed layout backup is retried', () => {
     const store = read('core/Store.qml');
     assert.match(store, /id: backupRetry;[^\n]*running: root\.needsMigration && root\.loaded && !bak\.running;[^\n]*root\.maybeMigrate\(\)/);
 });
+
+// "Widget scale" and "Thickness" resize the box (Store.followBoxes, Registry.boxFactor)
+test('the box follows the scale and the thickness', () => {
+    const lib = (file, names, scope = {}) => new Function(...Object.keys(scope), read(file).replace(/^\.(pragma|import).*$/gm, '') + `; return { ${names} };`)(...Object.values(scope));
+    const R = lib('widgets/Registry.js', 'TYPES, boxFactor'), SE = lib('core/SnapEngine.js', 'fit');
+    const follow = read('core/Store.qml').match(/    function followBoxes\(fromFile\) \{[\s\S]*?^    \}/m)[0];
+    const area = { x: 0, y: 40, w: 2560, h: 1500 };
+    const run = (c, memo = {}, fromFile = false) => {
+        new Function('data', 'typeInfo', 'propsOf', 'styleOf', 'R', 'SE', 'areaOfKey', 'homeKey', 'boxMemo', 'fromFile', follow + '; followBoxes(fromFile);')(
+            { widgets: [c] }, t => R.TYPES[t], () => c.props, () => c.style, R, SE, () => area, () => 'm', memo, fromFile);
+        return [c.x, c.y, c.w, c.h];
+    };
+    const clock = (design, props = {}, style = {}) => ({ id: 'a', type: 'clock', x: 801, y: 503, w: 423, h: 241, props: { design, ...props }, style });
+
+    const c = clock('material'), memo = {};
+    for (const t of [1, 2, 3, 4, 5]) { c.props.thickness = t; run(c, memo); }
+    assert.deepEqual([c.w, c.h, c.grown], [740, 422, 1.75]);
+    assert.ok(Math.abs(c.x + c.w / 2 - 1012.5) <= 1 && Math.abs(c.y + c.h / 2 - 623.5) <= 1, 'it grows from the middle');
+    assert.deepEqual(run(JSON.parse(JSON.stringify(c)), {}, true), [c.x, c.y, c.w, c.h], 'a saved widget does not grow again');
+    for (let s = 1; s <= 3; s += 0.05) { c.style.ui_scale = s; run(c, memo); }
+    assert.ok(c.x >= area.x && c.y >= area.y && c.x + c.w <= area.x + area.w && c.y + c.h <= area.y + area.h, 'it stays inside the usable area');
+    c.style.ui_scale = 1; c.props.thickness = 0;
+    assert.deepEqual(run(c, memo), [801, 503, 423, 241], 'back to the start without drift');
+    assert.equal('grown' in c, false);
+
+    assert.deepEqual(run(clock('ring', { thickness: 5 })), [801, 503, 423, 241], 'the ring keeps its box');
+    const music = design => ({ id: 'a', type: 'music', x: 800, y: 500, w: 200, h: 300, props: { design }, style: { ui_scale: 2 } });
+    assert.deepEqual(run(music('poster')), [700, 350, 400, 600], 'a design that fills its box: the scale resizes the box');
+    assert.deepEqual(run(music('normal')), [800, 500, 200, 300], 'the others lay out their content in the same box');
+    assert.deepEqual(run(clock('material', {}, { ui_scale: 0.5 }), {}, true), [801, 503, 423, 241], 'an older file: the scale is already part of the size');
+    assert.deepEqual(run(clock('material', { thickness: 5 }), {}, true).slice(2), [740, 422], 'an older file: the thickness is not');
+});

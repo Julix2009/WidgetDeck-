@@ -27,9 +27,6 @@ Item {
     function weight(base) { return Math.round(base + (thickness < 0 ? thickness * (base - 100) : thickness * (900 - base))); }
     readonly property real sharp: Math.max(1, Number(style.ui_scale) || 1)      // pictures (layers, canvas) get more pixels when the widget is zoomed
     readonly property real strokeScale: 1 + thickness * (thickness < 0 ? 0.6 : 1)      // width of the hands
-    readonly property real grow: 1 + thicker * 0.75                                    // thicker digits are simply bigger digits (15 % per step), over the edge of the widget
-    // room the digits need around the widget, part of its size (WidgetHost, DesktopWidget)
-    readonly property real bleed: thicker * 0.45 + (face === "digital" ? (sharp - 1) / 2 : 0)
     // empty format in the widget props = follow the global setting (24 h / 12 h / the system locale)
     readonly property bool use12h: {
         var t = appConfig && appConfig.time_format ? appConfig.time_format : "auto";
@@ -97,12 +94,15 @@ Item {
         width: parent.width
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
+        TextMetrics { id: tm; font.family: Fonts.resolve(w.style.font); font.weight: w.weight(Font.Bold); font.pixelSize: 100; text: digits.text }
         ClockText {
+            id: digits
             clock: w
             width: parent.width
             wstyle: w.style
             text: w.timeFmt === "" ? "" : w.fmt(w.now, w.timeFmt)
-            px: w.style.font_size * w.props.time_scale * w.grow
+            // as big as set (the box grows with the thickness: Registry.js), but never bigger than the box
+            px: Math.max(8, Math.min(w.style.font_size * w.props.time_scale * (1 + w.thicker * 0.75), 100 * w.width / Math.max(1, tm.advanceWidth), w.height - (w.props.show_date ? w.style.font_size * 1.3 : 0)))
             horizontalAlignment: w.hAlign(w.props.align)
         }
         GText {
@@ -111,6 +111,7 @@ Item {
             wstyle: w.style
             opacity: 0.65
             text: w.dateText(w.now)
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8         // a long date gets smaller instead of leaving the box
             horizontalAlignment: w.hAlign(w.props.align)
         }
     }

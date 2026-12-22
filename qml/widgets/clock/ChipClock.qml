@@ -10,7 +10,7 @@ Item {
     readonly property bool seconds: w.props.show_seconds !== false
     readonly property string family: Fonts.resolveMono(w.tstyle.font)
     readonly property real chars: (seconds ? 8 : 5) + (w.use12h ? 3 : 0)
-    readonly property real px: Math.max(10, Math.min(width / (chars * 0.62 + (date ? 2.5 : 0.2)), height * 0.5)) * w.grow
+    readonly property real px: Math.max(10, Math.min(width / (chars * 0.62 + (date ? 2.5 : 0.2)), height * 0.5))
 
     Row {
         anchors.centerIn: parent
