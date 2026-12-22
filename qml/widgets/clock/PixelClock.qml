@@ -15,16 +15,16 @@ Item {
     })
     readonly property string hm: w.use12h ? w.fmt(w.now, "%I:%M") : w.fmt(w.now, "%H:%M")
     readonly property int cols: hm.length * 5 + (hm.length - 1)               // one empty column between the characters
-    readonly property real cell: Math.max(2, Math.min(width / cols, height / (w.props.show_date !== false ? 9.4 : 7)))
-    readonly property real dot: 0.78 + w.thickness * (w.thickness < 0 ? 0.42 : 0.92)        // size of a dot, part of a cell (from 1 on the dots grow together)
+    readonly property real cell: Math.max(2, Math.min(width / cols, height / (w.props.show_date !== false ? 9.4 : 7))) * w.grow
+    readonly property real dot: 0.78 + w.thickness * (w.thickness < 0 ? 0.42 : 0.16)        // size of a dot, part of a cell
     readonly property bool blink: w.props.show_seconds !== false && w.now.getSeconds() % 2 === 1
 
     Column {
         anchors.centerIn: parent
-        spacing: p.cell * (0.9 + Math.max(0, p.dot - 1) / 2)
+        spacing: p.cell * 0.9
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: p.cell * (1 + Math.max(0, p.dot - 1))           // thick digits move apart, over the edge of the widget if need be
+            spacing: p.cell
             Repeater {
                 model: p.hm.length
                 delegate: Item {
@@ -33,8 +33,9 @@ Item {
                     readonly property string ch: p.hm.charAt(index)
                     readonly property var rows: p.font5[ch] || [0, 0, 0, 0, 0, 0, 0]
                     function lit(i) { return ((rows[Math.floor(i / 5)] >> (4 - i % 5)) & 1) === 1; }
+                    readonly property bool dim: ch === ":" && p.blink
                     width: p.cell * 5; height: p.cell * 7
-                    Repeater {                                  // a soft dark edge under lit dots: readable on bright wallpapers too (all below the dots: big dots overlap)
+                    Repeater {                                  // a soft dark edge under lit dots: readable on bright wallpapers too
                         model: 35
                         delegate: Rectangle {
                             required property int index
@@ -47,22 +48,20 @@ Item {
                         delegate: Rectangle {
                             required property int index
                             visible: !digit.lit(index)
-                            width: p.cell * Math.min(1, p.dot); height: width; radius: width * 0.28; color: p.cFg; opacity: 0.09
+                            width: p.cell * p.dot; height: width; radius: width * 0.28; color: p.cFg; opacity: 0.09
                             x: (index % 5 + 0.5) * p.cell - width / 2; y: (Math.floor(index / 5) + 0.5) * p.cell - height / 2
                         }
                     }
-                    Item {                                      // the lit dots; the dimmed colon as one picture, because big dots overlap
-                        readonly property bool dim: digit.ch === ":" && p.blink
-                        x: -p.cell; y: -p.cell; width: p.cell * 7; height: p.cell * 9
-                        opacity: dim ? 0.25 : 1
-                        layer.enabled: dim && p.dot > 1
+                    Item {                                      // the lit dots
+                        anchors.fill: parent
+                        opacity: digit.dim ? 0.25 : 1
                         Repeater {
                             model: 35
                             delegate: Rectangle {
                                 required property int index
                                 visible: digit.lit(index)
                                 width: p.cell * p.dot; height: width; radius: width * 0.28; color: digit.ch === ":" ? p.cFg : p.cAcc
-                                x: (index % 5 + 1.5) * p.cell - width / 2; y: (Math.floor(index / 5) + 1.5) * p.cell - height / 2
+                                x: (index % 5 + 0.5) * p.cell - width / 2; y: (Math.floor(index / 5) + 0.5) * p.cell - height / 2
                             }
                         }
                     }

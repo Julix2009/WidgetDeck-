@@ -59,7 +59,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.wantsKeys ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     HyprlandFocusGrab { id: grab; windows: [win]; onCleared: if (win.wantsKeys) host.contentItem.release() }
     onWantsKeysChanged: if (wantsKeys) Qt.callLater(function () { grab.active = win.wantsKeys; }); else grab.active = false
-    mask: Region { item: host }
+    mask: Region { item: host.hitItem }
 
     // Self-healing: a layer surface that was created while the monitor still had another scale (right after boot or login, resume from suspend) can keep that
     // scale. Its buffer is then drawn too big or too small (a factor of 1.4 for 1.75 vs 1.25). The window's real pixel ratio is compared with the scale Hyprland

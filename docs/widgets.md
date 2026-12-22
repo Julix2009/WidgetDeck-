@@ -16,7 +16,7 @@ Inhalt: [Uhr](#uhr--datum) · [CPU & RAM](#cpu--ram) · [Netzwerk](#netzwerk) ·
 
 Immer auf der Glaskarte (wie *Digital*) sitzen: *Zweifarbig* (Stunden in der Akzentfarbe, Datum darunter), *Datums-Chip* (Uhrzeit mit Datum daneben), *Nur Zeiger* (analog ohne Zifferblatt), *Minimal* (nur die Uhrzeit), *Material* (dicke runde Ziffern, Stunden über Minuten, Farben über Kreuz) und *Material-Zeiger* (zwei kurze Zeiger, die Sekunden als wandernder Punkt).
 
-**Stärke:** Der Regler geht von −5 (dünn) bis 5 (sehr dick) und wirkt auf die Ziffern, bei *Pixel* auf die Punkte und bei den Zeiger-Uhren auf die Zeiger. Ab 1 bekommen die Ziffern eine eigene Kontur, die dickste Schriftstärke ist also keine Grenze; dicke Ziffern dürfen über den Rand des Widgets hinausragen.
+**Stärke:** Der Regler geht von −5 (dünn) bis 5 (sehr dick) und wirkt auf die Ziffern, bei *Pixel* auf die Punkte und bei den Zeiger-Uhren auf die Zeiger. Ab 1 werden die Ziffern mit jeder Stufe 15 % größer und nehmen die dickste Schriftstärke; ihre Form bleibt, und sie ragen über den Rand des Widgets hinaus. Ins Minus geht es auch mit einer Schrift, die nur eine Strichstärke ist (z. B. „Inter ExtraBold“): dann wird ihre Familie („Inter“) dünner verwendet.
 
 Ein leeres Zeit- oder Datumsformat bedeutet „automatisch“. Das Widget braucht keine Zusatzpakete und keinen Netzwerkzugriff.
 

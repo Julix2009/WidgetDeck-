@@ -13,7 +13,7 @@ Item {
     readonly property bool stacked: dateOn && height > width * 0.42
     // measured at 100 px, then scaled to the widget (width AND height, so nothing runs over the edge)
     TextMetrics { id: tm; font.family: Fonts.resolve(p.w.style.font); font.pixelSize: 100; font.weight: p.w.weight(Font.Bold); text: p.hm + (p.dateOn && !p.stacked ? "  — " + p.day : "") }
-    readonly property real px: Math.max(10, Math.min(height * (stacked ? 0.42 : 0.9), 100 * width / Math.max(1, tm.advanceWidth * (w.use12h ? 1.2 : 1.06))))
+    readonly property real px: Math.max(10, Math.min(height * (stacked ? 0.42 : 0.9), 100 * width / Math.max(1, tm.advanceWidth * (w.use12h ? 1.2 : 1.06)))) * w.grow
 
     Grid {
         anchors.centerIn: parent

@@ -17,9 +17,9 @@ Item {
         spacing: c.u * 0.28
         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: Math.max(1, c.u * 0.05); height: c.u * 1.2; color: Qt.alpha(c.cFg, 0.6) }
         GText { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; wstyle: c.w.tstyle; font.pixelSize: c.u * 0.52; font.letterSpacing: c.u * 0.18; font.capitalization: Font.AllUppercase; text: c.greeting }
-        ClockText { clock: c.w; width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: c.w.tstyle; px: c.u * 1.9; track: c.u * 0.22; font.capitalization: Font.AllUppercase; color: c.cAcc; text: c.w.fmt(c.w.now, "%a").replace(".", "") }
+        ClockText { clock: c.w; width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: c.w.tstyle; px: c.u * 1.9 * c.w.grow; track: c.u * 0.22; font.capitalization: Font.AllUppercase; color: c.cAcc; text: c.w.fmt(c.w.now, "%a").replace(".", "") }
         GText { visible: c.w.props.show_date !== false; width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: c.w.tstyle; font.pixelSize: c.u * 0.5; font.letterSpacing: c.u * 0.12; font.capitalization: Font.AllUppercase; text: c.w.fmt(c.w.now, "%e %B") }
-        ClockText { clock: c.w; base: Font.Normal; width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: c.w.tstyle; px: c.u * 0.62; track: c.u * 0.1; opacity: 0.85; text: c.w.use12h ? c.w.fmt(c.w.now, "%I:%M %p") : c.w.fmt(c.w.now, "%H:%M") }
+        ClockText { clock: c.w; base: Font.Normal; width: parent.width; horizontalAlignment: Text.AlignHCenter; wstyle: c.w.tstyle; px: c.u * 0.62 * c.w.grow; track: c.u * 0.1; opacity: 0.85; text: c.w.use12h ? c.w.fmt(c.w.now, "%I:%M %p") : c.w.fmt(c.w.now, "%H:%M") }
         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: Math.max(1, c.u * 0.05); height: c.u * 1.2; color: Qt.alpha(c.cFg, 0.6) }
     }
 }

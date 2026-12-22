@@ -12,6 +12,8 @@
 // prop flag when: the option is only shown while another option has a certain value: { key: "design", is: "flower" },
 //   { key: "design", in: [values] } or { key: "design", not: "digital" } (a value or a list), or a list of them (all have to fit); see whenOk() below
 // type field freeForms: [values of the design prop] = designs without a glass card (free shapes on the wallpaper); they get the option design_glass
+// type field fits: a condition like `when` = designs that size themselves to the box. "Widget scale" makes them bigger or smaller than the box (WidgetHost);
+//   the others lay their content out in a smaller or bigger box
 // type field designSizes: { <design>: { small: [w, h], large: [w, h] } } = sizes that differ from `sizes` for one design
 // prop flag shared: true = the value is the same for every instance of the type (setting it on one sets it on all; a new instance takes it over):
 //   for widgets that show ONE shared thing (the focus timer)
@@ -20,6 +22,7 @@ var TYPES = {
     clock: {
         label: "Clock", desc: "Clock with date in several styles: digital, analogue, minimal, Material, flower, poster and more", icon: "clock", size: [380, 190], file: "ClockWidget.qml",
         freeForms: ["flower", "poster", "card", "stacked", "ring", "pixel"],
+        fits: { key: "design", not: "digital" },
         props: [
             { key: "design", group: "look", design: true, label: "Clock style", kind: "choice", def: "digital", options: [["digital", "Digital"], ["flower", "Flower (analogue)"], ["poster", "Poster"], ["card", "Greeting card"], ["stacked", "Stacked"], ["ring", "Day ring"], ["pixel", "Pixel"], ["split", "Two-tone"], ["chip", "Date chip"], ["hands", "Bare hands"], ["minimal", "Minimal"], ["material", "Material"], ["material_hands", "Material hands"]] },
             { key: "design_glass", group: "look", simple: true, label: "Glass behind the design", kind: "bool", def: false },
@@ -47,6 +50,7 @@ var TYPES = {
         label: "Music", desc: "Current track (MPRIS) with cover", icon: "music", size: [460, 180], file: "MusicWidget.qml",
         sizes: { small: [380, 160], large: [460, 180] },
         freeForms: ["poster", "disc", "minimal", "cassette"],
+        fits: { key: "design", in: ["poster", "disc", "minimal", "cassette"] },
         designSizes: { turntable: { small: [300, 340], large: [580, 260] }, poster: { small: [240, 360], large: [320, 480] }, disc: { small: [220, 260], large: [320, 380] },
                      minimal: { small: [420, 170], large: [640, 230] }, cassette: { small: [340, 220], large: [480, 310] }, pill: { small: [320, 90], large: [440, 120] } },
         props: [
@@ -173,6 +177,7 @@ var TYPES = {
     f1: {
         label: "Formula 1", desc: "Next race weekend: track outline, countdown, all sessions in local time, last result and standings (unofficial fan widget)", icon: "clock", size: [580, 540], file: "F1Widget.qml",
         freeForms: ["track", "countdown", "lights", "tower", "ticket"],
+        fits: { key: "design", in: ["track", "countdown", "lights", "ticket"] },
         sizes: { small: [420, 240], large: [580, 540] },
         props: [
             { key: "design", group: "look", design: true, label: "Design", kind: "choice", def: "classic", options: [["classic", "Classic card"], ["track", "Circuit"], ["countdown", "Big countdown"], ["lights", "Start lights"], ["tower", "Standings tower"], ["ticket", "Race ticket"]] },

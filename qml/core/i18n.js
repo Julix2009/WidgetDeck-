@@ -669,6 +669,7 @@ var de = {
  "Use on another widget": "Auf ein anderes Widget übertragen",
  "Position and size": "Position und Größe",
  "Monitor": "Monitor",
+ "Own font": "Eigene Schrift",
  "Thickness (0 = normal)": "Stärke (0 = normal)",
  "Thu": "Do",
  "Thunderstorm": "Gewitter",

@@ -102,9 +102,11 @@ Item {
         return o;
     }
 
+    // the clock styles that fill the box take no font size
+    readonly property bool sizesItself: !!c && c.type === "clock" && propValue("design") !== "digital"
     readonly property string textSection: "Text & colours"
     // a widget with a font setting of its own does not get a second one
-    readonly property var textModel: D.STYLE_PROPS.filter(function (p) { return p.section === pp.textSection && !(p.kind === "font" && pp.allProps.some(function (q) { return q.kind === "font"; })); })
+    readonly property var textModel: D.STYLE_PROPS.filter(function (p) { return p.section === pp.textSection && !(p.kind === "font" && pp.allProps.some(function (q) { return q.kind === "font"; })) && !(p.key === "font_size" && pp.sizesItself); })
     // style controls of the box without the mode switch and the text, filtered by the active glass mode
     readonly property var styleModel: {
         if (!st) return [];
@@ -470,9 +472,13 @@ Item {
         Item {
             implicitHeight: 52
             Text { text: I18n.tr(ed.p.label); color: pp.th.dim; font.family: pp.th.font; font.pixelSize: 12 }
-            GButton {
-                y: 18; width: parent.width; th: pp.th; label: ed.val ? String(ed.val) : I18n.tr("System default")
-                onClicked: pp.th.pickList(this, Qt.fontFamilies().map(function (f) { return [f, f]; }), String(ed.val), function (v) { ed.set(v); })
+            Row {                                    // like the colours: the default, or one of your own
+                y: 18; width: parent.width; spacing: 6
+                GButton { th: pp.th; width: (parent.width - 6) / 2; label: I18n.tr("System default"); checked: !ed.val; onClicked: ed.set("") }
+                GButton {
+                    th: pp.th; width: (parent.width - 6) / 2; label: ed.val ? String(ed.val) : I18n.tr("Own font"); checked: !!ed.val
+                    onClicked: pp.th.pickList(this, [["", I18n.tr("System default")]].concat(Qt.fontFamilies().map(function (f) { return [f, f]; })), String(ed.val || ""), function (v) { ed.set(v); })
+                }
             }
         }
     }

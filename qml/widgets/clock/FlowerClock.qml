@@ -17,7 +17,7 @@ Item {
     Canvas {
         id: plate
         anchors.centerIn: parent
-        width: f.side; height: f.side
+        width: f.side * f.w.sharp; height: width; scale: 1 / f.w.sharp
         property color fill: f.cPlate
         property color edge: f.cAcc
         property int n: f.petals
@@ -32,7 +32,7 @@ Item {
         onPaint: {
             var c = getContext("2d");
             c.reset();
-            var cx = width / 2, cy = height / 2, R = width / 2 - 2, wave = R * 0.055;
+            var cx = width / 2, cy = height / 2, R = width / 2 - 2 * f.w.sharp, wave = R * 0.055;
             c.beginPath();
             for (var i = 0; i <= 360; i++) {
                 var a = i * Math.PI / 180, rr = R - wave + wave * Math.cos(a * n);
@@ -41,7 +41,7 @@ Item {
             }
             c.closePath();
             c.globalAlpha = 0.92; c.fillStyle = fill; c.fill();
-            c.globalAlpha = 0.55; c.strokeStyle = edge; c.lineWidth = Math.max(1.5, width * 0.008); c.stroke();
+            c.globalAlpha = 0.55; c.strokeStyle = edge; c.lineWidth = Math.max(1.5 * f.w.sharp, width * 0.008); c.stroke();
         }
     }
     Repeater {                                    // hour dots, the quarters bigger

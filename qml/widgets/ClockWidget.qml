@@ -23,11 +23,13 @@ Item {
     // "Thickness" (-5 thin … 0 as designed … 5 thick). Relative, because the designs start from different weights; at 0 every design looks as before
     readonly property real thickness: Math.max(-1, Math.min(1, (Number(w.props.thickness) || 0) / 5))
     readonly property real thicker: Math.max(0, thickness)
-    // font weight: thinner = down to 100. Thicker = the outline does the work; a black font goes back to bold meanwhile, else the holes in 6, 8 and 9 close
-    function weight(base) { return Math.round(base + Math.min(0, thickness) * (base - 100) - thicker * Math.max(0, base - Font.Bold)); }
-    readonly property real fat: thicker * 0.075                                                                     // outline of the digits, part of the font size (ClockText.qml)
-    readonly property real strokeScale: 1 + thickness * (thickness < 0 ? 0.6 : 2)                                  // width of the hands
-    readonly property real bleed: thicker * 0.2            // the thick digits may leave the widget: room around it, part of its size (WidgetHost, DesktopWidget)
+    // font weight: thinner = down to 100, thicker = up to 900
+    function weight(base) { return Math.round(base + (thickness < 0 ? thickness * (base - 100) : thickness * (900 - base))); }
+    readonly property real sharp: Math.max(1, Number(style.ui_scale) || 1)      // pictures (layers, canvas) get more pixels when the widget is zoomed
+    readonly property real strokeScale: 1 + thickness * (thickness < 0 ? 0.6 : 1)      // width of the hands
+    readonly property real grow: 1 + thicker * 0.75                                    // thicker digits are simply bigger digits (15 % per step), over the edge of the widget
+    // room the digits need around the widget, part of its size (WidgetHost, DesktopWidget)
+    readonly property real bleed: thicker * 0.45 + (face === "digital" ? (sharp - 1) / 2 : 0)
     // empty format in the widget props = follow the global setting (24 h / 12 h / the system locale)
     readonly property bool use12h: {
         var t = appConfig && appConfig.time_format ? appConfig.time_format : "auto";
@@ -100,7 +102,7 @@ Item {
             width: parent.width
             wstyle: w.style
             text: w.timeFmt === "" ? "" : w.fmt(w.now, w.timeFmt)
-            px: w.style.font_size * w.props.time_scale
+            px: w.style.font_size * w.props.time_scale * w.grow
             horizontalAlignment: w.hAlign(w.props.align)
         }
         GText {

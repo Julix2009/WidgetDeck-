@@ -10,14 +10,14 @@ Item {
     readonly property bool seconds: w.props.show_seconds !== false
     readonly property string family: Fonts.resolveMono(w.tstyle.font)
     readonly property real chars: (seconds ? 8 : 5) + (w.use12h ? 3 : 0)
-    readonly property real px: Math.max(10, Math.min(width / (chars * 0.62 + (date ? 2.5 : 0.2)), height * 0.5))
+    readonly property real px: Math.max(10, Math.min(width / (chars * 0.62 + (date ? 2.5 : 0.2)), height * 0.5)) * w.grow
 
     Row {
         anchors.centerIn: parent
         spacing: c.px * 0.3
         ClockText {
             id: time
-            clock: c.w; wstyle: c.w.tstyle; font.family: c.family; px: c.px; color: c.cFg
+            clock: c.w; wstyle: c.w.tstyle; family: c.family; px: c.px; color: c.cFg
             text: c.w.fmt(c.w.now, (c.w.use12h ? "%I" : "%H") + ":%M" + (c.seconds ? ":%S" : "") + (c.w.use12h ? " %p" : ""))
         }
         Rectangle {
