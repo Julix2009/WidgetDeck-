@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), W = path.join(root, 'qml', 'widgets');
 const load = (f, names) => new Function(fs.readFileSync(path.join(root, 'qml', f), 'utf8').replace('.pragma library', '') + '; return {' + names + '};')();
-const R = load('widgets/Registry.js', 'TYPES,propDefaults,resolveProps,whenOk'), D = load('core/Defaults.js', 'designKey,isFreeForm,plainDesign,boxKey,hasBox');
+const R = load('widgets/Registry.js', 'TYPES,GROUPS,propDefaults,resolveProps,whenOk'), D = load('core/Defaults.js', 'designKey,isFreeForm,plainDesign,boxKey,hasBox');
 const PM = load('core/PropMigrate.js', 'RULES'), ICONS = load('core/Icons.js', 'PATHS').PATHS;
 const KINDS = ['text', 'bool', 'int', 'range', 'choice', 'color', 'font'];
 // read by a widget on purpose without being a setting (demo data of the library previews, the list of the quick apps editor)
@@ -44,15 +44,17 @@ for (const [type, t] of Object.entries(R.TYPES)) {
         if (p.kind === 'choice' && !(p.options || []).some(o => o[0] === p.def)) bad(type, n + 'the default is not one of the options');
         // the two glass settings are read by the host, not by the widget
         if (!['design_glass', 'no_glass'].includes(p.key) && !new RegExp('\\b' + p.key + '\\b').test(all)) bad(type, n + 'no file of the widget reads it');
-        if (p.when) {
-            const o = P.find(x => x.key === p.when.key), list = [].concat(p.when.is ?? p.when.in ?? p.when.not ?? []).map(String);
-            if (!o) bad(type, n + 'when: there is no setting ' + p.when.key);
+        if (p.group !== undefined && !R.GROUPS.includes(p.group)) bad(type, n + 'unknown group "' + p.group + '"');
+        if (p.group === undefined) bad(type, n + 'no group (look, content, behaviour, data, test)');
+        for (const c of [].concat(p.when || [])) {
+            const o = P.find(x => x.key === c.key), list = [].concat(c.is ?? c.in ?? c.not ?? []).map(String);
+            if (!o) bad(type, n + 'when: there is no setting ' + c.key);
             else if (list.length === 0) bad(type, n + 'when needs is, in or not');
             else for (const v of list) {
                 if (o.kind === 'choice' && !o.options.some(x => x[0] === v)) bad(type, n + 'when: "' + v + '" is not an option of ' + o.key);
                 if (o.kind === 'bool' && v !== 'true' && v !== 'false') bad(type, n + 'when: "' + v + '" for a switch');
             }
-            if (o && o.kind === 'choice' && !o.options.some(x => R.whenOk(p.when, () => x[0]))) bad(type, n + 'when is never true');
+            if (o && o.kind === 'choice' && !o.options.some(x => R.whenOk(c, () => x[0]))) bad(type, n + 'when is never true');
         }
     }
     // props.<key> in the files of the widget must be a setting (a forgotten registry entry, or an old name)

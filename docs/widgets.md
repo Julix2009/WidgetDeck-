@@ -2,7 +2,7 @@
 
 [Zurück zur README](../README.md)
 
-Alle Widgets liegen auf demselben Glas-Panel. Frosted Glass (Milchglas), Liquid Glass und der undurchsichtige Stil *Deckend* (mit festen Paletten *AMOLED*, *Dunkelgrau*, *Nord*, *Gruvbox*, *Hell*, bei installierter Shell Serpantinum auch *Serpantinum* mit deren Farben) gelten also für jedes Widget gleich, Raster, Einrasten und mehrere Monitore ebenso. Die Einstellungen eines Widgets stehen im Builder rechts im Eigenschaften-Panel. Die Spalte „Schlüssel“ ist der Name, den `widgetdeck ipc setProp <id> <schlüssel> <json>` erwartet.
+Alle Widgets liegen auf demselben Glas-Panel. Frosted Glass (Milchglas), Liquid Glass und der undurchsichtige Stil *Deckend* (mit festen Paletten *AMOLED*, *Dunkelgrau*, *Nord*, *Gruvbox*, *Hell*, bei installierter Shell Serpantinum auch *Serpantinum* mit deren Farben) gelten also für jedes Widget gleich, Raster, Einrasten und mehrere Monitore ebenso. Die Einstellungen eines Widgets stehen im Builder rechts im Eigenschaften-Panel: unter *Stil* das Design mit seinen Optionen, *Text & Farben* und die *Box* mit dem Glas, unter *Inhalt* die *Anzeige*, das *Verhalten* und die *Daten*, unter *Layout* Position, Größe und Monitor. Der einfache Modus zeigt die wichtigsten davon untereinander. Die Spalte „Schlüssel“ ist der Name, den `widgetdeck ipc setProp <id> <schlüssel> <json>` erwartet.
 
 Widgets mit zwei Größen haben im Builder die Knöpfe *Klein* und *Groß*. Das Aussehen eines Widgets (Glas-Stil, Regler, Farben) lässt sich mit *Stil kopieren* und *Stil einfügen* auf andere übertragen. Bei Liquid Glass gibt es außerdem die optionale *Kantenlinse* (*Linsenstärke*, *Kantenbiegung*, *Regenbogensaum*, *Linsen-Tönung*) und die Presets *Kristall* und *Wassertropfen*; bei Linsenstärke 0 bleibt alles wie zuvor. Alle anderen haben eine Standardgröße, die du über Breite und Höhe frei ändern kannst.
 
@@ -15,6 +15,8 @@ Inhalt: [Uhr](#uhr--datum) · [CPU & RAM](#cpu--ram) · [Netzwerk](#netzwerk) ·
 **Uhr-Stile** (Einstellung „Uhr-Stil“): *Digital* (Glaskarte wie bisher), *Blüte* (analoge Uhr mit gewelltem Rand, Stundenpunkten und Datum), *Poster* (riesige Uhrzeit und Datum nebeneinander), *Grußkarte* (Linie, Begrüßung nach Tageszeit, Wochentag, Datum, Uhrzeit, Linie), *Gestapelt* (Stunden über Minuten in zwei Farben), *Tagesring* (Anteil des vergangenen Tages als Ring mit leuchtendem Punkt) und *Pixel* (Punktmatrix-Ziffern). Von diesen stehen alle außer *Digital* ohne Glas-Behälter frei auf dem Wallpaper; mit „Glas hinter dem Uhr-Stil“ kommt die Glaskarte zurück.
 
 Immer auf der Glaskarte (wie *Digital*) sitzen: *Zweifarbig* (Stunden in der Akzentfarbe, Datum darunter), *Datums-Chip* (Uhrzeit mit Datum daneben), *Nur Zeiger* (analog ohne Zifferblatt), *Minimal* (nur die Uhrzeit), *Material* (dicke runde Ziffern, Stunden über Minuten, Farben über Kreuz) und *Material-Zeiger* (zwei kurze Zeiger, die Sekunden als wandernder Punkt).
+
+**Stärke:** Der Regler geht von −5 (dünn) bis 5 (sehr dick) und wirkt auf die Ziffern, bei *Pixel* auf die Punkte und bei den Zeiger-Uhren auf die Zeiger. Ab 1 bekommen die Ziffern eine eigene Kontur, die dickste Schriftstärke ist also keine Grenze; dicke Ziffern dürfen über den Rand des Widgets hinausragen.
 
 Ein leeres Zeit- oder Datumsformat bedeutet „automatisch“. Das Widget braucht keine Zusatzpakete und keinen Netzwerkzugriff.
 
@@ -29,7 +31,7 @@ Ein leeres Zeit- oder Datumsformat bedeutet „automatisch“. Das Widget brauch
 | Design | `design` | Digital | Digital / Blüte / Poster / Grußkarte / Gestapelt / Tagesring / Pixel / Zweifarbig / Datums-Chip / Nur Zeiger / Minimal / Material / Material-Zeiger |
 | Glas hinter dem Design | `design_glass` | aus | an / aus |
 | Sekunden (Zeiger / blinkender Doppelpunkt) | `show_seconds` | an | an / aus |
-| Stärke von Schrift, Punkten und Zeigern (0 = normal) | `thickness` | 0 | -5 – 5 |
+| Stärke von Ziffern, Punkten und Zeigern (0 = normal) | `thickness` | 0 | -5 – 5 |
 | Blütenblätter | `petals` | 10 | 5 – 16 |
 | Blüte dreht sich langsam | `spin` | aus | an / aus |
 | Größe der Uhrzeit | `time_scale` | 3.6 | 1.5 – 7 |

@@ -12,11 +12,14 @@ Item {
     required property var backend
     required property var wall
     property string sel: ""
-    // simple (default) or advanced mode, remembered in builder.json; the advanced mode has three tabs
+    // simple (default) or advanced mode, remembered in builder.json; the advanced mode has three tabs, the simple one shows the same blocks below each other:
+    //   Style: design and its options, text and colours, box (glass)   Contents: what is shown, behaviour, data, tests   Layout: position, size, monitor
     readonly property bool adv: store.builder.advanced === true
     property string tab: "style"
     property bool fine: false
-    readonly property bool showContent: adv && tab === "content"
+    readonly property bool showContent: !adv || tab === "content"
+    property bool tests: false
+    readonly property bool boxed: !!c && !!wp && D.hasBox(tinfo, wp)
     readonly property bool showStyle: !adv || tab === "style"
     readonly property bool showLayout: adv && tab === "layout"
     readonly property var allProps: tinfo ? tinfo.props : []
@@ -29,6 +32,9 @@ Item {
         var s = rest.filter(function (p) { return p.simple === true; });
         return s.length > 0 || designProp ? s : rest.slice(0, 3);
     }
+    // the widget's own options of one group (Registry.js: groupOf)
+    function propsIn(group) { return shownProps.filter(function (p) { return R.groupOf(p) === group; }); }
+    function anyShown(list) { return list.some(function (p) { return R.whenOk(p.when, pp.propValue); }); }
     function designSize(value) {
         var l = tinfo ? (tinfo.designSizes || tinfo.skinSizes) : null, s = l ? l[value] : null;
         return s ? s.large : (tinfo ? tinfo.size : null);
@@ -96,13 +102,16 @@ Item {
         return o;
     }
 
-    // style controls without the mode switch, filtered by the active glass mode
+    readonly property string textSection: "Text & colours"
+    // a widget with a font setting of its own does not get a second one
+    readonly property var textModel: D.STYLE_PROPS.filter(function (p) { return p.section === pp.textSection && !(p.kind === "font" && pp.allProps.some(function (q) { return q.kind === "font"; })); })
+    // style controls of the box without the mode switch and the text, filtered by the active glass mode
     readonly property var styleModel: {
         if (!st) return [];
         var out = [];
         for (var i = 0; i < D.STYLE_PROPS.length; i++) {
             var p = D.STYLE_PROPS[i];
-            if (p.key === "mode") continue;
+            if (p.key === "mode" || p.section === pp.textSection) continue;
             if (!D.shownIn(p, st.mode)) continue;
             if (p.needs && !(Number(st[p.needs]) > 0)) continue;      // e.g. the lens controls only while the lens is on
             out.push(p);
@@ -151,7 +160,7 @@ Item {
             visible: pp.adv
             spacing: 6
             Repeater {
-                model: [["content", I18n.tr("Contents")], ["style", I18n.tr("Style")], ["layout", I18n.tr("Layout")]]
+                model: [["style", I18n.tr("Style")], ["content", I18n.tr("Contents")], ["layout", I18n.tr("Layout")]]
                 delegate: GButton {
                     required property var modelData
                     th: pp.th; width: (fixedHead.width - 12) / 3
@@ -175,8 +184,8 @@ Item {
             width: fl.width - 14
             spacing: 8
 
-            // ── design tiles (clock / music styles, Formula 1 designs) ──
-            Text { visible: pp.showStyle && pp.designProp !== null; text: I18n.tr("Design"); color: th.dim; font.family: th.font; font.pixelSize: 12; font.bold: true }
+            // ── STYLE: the design (tiles) and, right below, the options that belong to it ──
+            Head { visible: pp.showStyle && (pp.designProp !== null || pp.anyShown(look.props)); label: I18n.tr("Design") }
             Grid {
                 visible: pp.showStyle && pp.designProp !== null
                 columns: 3; spacing: 6; width: parent.width
@@ -200,78 +209,56 @@ Item {
                     }
                 }
             }
+            Options { id: look; group: "look"; on: pp.showStyle }
+            // text and colours: work with and without a box
+            Head { visible: pp.showStyle && pp.adv; label: I18n.tr(pp.textSection) }
+            Repeater {
+                model: pp.textModel
+                delegate: Loader {
+                    required property var modelData
+                    width: col.width; visible: pp.showStyle && pp.adv
+                    sourceComponent: ctl
+                    onLoaded: { item.p = modelData; item.group = "style"; }
+                }
+            }
 
+            // ── CONTENTS ──
+            Head { visible: pp.showContent && (pp.anyShown(content.props) || (!!pp.c && pp.c.type === "quickapps")); label: I18n.tr("Shown") }
+            Text { visible: pp.showContent && pp.shownProps.some(function (p) { return p.shared === true; }); width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("These options apply to every widget of this type."); color: th.dim; font.family: th.font; font.pixelSize: 11 }
             // ── quick apps: its programs ──
             QuickAppsEditor {
-                visible: !!pp.c && pp.c.type === "quickapps" && (!pp.adv || pp.tab === "content")
+                visible: !!pp.c && pp.c.type === "quickapps" && pp.showContent
                 width: parent.width; th: pp.th; store: pp.store
                 wid: visible ? pp.sel : ""
             }
-
-            Text { visible: pp.showLayout; text: I18n.tr("POSITION & SIZE"); color: th.dim; font.family: th.font; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; topPadding: 4 }
-            Grid {
-                visible: pp.showLayout
-                columns: 2; columnSpacing: 8; rowSpacing: 0; width: parent.width
-                Repeater {
-                    model: [["x", "X", 0, 8000], ["y", "Y", 0, 8000], ["w", I18n.tr("Width"), 80, 4000], ["h", I18n.tr("Height"), 50, 4000]]
-                    delegate: GSpin {
-                        required property var modelData
-                        th: pp.th; width: (col.width - 8) / 2
-                        label: I18n.tr(modelData[1]); from: modelData[2]; to: modelData[3]
-                        value: pp.c ? pp.c[modelData[0]] : 0
-                        onMoved: v => { var p = {}; p[modelData[0]] = v; pp.store.setGeom(pp.sel, p); }
-                    }
-                }
+            Options { id: content; group: "content"; on: pp.showContent }
+            Head { visible: pp.showContent && pp.anyShown(behaviour.props); label: I18n.tr("Behaviour") }
+            Options { id: behaviour; group: "behaviour"; on: pp.showContent }
+            Head { visible: pp.showContent && pp.anyShown(source.props); label: I18n.tr("Data") }
+            Options { id: source; group: "data"; on: pp.showContent }
+            GButton {
+                visible: pp.showContent && pp.anyShown(testing.props)
+                width: parent.width; th: pp.th; label: I18n.tr("For testing") + (pp.tests ? "  ▴" : "  ▾")
+                onClicked: pp.tests = !pp.tests
             }
+            Options { id: testing; group: "test"; on: pp.showContent && pp.tests }
+            Text { visible: pp.adv && pp.tab === "content" && pp.shownProps.every(function (p) { return R.groupOf(p) === "look"; }) && !!pp.c && pp.c.type !== "quickapps"; width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("This widget has no options here."); color: th.dim; font.family: th.font; font.pixelSize: 12 }
 
-            // several monitors only: which monitor the widget lives on (one monitor: none of this exists)
-            Text { visible: pp.showLayout && pp.store.multi; text: I18n.tr("MONITOR"); color: th.dim; font.family: th.font; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; topPadding: 4; height: visible ? implicitHeight : 0 }
-            GChoice {
-                visible: pp.showLayout && pp.store.multi; height: visible ? implicitHeight : 0
-                width: parent.width; th: pp.th; label: I18n.tr("Show on"); options: pp.monOptions(); value: pp.c && pp.c.monitor ? pp.c.monitor : "primary"
-                onPicked: v => pp.store.setMonitor(pp.sel, v)
-            }
-            Item {
-                visible: pp.showLayout && pp.store.multi; width: parent.width; height: visible ? 32 : 0
-                Row {
-                    spacing: 6; width: parent.width
-                    GButton { th: pp.th; label: I18n.tr("Move to…"); width: (col.width - 6) / 2; onClicked: pp.th.pickList(this, pp.otherMons(), "", function (k) { pp.store.setMonitor(pp.sel, k); pp.store.selMon = k; }) }
-                    GButton { th: pp.th; label: I18n.tr("Copy to…"); width: (col.width - 6) / 2; onClicked: pp.th.pickList(this, pp.otherMons(), "", function (k) { pp.store.copyToMonitor(pp.sel, k); }) }
-                }
-            }
-            GSwitch { visible: pp.showLayout && pp.store.multi; height: visible ? implicitHeight : 0; width: parent.width; th: pp.th; label: I18n.tr("Show on the desktop"); checked: !(pp.c && pp.c.hidden); onToggled: v => pp.store.setHidden(pp.sel, !v) }
-
-            Item {
-                visible: pp.showLayout && !!pp.tinfo && !!pp.tinfo.sizes
-                width: parent.width; height: visible ? 32 : 0
-                Row {
-                    spacing: 6; width: parent.width
-                    GButton { th: pp.th; label: I18n.tr("Small"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "small"), 320) }
-                    GButton { th: pp.th; label: I18n.tr("Large"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "large"), 320) }
-                }
-            }
-
+            // ── STYLE: the box behind the widget; its glass only while there is a box ──
+            Head { visible: pp.showStyle; label: I18n.tr("Box") }
             GSwitch {
                 visible: pp.showStyle && !!pp.c
                 width: parent.width; th: pp.th; label: I18n.tr("Box behind the widget")
                 checked: !!pp.c && !!pp.wp && D.hasBox(pp.tinfo, pp.wp)
                 onToggled: v => pp.store.setBox(pp.sel, v)
             }
-            Text { visible: pp.showStyle; text: I18n.tr("GLASS"); color: th.dim; font.family: th.font; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; topPadding: 4 }
-            Row {
-                visible: pp.showStyle && pp.adv
-                spacing: 6; width: parent.width
-                GButton { th: pp.th; label: I18n.tr("Copy style"); width: (col.width - 6) / 2; onClicked: pp.copyStyleRequested() }
-                GButton { th: pp.th; label: I18n.tr("Paste style"); width: (col.width - 6) / 2; enabled: pp.store.styleClip !== null; opacity: enabled ? 1 : 0.4; onClicked: pp.pasteStyleRequested() }
-            }
-            Text { visible: pp.showStyle && pp.styleMsg !== ""; height: visible ? implicitHeight : 0; width: parent.width; wrapMode: Text.WordWrap; text: pp.styleMsg; color: th.accent; font.family: th.font; font.pixelSize: 11 }
             GChoice {
-                visible: pp.showStyle
+                visible: pp.showStyle && pp.boxed
                 width: parent.width; th: pp.th; label: I18n.tr("Glass style"); options: D.MODES; value: pp.st ? pp.st.mode : "frosted"
                 onPicked: v => pp.store.setStyle(pp.sel, "mode", v)
             }
             Item {
-                visible: pp.showStyle && !!pp.st
+                visible: pp.showStyle && pp.boxed && !!pp.st
                 width: parent.width; height: visible ? presetCol.height + 4 : 0
                 Column {
                     id: presetCol
@@ -317,7 +304,7 @@ Item {
                 }
             }
             GButton {
-                visible: pp.showStyle && pp.adv
+                visible: pp.showStyle && pp.adv && pp.boxed
                 width: parent.width; th: pp.th; label: I18n.tr("Fine tuning") + (pp.fine ? "  ▴" : "  ▾")
                 onClicked: pp.fine = !pp.fine
             }
@@ -326,16 +313,11 @@ Item {
                 delegate: Column {
                     required property var modelData
                     required property int index
-                    visible: pp.showStyle && pp.adv && pp.fine
+                    visible: pp.showStyle && pp.adv && pp.fine && pp.boxed
                     width: col.width
                     spacing: 4
                     // a small heading where a group of controls starts (e.g. "Edge lens")
-                    Text {
-                        visible: !!modelData.section && (index === 0 || pp.styleModel[index - 1].section !== modelData.section)
-                        height: visible ? implicitHeight + 8 : 0; verticalAlignment: Text.AlignBottom
-                        text: modelData.section ? I18n.tr(modelData.section).toUpperCase() : ""
-                        color: th.dim; font.family: th.font; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2
-                    }
+                    Head { small: true; visible: index === 0 || pp.styleModel[index - 1].section !== modelData.section; label: I18n.tr(modelData.section) }
                     Loader {
                         width: parent.width
                         sourceComponent: ctl
@@ -343,27 +325,98 @@ Item {
                     }
                 }
             }
+            Head { visible: pp.showStyle && pp.adv; label: I18n.tr("Use on another widget") }
+            Row {
+                visible: pp.showStyle && pp.adv
+                spacing: 6; width: parent.width
+                GButton { th: pp.th; label: I18n.tr("Copy style"); width: (col.width - 6) / 2; onClicked: pp.copyStyleRequested() }
+                GButton { th: pp.th; label: I18n.tr("Paste style"); width: (col.width - 6) / 2; enabled: pp.store.styleClip !== null; opacity: enabled ? 1 : 0.4; onClicked: pp.pasteStyleRequested() }
+            }
+            Text { visible: pp.showStyle && pp.styleMsg !== ""; height: visible ? implicitHeight : 0; width: parent.width; wrapMode: Text.WordWrap; text: pp.styleMsg; color: th.accent; font.family: th.font; font.pixelSize: 11 }
 
-            Text { visible: (pp.showContent || !pp.adv) && pp.shownProps.length > 0; text: I18n.tr("Options"); color: th.dim; font.family: th.font; font.pixelSize: 12; font.bold: true; topPadding: 6 }
-            Text { visible: (pp.showContent || !pp.adv) && pp.shownProps.some(function (p) { return p.shared === true; }); width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("These options apply to every widget of this type."); color: th.dim; font.family: th.font; font.pixelSize: 11 }
-            Repeater {
-                model: pp.shownProps
-                delegate: Loader {
-                    required property var modelData
-                    width: col.width
-                    // `when: { key, is | in | not }` shows an option only while another option has that value (e.g. turntable settings)
-                    visible: (pp.showContent || !pp.adv) && R.whenOk(modelData.when, pp.propValue)
-                    sourceComponent: ctl
-                    onLoaded: { item.p = modelData; item.group = "props"; }
+            // ── LAYOUT ──
+            Head { visible: pp.showLayout; label: I18n.tr("Position and size") }
+            Grid {
+                visible: pp.showLayout
+                columns: 2; columnSpacing: 8; rowSpacing: 0; width: parent.width
+                Repeater {
+                    model: [["x", "X", 0, 8000], ["y", "Y", 0, 8000], ["w", I18n.tr("Width"), 80, 4000], ["h", I18n.tr("Height"), 50, 4000]]
+                    delegate: GSpin {
+                        required property var modelData
+                        th: pp.th; width: (col.width - 8) / 2
+                        label: I18n.tr(modelData[1]); from: modelData[2]; to: modelData[3]
+                        value: pp.c ? pp.c[modelData[0]] : 0
+                        onMoved: v => { var p = {}; p[modelData[0]] = v; pp.store.setGeom(pp.sel, p); }
+                    }
                 }
             }
-            // simple mode: only the two ready-made sizes
-            Text { visible: !pp.adv && !!pp.tinfo && !!pp.tinfo.sizes; text: I18n.tr("Size"); color: th.dim; font.family: th.font; font.pixelSize: 12; font.bold: true; topPadding: 6 }
+
+            // several monitors only: which monitor the widget lives on (one monitor: none of this exists)
+            Head { visible: pp.showLayout && pp.store.multi; label: I18n.tr("Monitor") }
+            GChoice {
+                visible: pp.showLayout && pp.store.multi; height: visible ? implicitHeight : 0
+                width: parent.width; th: pp.th; label: I18n.tr("Show on"); options: pp.monOptions(); value: pp.c && pp.c.monitor ? pp.c.monitor : "primary"
+                onPicked: v => pp.store.setMonitor(pp.sel, v)
+            }
+            Item {
+                visible: pp.showLayout && pp.store.multi; width: parent.width; height: visible ? 32 : 0
+                Row {
+                    spacing: 6; width: parent.width
+                    GButton { th: pp.th; label: I18n.tr("Move to…"); width: (col.width - 6) / 2; onClicked: pp.th.pickList(this, pp.otherMons(), "", function (k) { pp.store.setMonitor(pp.sel, k); pp.store.selMon = k; }) }
+                    GButton { th: pp.th; label: I18n.tr("Copy to…"); width: (col.width - 6) / 2; onClicked: pp.th.pickList(this, pp.otherMons(), "", function (k) { pp.store.copyToMonitor(pp.sel, k); }) }
+                }
+            }
+            GSwitch { visible: pp.showLayout && pp.store.multi; height: visible ? implicitHeight : 0; width: parent.width; th: pp.th; label: I18n.tr("Show on the desktop"); checked: !(pp.c && pp.c.hidden); onToggled: v => pp.store.setHidden(pp.sel, !v) }
+
+            Item {
+                visible: pp.showLayout && !!pp.tinfo && !!pp.tinfo.sizes
+                width: parent.width; height: visible ? 32 : 0
+                Row {
+                    spacing: 6; width: parent.width
+                    GButton { th: pp.th; label: I18n.tr("Small"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "small"), 320) }
+                    GButton { th: pp.th; label: I18n.tr("Large"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "large"), 320) }
+                }
+            }
+            // simple mode: the two ready-made sizes and the zoom of the content
+            Head { visible: !pp.adv; label: I18n.tr("Size") }
             Row {
                 visible: !pp.adv && !!pp.tinfo && !!pp.tinfo.sizes
                 spacing: 6; width: parent.width
                 GButton { th: pp.th; label: I18n.tr("Small"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "small"), 320) }
                 GButton { th: pp.th; label: I18n.tr("Large"); width: (col.width - 6) / 2; onClicked: pp.store.animateGeom(pp.sel, pp.store.sizeFor(pp.sel, "large"), 320) }
+            }
+            Loader {
+                visible: !pp.adv; width: parent.width
+                sourceComponent: ctl
+                onLoaded: { item.p = D.STYLE_PROPS.filter(function (p) { return p.key === "ui_scale"; })[0]; item.group = "style"; }
+            }
+        }
+    }
+
+    // a heading; small = inside a block
+    component Head: Text {
+        property string label: ""
+        property bool small: false
+        text: small ? label.toUpperCase() : label
+        color: small ? pp.th.dim : pp.th.fg; font.family: pp.th.font; font.pixelSize: small ? 11 : 13; font.bold: true; font.letterSpacing: small ? 1.2 : 0
+        topPadding: 8
+    }
+    // the widget's own options of one group; `when` shows an option only while another option has that value (e.g. turntable settings)
+    component Options: Column {
+        id: opts
+        property string group: ""
+        property bool on: true
+        readonly property var props: pp.propsIn(group)
+        width: col.width; spacing: 8
+        visible: on && pp.anyShown(props)
+        Repeater {
+            model: opts.props
+            delegate: Loader {
+                required property var modelData
+                width: opts.width
+                visible: R.whenOk(modelData.when, pp.propValue)
+                sourceComponent: ctl
+                onLoaded: { item.p = modelData; item.group = "props"; }
             }
         }
     }
@@ -402,7 +455,7 @@ Item {
     Component { id: cSpin; GSpin { th: pp.th; label: I18n.tr(ed.p.label); from: ed.p.min; to: ed.p.max; step: ed.p.step || 1; value: Number(ed.val); onMoved: v => ed.set(v) } }
     Component { id: cSwitch; GSwitch { th: pp.th; label: I18n.tr(ed.p.label); checked: !!ed.val; onToggled: v => ed.set(v) } }
     Component { id: cChoice; GChoice { th: pp.th; label: I18n.tr(ed.p.label); options: ed.p.options; value: String(ed.val); onPicked: v => ed.set(v) } }
-    Component { id: cColor; GThemeColor { th: pp.th; label: I18n.tr(ed.p.label); value: String(ed.val); defRole: String(ed.p.def).indexOf("theme:") === 0 ? String(ed.p.def).substring(6) : "primary"; onPicked: v => ed.set(v) } }
+    Component { id: cColor; GThemeColor { th: pp.th; label: I18n.tr(ed.p.label); value: ed.val === undefined ? "theme:primary" : String(ed.val); defRole: String(ed.p.def).indexOf("theme:") === 0 ? String(ed.p.def).substring(6) : "primary"; onPicked: v => ed.set(v) } }
     // text: applied on Enter / focus lost (never half-typed: the own-command widget would run every keystroke), live: true props on every key
     Component {
         id: cText

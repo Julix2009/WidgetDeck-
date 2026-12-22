@@ -1,7 +1,7 @@
 // Renamed widget settings (qml/core/PropMigrate.js), conditional options and glass-free designs: node tools/propmigrate-test.js
 const fs = require('fs'), path = require('path');
 const load = (f, names) => new Function(fs.readFileSync(path.join(__dirname, '..', 'qml', f), 'utf8').replace('.pragma library', '') + '; return {' + names + '};')();
-const PM = load('core/PropMigrate.js', 'RULES,rename,migrateProps,migrateWidgets'), R = load('widgets/Registry.js', 'TYPES,whenOk,resolveProps');
+const PM = load('core/PropMigrate.js', 'RULES,rename,migrateProps,migrateWidgets'), R = load('widgets/Registry.js', 'TYPES,whenOk,groupOf,resolveProps');
 const D = load('core/Defaults.js', 'isFreeForm,plainDesign,boxKey,hasBox,designKey');
 let fail = 0; const ok = (n, c, v) => { if (!c) { fail++; console.log('FAIL', n, JSON.stringify(v)); } else console.log('ok  ', n); };
 const same = (a, b) => JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
@@ -43,6 +43,9 @@ ok('when: none', w(undefined, 'x'), 0);
 ok('when: is', w({ key: 'a', is: 'x' }, 'x') && !w({ key: 'a', is: 'x' }, 'y'), 0);
 ok('when: in', w({ key: 'a', in: ['x', 'y'] }, 'y') && !w({ key: 'a', in: ['x', 'y'] }, 'z'), 0);
 ok('when: not', w({ key: 'a', not: 'x' }, 'y') && !w({ key: 'a', not: ['x', 'y'] }, 'y'), 0);
+ok('when: a list = all have to fit', w([{ key: 'a', is: 'x' }, { key: 'b', not: 'y' }], 'x') && !w([{ key: 'a', is: 'x' }, { key: 'b', not: 'x' }], 'x'), 0);
+ok('when: a list that is no real array (QML sequence)', !w({ length: 2, 0: { key: 'a', is: 'x' }, 1: { key: 'b', is: 'y' } }, 'x'), 0);
+ok('group: own, default, test switches', R.groupOf({ key: 'a', group: 'look' }) === 'look' && R.groupOf({ key: 'a' }) === 'content' && R.groupOf({ key: 'debug_a' }) === 'test' && R.groupOf({ key: 'a', group: 'nope' }) === 'content', 0);
 ok('when: switches compare as text', w({ key: 'a', is: 'true' }, true) && !w({ key: 'a', is: 'true' }, false), 0);
 
 // ---- designs without a glass card
