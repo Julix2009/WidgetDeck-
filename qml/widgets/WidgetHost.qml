@@ -35,10 +35,14 @@ GlassPanel {
     screenX: cfg.x
     screenY: cfg.y
 
+    // content that may leave its box (thick clock digits): `bleed` = room it wants around the box, part of the box size; the window leaves that much (padPx)
+    readonly property real bleedShare: ld.item !== null && ld.item.bleed > 0 ? ld.item.bleed : 0
+    readonly property real bleedPx: bleedShare > 0 ? Math.max(56, bleedShare * Math.max(width, height)) : 0
+
     Item {
         id: wrap
         anchors.fill: parent
-        anchors.margins: host.contentPad
+        anchors.margins: host.contentPad - host.bleedPx        // the layer below cuts at the edge of this item
         // without a box the content stands on the wallpaper: a soft shadow keeps text and lines readable
         // (the layer sits on this unscaled item, so scaled content is still drawn sharp)
         layer.enabled: host.wprops.no_glass === true
@@ -48,7 +52,8 @@ GlassPanel {
             // "Widget scale": the content lays itself out in a box of (box size / scale) and is then zoomed by scale. So every distance, text and
             // icon grows or shrinks together, the layout breakpoints (e.g. timetable small / large) follow the virtual size, and nothing can leave the box.
             readonly property real uis: Math.max(0.4, Math.min(3, Number(host.style.ui_scale) || 1))
-            width: wrap.width / uis; height: wrap.height / uis
+            x: host.bleedPx; y: host.bleedPx
+            width: (host.width - 2 * host.contentPad) / uis; height: (host.height - 2 * host.contentPad) / uis
             scale: uis; transformOrigin: Item.TopLeft
             opacity: host.panelReady ? 1 : 0           // content appears together with its glass
             Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }

@@ -22,10 +22,10 @@ Item {
         columnSpacing: p.px * 0.18
         Row {
             spacing: p.px * 0.1
-            GText { id: t; wstyle: p.w.tstyle; font.weight: p.w.weight(Font.Bold); font.pixelSize: p.px; color: p.cFg; text: p.hm }
-            GText { visible: p.w.use12h; anchors.baseline: t.baseline; wstyle: p.w.tstyle; font.weight: p.w.weight(Font.Bold); font.pixelSize: p.px * 0.28; opacity: 0.7; text: p.w.fmt(p.w.now, "%p") }
+            ClockText { clock: p.w; id: t; wstyle: p.w.tstyle; px: p.px; color: p.cFg; text: p.hm }
+            ClockText { clock: p.w; visible: p.w.use12h; anchors.baseline: t.baseline; wstyle: p.w.tstyle; px: p.px * 0.28; opacity: 0.7; text: p.w.fmt(p.w.now, "%p") }
         }
-        GText { visible: p.dateOn && !p.stacked; wstyle: p.w.tstyle; font.weight: p.w.weight(Font.Bold); font.pixelSize: p.px; color: p.cFg; opacity: 0.35; text: "—" }
-        GText { visible: p.dateOn; wstyle: p.w.tstyle; font.weight: p.w.weight(Font.Bold); font.pixelSize: p.px; color: p.cAcc; text: p.day }
+        ClockText { clock: p.w; visible: p.dateOn && !p.stacked; wstyle: p.w.tstyle; px: p.px; color: p.cFg; opacity: 0.35; text: "—" }
+        ClockText { clock: p.w; visible: p.dateOn; wstyle: p.w.tstyle; px: p.px; color: p.cAcc; text: p.day }
     }
 }

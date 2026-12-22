@@ -40,7 +40,7 @@ PanelWindow {
         if (win.snapStep === 1) return c;
         return Object.assign({}, c, { x: win.snap(c.x), y: win.snap(c.y), w: Math.max(win.snapStep, win.snap(c.w)), h: Math.max(win.snapStep, win.snap(c.h)) });
     }
-    readonly property real pad: Math.max(win.snapStep, win.snap(56))
+    readonly property real pad: Math.max(win.snapStep, win.snap(Math.max(56, host.bleedPx)))           // thick clock digits may need more room
 
     screen: rec ? rec.screen : null
     property bool recreate: false                  // true for a moment: the layer surface is destroyed and created again (see the scale check below)

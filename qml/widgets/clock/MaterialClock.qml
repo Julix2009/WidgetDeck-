@@ -12,10 +12,10 @@ Item {
     readonly property string hh: w.fmt(w.now, w.use12h ? "%I" : "%H")
     readonly property string mm: w.fmt(w.now, "%M")
 
-    component Digit: GText {
-        width: m.px * 0.64; height: m.px * 0.82
+    component Digit: ClockText {
+        width: m.px * (0.64 + 1.5 * m.w.fat); height: m.px * (0.82 + 1.5 * m.w.fat)
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-        wstyle: m.w.tstyle; font.family: m.family; font.weight: m.w.weight(Font.Black); font.pixelSize: m.px
+        clock: m.w; base: Font.Black; wstyle: m.w.tstyle; font.family: m.family; px: m.px
     }
     Grid {
         anchors.centerIn: parent

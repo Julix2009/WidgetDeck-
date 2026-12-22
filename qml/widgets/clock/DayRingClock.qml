@@ -42,7 +42,7 @@ Item {
     Column {
         anchors.centerIn: parent
         spacing: d.side * 0.01
-        GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: d.w.tstyle; font.weight: d.w.weight(Font.Bold); font.pixelSize: d.side * (d.w.use12h ? 0.15 : 0.2); text: d.w.use12h ? d.w.fmt(d.w.now, "%I:%M %p") : d.w.fmt(d.w.now, "%H:%M") }
+        ClockText { clock: d.w; anchors.horizontalCenter: parent.horizontalCenter; wstyle: d.w.tstyle; px: d.side * (d.w.use12h ? 0.15 : 0.2); text: d.w.use12h ? d.w.fmt(d.w.now, "%I:%M %p") : d.w.fmt(d.w.now, "%H:%M") }
         GText { visible: d.w.props.show_date !== false; anchors.horizontalCenter: parent.horizontalCenter; wstyle: d.w.tstyle; opacity: 0.7; font.pixelSize: d.side * 0.07; text: d.w.fmt(d.w.now, "%a %e. %b") }
         GText { anchors.horizontalCenter: parent.horizontalCenter; wstyle: d.w.tstyle; color: d.cAcc; font.bold: true; font.pixelSize: d.side * 0.065; text: Math.floor(d.part * 100) + " %" }
     }

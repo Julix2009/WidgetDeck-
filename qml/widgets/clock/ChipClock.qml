@@ -15,9 +15,9 @@ Item {
     Row {
         anchors.centerIn: parent
         spacing: c.px * 0.3
-        GText {
+        ClockText {
             id: time
-            wstyle: c.w.tstyle; font.family: c.family; font.weight: c.w.weight(Font.Bold); font.pixelSize: c.px; color: c.cFg
+            clock: c.w; wstyle: c.w.tstyle; font.family: c.family; px: c.px; color: c.cFg
             text: c.w.fmt(c.w.now, (c.w.use12h ? "%I" : "%H") + ":%M" + (c.seconds ? ":%S" : "") + (c.w.use12h ? " %p" : ""))
         }
         Rectangle {
