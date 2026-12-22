@@ -40,6 +40,20 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.2.1] - 2026-12-22
+
+### Hinzugefügt
+- Schriftart: Neben „Eigene Schrift“ steht jetzt bei jedem Widget der Knopf „Systemschrift“. Bisher kam man von einer eigenen Schrift nicht mehr zurück.
+
+### Geändert
+- Uhr, „Stärke“: Ab 1 werden die Ziffern mit jeder Stufe einfach 15 % größer und behalten ihre Form. Die gezeichnete Kontur aus 1.6.2.0 ist weg, weil sie die Ziffern unleserlich machte. Bei „Pixel“ verschmelzen die Punkte nicht mehr, und Zeiger werden höchstens doppelt so breit.
+- Uhr: „Schriftgröße“ erscheint nur noch bei „Digital“, weil sich die anderen Stile nach der Größe des Widgets richten.
+
+### Behoben
+- „Widget skalieren“ wirkt jetzt auch bei Designs, die sich selbst an das Widget anpassen: alle Uhren außer „Digital“, Musik (Poster, Drehscheibe, Typografie, Kassette) und Formel 1 (Strecke, Countdown, Startampel, Ticket). Vorher änderte sich dort nur der Innenabstand. Sie werden von der Mitte aus größer oder kleiner, auch über den Rand hinaus. Wer hier einen anderen Wert als 1 eingestellt hat, sieht das Widget nach dem Update in anderer Größe.
+- Uhr, „Stärke“ im Minus: wirkt jetzt auch mit Schriften, die nur eine Strichstärke sind (z. B. „Inter ExtraBold“).
+- Uhr „Material“: Die Ziffern breiter Schriften überlappen sich nicht mehr.
+
 ## [1.6.2.0] - 2026-12-22
 
 ### Geändert
