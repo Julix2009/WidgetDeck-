@@ -68,7 +68,8 @@ else
     out="$(timeout 20 git ls-remote "$URL" "refs/heads/$BRANCH" 2>/dev/null)" || unknown
     sha="$(printf '%s' "$out" | awk 'NR==1 {print $1}')"
     [ -n "$sha" ] || unknown
-    if [ -n "$REV" ] && [ "$sha" != "$REV" ]; then
+    # the installed version already contains the one on the server (a version of your own that is not published yet): nothing to update
+    if [ -n "$REV" ] && [ "$sha" != "$REV" ] && ! git -C "$REPO" merge-base --is-ancestor "$sha" "$REV" 2>/dev/null; then
         latest=""; notes=""
         if [ -d "$REPO/.git" ] && fetch_clone; then
             latest="$(git -C "$REPO" show "origin/$BRANCH:VERSION" 2>/dev/null | tr -d '[:space:]')"; notes="$(notes_from "origin/$BRANCH")"

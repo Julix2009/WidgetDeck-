@@ -388,7 +388,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 
 **Voraussetzung:** ein Player mit MPRIS (Spotify, Browser, mpv …) und Internet. Der Player muss Titel, Interpret und möglichst die Länge melden; die Position liest das Widget vom Player.
 
-**Datenquelle:** [LRCLIB](https://lrclib.net) (frei, ohne Schlüssel). Pro Lied geht eine Anfrage mit Interpret, Titel, Album und Länge hin (dazu die IP-Adresse, wie bei jeder Verbindung); findet sie nichts, folgt eine Suche. Treffer werden 30 Tage in `~/.cache/widgetdeck/lyrics/` gespeichert (Dateirechte 600), „nichts gefunden“ einen Tag, ein Netzfehler nie. **Wort für Wort:** LRCLIB kennt nur den Beginn jeder Zeile, nicht jedes Wortes. Das Widget verteilt die Zeit einer Zeile deshalb nach der Länge der Wörter (etwa 11 Buchstaben pro Sekunde, bei der Wortkunst je nach Zeile 5,5 bis 15, nie länger als bis zur nächsten Zeile): Die Wörter der gesungenen Zeile leuchten nacheinander auf, ein gesungenes Wort ist hell, ein kommendes gedimmt. Das ist eine Schätzung, kein echtes Wort-Timing. Gibt es keinen synchronisierten Text, sagt das Widget es. Die Songtexte gehören den Rechteinhabern; WidgetDeck liefert keine mit.
+**Datenquelle:** [LRCLIB](https://lrclib.net) (frei, ohne Schlüssel). Pro Lied geht eine Anfrage mit Interpret, Titel, Album und Länge hin (dazu die IP-Adresse, wie bei jeder Verbindung); findet sie nichts, folgt eine Suche. Treffer werden 30 Tage in `~/.cache/widgetdeck/lyrics/` gespeichert (Dateirechte 600), „nichts gefunden“ einen Tag, ein Netzfehler nie. **Wort für Wort:** LRCLIB kennt nur den Beginn jeder Zeile, nicht jedes Wortes. Das Widget verteilt die Zeit einer Zeile deshalb nach der Länge der Wörter und dem Tempo des Lieds (6 bis 18 Buchstaben pro Sekunde, abgelesen an den Zeilen ohne Pause dahinter; nie länger als bis zur nächsten Zeile): Die Wörter der gesungenen Zeile leuchten nacheinander auf, ein gesungenes Wort ist hell, ein kommendes gedimmt. Das ist eine Schätzung, kein echtes Wort-Timing. Gibt es keinen synchronisierten Text, sagt das Widget es. Die Songtexte gehören den Rechteinhabern; WidgetDeck liefert keine mit.
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
@@ -407,7 +407,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 | Text früher (−) oder später (+), Sekunden | `later` | 0 | −1.5 – 1.5 |
 | Player (leer = automatisch) | `player` | leer | Text |
 
-**Synchron zum Ton:** Bluetooth-Kopfhörer spielen den Ton verspätet (oft 150 bis 300 ms), der Player weiß davon nichts. Das Widget liest die Verzögerung des Ausgabegeräts alle 10 Sekunden aus PipeWire (`pw-dump`) und zieht sie ab. Passt ein Lied trotzdem nicht, hilft der Regler „Text früher oder später“.
+**Synchron zum Ton:** Bluetooth-Kopfhörer spielen den Ton verspätet (oft 150 bis 300 ms), der Player weiß davon nichts. Das Widget liest die Verzögerung des Ausgabegeräts alle 10 Sekunden aus PipeWire (`pw-dump`) und zieht sie ab. Beim Spotify-Programm kommen 0,6 Sekunden dazu, weil dessen Position dem Ton vorausläuft. Passt ein Lied trotzdem nicht, hilft der Regler „Text früher oder später“.
 
 ## System-Info (fastfetch)
 

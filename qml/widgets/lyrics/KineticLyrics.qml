@@ -16,6 +16,7 @@ Item {
     readonly property var demoLines: [{ t: 0.4, text: I18n.tr("Every word") }, { t: 2.6, text: I18n.tr("finds its own way") }, { t: 5.6, text: I18n.tr("across your screen") }, { t: 9, text: "" }]
     readonly property var lines: demo ? demoLines : w.lines
     readonly property int seed: K.hash(demo ? "demo" : w.artist + "|" + w.title)
+    readonly property real speed: K.pace(lines)
     readonly property var scenes: K.scenes(lines, seed, props.scene)
 
     // ───────────── clock ─────────────
@@ -30,6 +31,8 @@ Item {
         running: art.w.live && art.singing
         onRunningChanged: if (running) { art.rest = 0; art.since = 0; if (!art.demo) art.now = art.ask(); }
         onTriggered: {
+            // no frames for a while (the widget was behind a window): ask at once instead of showing an old line first
+            if (frameTime > 0.25 && !art.demo) { art.rest = 0; art.since = 0; art.now = art.ask(); return; }
             art.rest += Math.min(0.25, frameTime);
             if (art.rest < 0.0125) return;                       // 60 to 80 steps a second are enough on a 144 or 240 Hz monitor
             var t = art.now + art.rest * (art.demo || !art.w.player ? 1 : (art.w.player.rate || 1));
@@ -78,7 +81,7 @@ Item {
                 required property int index
                 readonly property int line: art.cur < 0 ? -1 : (art.cur % 2 === index ? art.cur : art.cur - 1)
                 readonly property var set: line >= 0 && line < art.lines.length && art.scenes[line] && art.width > 0
-                    ? K.stage(K.timing(art.lines, line), art.scenes[line], art.box, art.seed, line) : null
+                    ? K.stage(K.timing(art.lines, line, art.speed), art.scenes[line], art.box, art.seed, line) : null
                 Repeater {
                     model: slot.set ? slot.set.words.length : 0
                     delegate: KineticWord {

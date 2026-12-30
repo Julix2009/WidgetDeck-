@@ -1,7 +1,7 @@
 // Tests of the choreography of the "Word art" lyrics (qml/widgets/lyrics/Kinetic.js): node tools/kinetic-test.js
 const fs = require('fs'), path = require('path'), assert = require('assert/strict');
 const src = fs.readFileSync(path.join(__dirname, '../qml/widgets/lyrics/Kinetic.js'), 'utf8').replace('.pragma library', '');
-const K = new Function(src + '; return { split, timing, scenes, stage, pose, caption, letterColors, hash, SCENES };')();
+const K = new Function(src + '; return { split, pace, timing, scenes, stage, pose, caption, letterColors, hash, SCENES };')();
 const lines = [{ t: 2, text: 'one little line' }, { t: 5, text: 'now five words follow here' }, { t: 8, text: '' }, { t: 12, text: 'Go' },
     { t: 13, text: 'a very fast line with a lot of words in it' }, { t: 14, text: 'Donaudampfschifffahrtsgesellschaftskapitänsmütze' }, { t: 60, text: 'the last one' }];
 const box = { w: 1400, h: 620, scale: 1, measure: t => t.length * 0.6 };
@@ -14,6 +14,14 @@ lines.forEach((l, i) => {
     assert.ok(T.out <= Math.max(next, T.end), 'and has left');
     T.words.forEach((w, k) => { assert.ok(w.t0 >= l.t && w.t1 > w.t0); if (k) assert.ok(w.t0 >= T.words[k - 1].t1 - 1e-9, 'one word after the other'); });
 });
+// the pace: dense lines tell how fast the song is, a pause behind a line does not stretch its words
+{
+    const song = []; for (let i = 0; i < 8; i++) song.push({ t: i * 2, text: 'aaaa bbbb cccc dddd' });      // 24 letters in 2 s = 12 per second
+    song.push({ t: 16, text: 'aaaa bbbb cccc dddd' }, { t: 26, text: 'end' });
+    assert.ok(Math.abs(K.pace(song) - 12) < 0.01);
+    const L = K.timing(song, 8); assert.ok(L.end - L.t < 2.05, 'ten seconds of pause: the line still takes two');
+    assert.equal(K.pace([{ t: 0, text: 'a b' }]), 11, 'too little to go by');
+}
 for (let seed = 0; seed < 300; seed++) {
     const s = K.scenes(lines, seed, 'mix');
     assert.deepEqual(s, K.scenes(lines, seed, 'mix'), 'the same song looks the same every time');

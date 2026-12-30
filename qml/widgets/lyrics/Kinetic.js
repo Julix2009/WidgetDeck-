@@ -39,11 +39,24 @@ function split(text) {
     return out;
 }
 
-function timing(lines, i) {
+// How fast this song is sung, in letters per second (a word counts two more, for the gap after it). The lines without a pause behind them tell it:
+// there the next line starts right away. Slow ballads end up near 6, fast songs near 18.
+function pace(lines) {
+    var r = [];
+    for (var i = 0; i + 1 < lines.length; i++) {
+        var gap = lines[i + 1].t - lines[i].t, n = 0;
+        split(lines[i].text).forEach(function (w) { n += w.length + 2; });
+        if (n >= 8 && gap > 0.4) r.push(n / gap);
+    }
+    if (r.length < 4) return 11;
+    r.sort(function (a, b) { return a - b; });
+    return Math.max(6, Math.min(18, r[Math.floor(0.8 * (r.length - 1))]));
+}
+function timing(lines, i, speed) {
     var L = lines[i], words = split(L.text), last = i + 1 >= lines.length, next = last ? L.t + 7 : lines[i + 1].t, gap = Math.max(0.2, next - L.t);
     var letters = 0, k; for (k = 0; k < words.length; k++) letters += words[k].length + 2;
-    // singers are slower than speakers: between 5.5 and 15 letters per second, and the line has to be over when the next one starts
-    var dur = Math.min(gap * 0.94, Math.max(letters / 15, Math.min(letters / 5.5, gap * 0.82)));
+    // the words follow the pace of the song and do not stretch into the pause after the line; the line is over when the next one starts
+    var dur = Math.min(gap * 0.94, letters / (speed || pace(lines)));
     var acc = 0, out = [];
     for (k = 0; k < words.length; k++) {
         var n = words[k].length + 2;
@@ -64,9 +77,9 @@ function fitting(line) {
     return out.length ? out : [n >= 3 ? "row" : "flip"];
 }
 function scenes(lines, seed, only) {
-    var out = [], before = "";
+    var out = [], before = "", speed = pace(lines);
     for (var i = 0; i < lines.length; i++) {
-        var L = timing(lines, i);
+        var L = timing(lines, i, speed);
         if (L.words.length === 0) { out.push(""); continue; }
         var c = SCENES.indexOf(only) >= 0 ? [only] : fitting(L), rest = c.filter(function (s) { return s !== before; });
         if (rest.length) c = rest;

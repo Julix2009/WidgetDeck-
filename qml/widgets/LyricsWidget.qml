@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Services.Mpris
 import "../core"
 import "lyrics"
+import "lyrics/Kinetic.js" as K
 
 Item {
     id: w
@@ -92,8 +93,8 @@ Item {
         return out;
     }
 
-    // The time of the song as you HEAR it: the player's position, less the way to your ear (Bluetooth headphones: about a quarter of a second)
-    // and less the setting "Lyrics later" for songs or devices that are still off.
+    // The time of the song as you HEAR it: the player's position, less its own head start, less the way to your ear (Bluetooth headphones: about
+    // a quarter of a second) and less the setting "Lyrics later" for songs or devices that are still off.
     property real delay: 0                                      // seconds, reported by PipeWire (lyrics/latency.sh)
     Feed {
         key: "audio-latency"; command: ["bash", w.dir + "latency.sh"]
@@ -101,9 +102,12 @@ Item {
         active: w.live && w.playing
         onGot: text => { var ms = Number(text); if (isFinite(ms)) w.delay = ms / 1000; }
     }
-    function heard() { return player && player.positionSupported ? Math.max(0, player.position - delay - Number(props.later || 0)) : 0; }
+    // The Spotify client starts its clock before its sound: measured 0.85 s at the change of a song, 0.5 to 0.6 s from the time stamps to the voice.
+    readonly property real ahead: player && /\.spotify(\.|$)/.test(player.dbusName) ? 0.6 : 0
+    function heard() { return player && player.positionSupported ? Math.max(0, player.position - ahead - delay - Number(props.later || 0)) : 0; }
 
     property real pos: 0                                        // seconds into the song
+    readonly property real speed: K.pace(lines)                 // letters per second
     readonly property bool wordMode: props.word_highlight !== false
     Timer {
         interval: w.wordMode ? 100 : 200; repeat: true; running: !w.kinetic && w.live && w.playing && (w.lines.length > 0 || w.plainText !== "")
@@ -117,27 +121,20 @@ Item {
         return r;
     }
 
-    // Word by word (karaoke): LRCLIB only knows when a LINE starts, so the time of a line is spread over its words by their length (a word counts its
-    // letters + 1) and the words of the line being sung light up one after the other. A sung word is fully bright, a word still to come is dim.
+    // Word by word (karaoke): LRCLIB only knows when a LINE starts, so the time of a line is spread over its words by their length and the pace of
+    // the song (Kinetic.js) and the words of the line being sung light up one after the other. A sung word is fully bright, a word still to come is dim.
     function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
     function hex2(v) { var h = Math.max(0, Math.min(255, Math.round(v))).toString(16); return h.length < 2 ? "0" + h : h; }
     function wordMarkup(i) {
         var L = lines[i];
         if (!L) return "";
         var base = props.accent_current === true ? cAcc : cFg, rgb = hex2(base.r * 255) + hex2(base.g * 255) + hex2(base.b * 255);
-        var words = String(L.text).split(/\s+/).filter(function (x) { return x !== ""; });
+        var words = K.timing(lines, i, speed).words;
         if (words.length === 0) return esc(L.text);
-        var next = i + 1 < lines.length ? lines[i + 1].t : L.t + 6, active = Math.max(0.5, next - L.t);
-        var dur = Math.max(0.6, Math.min(active - 0.1, String(L.text).length / 11));       // about 11 letters per second, never longer than the gap to the next line
-        var frac = Math.max(0, Math.min(1, (pos + 0.3 - L.t) / dur)), total = 0, k;
-        for (k = 0; k < words.length; k++) total += words[k].length + 1;
-        var acc = 0, out = [];
-        for (k = 0; k < words.length; k++) {
-            var f0 = acc / total; acc += words[k].length + 1;
-            var p = Math.max(0, Math.min(1, (frac - f0) / (acc / total - f0)));
-            out.push('<font color="#' + hex2((0.42 + 0.58 * p) * 255) + rgb + '">' + esc(words[k]) + "</font>");
-        }
-        return out.join(" ");
+        return words.map(function (x) {
+            var p = Math.max(0, Math.min(1, (pos + 0.05 - x.t0) / (x.t1 - x.t0)));
+            return '<font color="#' + hex2((0.42 + 0.58 * p) * 255) + rgb + '">' + esc(x.text) + "</font>";
+        }).join(" ");
     }
 
     // ───────────── drawing ─────────────
