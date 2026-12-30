@@ -60,6 +60,8 @@ jobs:
         run: node tools/kinetic-test.js
       - name: Lyrics lookup (fake LRCLIB, no network)
         run: tools/lyrics-test.sh
+      - name: audio latency (invented pw-dump)
+        run: tools/audio-latency-test.sh
       - name: settings migration tests
         run: tools/migrate-test.sh
       - name: update and rollback tests (local clones)

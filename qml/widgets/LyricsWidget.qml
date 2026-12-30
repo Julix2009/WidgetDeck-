@@ -92,13 +92,24 @@ Item {
         return out;
     }
 
+    // The time of the song as you HEAR it: the player's position, less the way to your ear (Bluetooth headphones: about a quarter of a second)
+    // and less the setting "Lyrics later" for songs or devices that are still off.
+    property real delay: 0                                      // seconds, reported by PipeWire (lyrics/latency.sh)
+    Feed {
+        key: "audio-latency"; command: ["bash", w.dir + "latency.sh"]
+        interval: 10000                                         // a change of the output (headphones on) is noticed soon
+        active: w.live && w.playing
+        onGot: text => { var ms = Number(text); if (isFinite(ms)) w.delay = ms / 1000; }
+    }
+    function heard() { return player && player.positionSupported ? Math.max(0, player.position - delay - Number(props.later || 0)) : 0; }
+
     property real pos: 0                                        // seconds into the song
     readonly property bool wordMode: props.word_highlight !== false
     Timer {
         interval: w.wordMode ? 100 : 200; repeat: true; running: !w.kinetic && w.live && w.playing && (w.lines.length > 0 || w.plainText !== "")
-        onTriggered: { try { w.player.positionChanged(); } catch (e) { } w.pos = w.player.positionSupported ? w.player.position : 0; }
+        onTriggered: { try { w.player.positionChanged(); } catch (e) { } w.pos = w.heard(); }
     }
-    onLinesChanged: pos = (player && player.positionSupported) ? player.position : 0
+    onLinesChanged: pos = heard()
     // the line being sung: the last one that has started (a small head start, so the light comes on as the singer begins)
     readonly property int cur: {
         var l = lines, p = pos + 0.3, lo = 0, hi = l.length - 1, r = -1;

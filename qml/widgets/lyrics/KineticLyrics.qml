@@ -25,7 +25,7 @@ Item {
     property real rest: 0
     readonly property bool singing: demo || (w.playing && w.liveKey !== "")
     readonly property bool shown: singing && (lines.length > 0 || card.wanted)
-    function ask() { return w.player && w.player.positionSupported ? w.player.position + 0.1 : 0; }
+    function ask() { return w.heard(); }
     FrameAnimation {
         running: art.w.live && art.singing
         onRunningChanged: if (running) { art.rest = 0; art.since = 0; if (!art.demo) art.now = art.ask(); }

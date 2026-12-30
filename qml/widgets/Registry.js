@@ -150,6 +150,7 @@ var TYPES = {
             { key: "show_title", group: "content", label: "Show title and artist", kind: "bool", def: false, when: { key: "design", is: "lines" } },
             { key: "title_card", group: "content", simple: true, label: "Title and artist when a song begins", kind: "bool", def: true, when: { key: "design", is: "kinetic" } },
             { key: "clear_stage", group: "behaviour", simple: true, label: "Hide the other widgets while a song runs", kind: "bool", def: true, when: { key: "design", is: "kinetic" } },
+            { key: "later", group: "behaviour", simple: true, label: "Lyrics earlier (−) or later (+), seconds", kind: "range", def: 0, min: -1.5, max: 1.5, step: 0.05 },
             { key: "player", group: "data", label: "Player (empty = automatic)", kind: "text", def: "" }
         ]
     },

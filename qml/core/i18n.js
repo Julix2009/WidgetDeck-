@@ -64,6 +64,7 @@ var de = {
  "Flipping words": "Klappende Wörter",
  "Wave": "Welle",
  "Title and artist when a song begins": "Titel und Interpret am Liedanfang",
+ "Lyrics earlier (−) or later (+), seconds": "Text früher (−) oder später (+), Sekunden",
  "Hide the other widgets while a song runs": "Andere Widgets ausblenden, solange ein Lied läuft",
  "Every word": "Jedes Wort",
  "finds its own way": "sucht sich seinen Weg",

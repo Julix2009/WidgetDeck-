@@ -404,7 +404,10 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 | Aktuelle Zeile in der Akzentfarbe | `accent_current` | aus | an / aus |
 | Titel und Interpret anzeigen | `show_title` | aus | an / aus |
 | Nur Text (ohne Glas-Behälter) | `no_glass` | aus | an / aus |
+| Text früher (−) oder später (+), Sekunden | `later` | 0 | −1.5 – 1.5 |
 | Player (leer = automatisch) | `player` | leer | Text |
+
+**Synchron zum Ton:** Bluetooth-Kopfhörer spielen den Ton verspätet (oft 150 bis 300 ms), der Player weiß davon nichts. Das Widget liest die Verzögerung des Ausgabegeräts alle 10 Sekunden aus PipeWire (`pw-dump`) und zieht sie ab. Passt ein Lied trotzdem nicht, hilft der Regler „Text früher oder später“.
 
 ## System-Info (fastfetch)
 
