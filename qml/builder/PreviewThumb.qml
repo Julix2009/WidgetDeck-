@@ -20,7 +20,7 @@ Item {
     clip: true
 
     // demo data where a widget would otherwise need an account
-    readonly property var demo: type === "timetable" ? ({ source: "demo" }) : (type === "github" ? ({ user: "demo" }) : (type === "todo" || type === "quickapps" ? ({ demo: true }) : ({})))
+    readonly property var demo: type === "timetable" ? ({ source: "demo" }) : (type === "github" ? ({ user: "demo" }) : (type === "todo" || type === "quickapps" || type === "lyrics" ? ({ demo: true }) : ({})))
 
     Item {
         x: (pt.width - width * pt.k) / 2

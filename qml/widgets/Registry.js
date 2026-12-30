@@ -134,13 +134,22 @@ var TYPES = {
     lyrics: {
         label: "Lyrics", desc: "Synchronised lyrics of the playing song, the line being sung is highlighted (LRCLIB, needs a player with MPRIS)", icon: "music", size: [520, 300], file: "LyricsWidget.qml",
         style: { bg_alpha: 0.35 },
+        freeForms: ["kinetic"],
+        fits: { key: "design", is: "kinetic" },
+        designSizes: { lines: { small: [380, 220], large: [520, 300] }, kinetic: { small: [900, 420], large: [1600, 640] } },
         props: [
+            { key: "design", group: "look", design: true, label: "Style", kind: "choice", def: "lines", options: [["lines", "Lines"], ["kinetic", "Word art"]] },
+            { key: "design_glass", group: "look", simple: true, label: "Glass behind the design", kind: "bool", def: false, when: { key: "design", is: "kinetic" } },
             { key: "text_scale", group: "look", simple: true, label: "Text size", kind: "range", def: 1.3, min: 0.8, max: 2.4, step: 0.05 },
-            { key: "align", group: "look", simple: true, label: "Alignment", kind: "choice", def: "start", options: [["start", "Left"], ["center", "Centre"]] },
-            { key: "word_highlight", group: "look", label: "Light up word by word", kind: "bool", def: true },
-            { key: "accent_current", group: "look", label: "Current line in the accent colour", kind: "bool", def: false },
-            { key: "no_glass", group: "look", simple: true, label: "Text only (no glass container)", kind: "bool", def: false },
-            { key: "show_title", group: "content", label: "Show title and artist", kind: "bool", def: false },
+            { key: "scene", group: "look", simple: true, label: "Scene", kind: "choice", def: "mix", options: [["mix", "Mixed"], ["row", "Camera move"], ["stack", "Rolling"], ["build", "Line builds up"], ["flip", "Flipping words"], ["wave", "Wave"]], when: { key: "design", is: "kinetic" } },
+            { key: "colors", group: "look", simple: true, label: "Colours", kind: "choice", def: "wallpaper", options: [["wallpaper", "From the wallpaper"], ["theme", "Accent colour"]], when: { key: "design", is: "kinetic" } },
+            { key: "align", group: "look", simple: true, label: "Alignment", kind: "choice", def: "start", options: [["start", "Left"], ["center", "Centre"]], when: { key: "design", is: "lines" } },
+            { key: "word_highlight", group: "look", label: "Light up word by word", kind: "bool", def: true, when: { key: "design", is: "lines" } },
+            { key: "accent_current", group: "look", label: "Current line in the accent colour", kind: "bool", def: false, when: { key: "design", is: "lines" } },
+            { key: "no_glass", group: "look", simple: true, label: "Text only (no glass container)", kind: "bool", def: false, when: { key: "design", is: "lines" } },
+            { key: "show_title", group: "content", label: "Show title and artist", kind: "bool", def: false, when: { key: "design", is: "lines" } },
+            { key: "title_card", group: "content", simple: true, label: "Title and artist when a song begins", kind: "bool", def: true, when: { key: "design", is: "kinetic" } },
+            { key: "clear_stage", group: "behaviour", simple: true, label: "Hide the other widgets while a song runs", kind: "bool", def: true, when: { key: "design", is: "kinetic" } },
             { key: "player", group: "data", label: "Player (empty = automatic)", kind: "text", def: "" }
         ]
     },

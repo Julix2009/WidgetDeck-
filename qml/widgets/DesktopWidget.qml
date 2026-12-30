@@ -59,7 +59,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.wantsKeys ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     HyprlandFocusGrab { id: grab; windows: [win]; onCleared: if (win.wantsKeys) host.contentItem.release() }
     onWantsKeysChanged: if (wantsKeys) Qt.callLater(function () { grab.active = win.wantsKeys; }); else grab.active = false
-    mask: Region { item: host }
+    mask: Region { item: win.aside ? null : host }
 
     // Self-healing: a layer surface that was created while the monitor still had another scale (right after boot or login, resume from suspend) can keep that
     // scale. Its buffer is then drawn too big or too small (a factor of 1.4 for 1.75 vs 1.25). The window's real pixel ratio is compared with the scale Hyprland
@@ -94,8 +94,17 @@ PanelWindow {
     onFullscreenAboveChanged: if (fullscreenAbove) coverTimer.restart(); else { coverTimer.stop(); covered = false; }
     Timer { id: coverTimer; interval: 1500; onTriggered: win.covered = true }
 
+    // another widget of this monitor is on stage (lyrics as word art): this one fades out, takes no clicks and comes back afterwards
+    readonly property bool wantsStage: host.contentItem !== null && host.contentItem.onStage === true
+    onWantsStageChanged: store.setStage(monKey, wid, wantsStage)
+    Component.onDestruction: store.setStage(monKey, wid, false)
+    readonly property bool aside: store.stageOpen && store.stage[monKey] !== undefined && store.stage[monKey] !== wid
+
     WidgetHost {
         id: host
+        opacity: win.aside ? 0 : 1
+        enabled: !win.aside
+        Behavior on opacity { NumberAnimation { duration: 380; easing.type: Easing.InOutQuad } }
         x: win.pad; y: win.pad
         store: win.store; theme: win.theme; cfg: win.cfg
         backend: win.backend; wall: monWall

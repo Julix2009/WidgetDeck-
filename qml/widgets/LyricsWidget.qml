@@ -6,6 +6,7 @@ import QtQuick.Window
 import Quickshell
 import Quickshell.Services.Mpris
 import "../core"
+import "lyrics"
 
 Item {
     id: w
@@ -21,6 +22,12 @@ Item {
     property bool covered: false           // a fullscreen window is in front (WidgetHost)
     readonly property bool live: Window.window !== null && Window.window.visible && !covered
     readonly property string dir: decodeURIComponent(Qt.resolvedUrl("lyrics/").toString().replace("file://", ""))
+    readonly property bool kinetic: props.design === "kinetic"            // the design "Word art" (lyrics/KineticLyrics.qml)
+    readonly property bool ownShade: kinetic      // WidgetHost: the letters have solid sides, no shadow around them
+    property bool inBuilder: false         // set by WidgetHost: the widget stands in the builder, not on the desktop
+    property url wallUrl: ""               // set by WidgetHost: the picture behind the widget
+    readonly property bool demo: kinetic && (props.demo === true || (inBuilder && !playing))
+    readonly property bool onStage: kinetic && props.clear_stage !== false && !inBuilder && art.item !== null && art.item.shown     // the other widgets step aside
     readonly property bool centered: props.align === "center"
     // "text only": no glass behind the text - the text then always gets the fine dark shadow of Liquid Glass, so it stays readable on any wallpaper
     readonly property bool noGlass: props.no_glass === true
@@ -88,7 +95,7 @@ Item {
     property real pos: 0                                        // seconds into the song
     readonly property bool wordMode: props.word_highlight !== false
     Timer {
-        interval: w.wordMode ? 100 : 200; repeat: true; running: w.live && w.playing && (w.lines.length > 0 || w.plainText !== "")
+        interval: w.wordMode ? 100 : 200; repeat: true; running: !w.kinetic && w.live && w.playing && (w.lines.length > 0 || w.plainText !== "")
         onTriggered: { try { w.player.positionChanged(); } catch (e) { } w.pos = w.player.positionSupported ? w.player.position : 0; }
     }
     onLinesChanged: pos = (player && player.positionSupported) ? player.position : 0
@@ -123,11 +130,12 @@ Item {
     }
 
     // ───────────── drawing ─────────────
+    Loader { id: art; property Item host: w; anchors.fill: parent; active: w.kinetic; sourceComponent: KineticLyrics { lyrics: art.host } }
     Item {
         id: view
         anchors.fill: parent
         clip: true
-        visible: w.lines.length > 0
+        visible: !w.kinetic && w.lines.length > 0
 
         Column {
             id: col
@@ -170,7 +178,7 @@ Item {
         id: plainView
         anchors.fill: parent
         clip: true
-        visible: w.lines.length === 0 && w.plainText !== ""
+        visible: !w.kinetic && w.lines.length === 0 && w.plainText !== ""
         readonly property real progress: w.secs > 0 ? Math.max(0, Math.min(1, w.pos / w.secs)) : 0
         GText {
             id: plainT
@@ -187,7 +195,7 @@ Item {
 
     // the title above the text (optional)
     GText {
-        visible: w.props.show_title === true && w.title !== ""
+        visible: !w.kinetic && w.props.show_title === true && w.title !== ""
         anchors { left: parent.left; right: parent.right; top: parent.top }
         elide: Text.ElideRight; wstyle: w.tstyle; opacity: 0.6; font.pixelSize: (w.style.font_size || 16) * 0.8
         horizontalAlignment: w.centered ? Text.AlignHCenter : Text.AlignLeft
@@ -196,7 +204,7 @@ Item {
 
     // no lyrics to show: say why
     Column {
-        visible: w.lines.length === 0 && w.plainText === ""
+        visible: !w.kinetic && w.lines.length === 0 && w.plainText === ""
         anchors.centerIn: parent
         width: parent.width
         spacing: w.s(6)

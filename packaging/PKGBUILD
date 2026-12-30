@@ -33,7 +33,7 @@ build() {
     cd "$srcdir/repo"
     local f qsb=/usr/lib/qt6/bin/qsb
     command -v qsb >/dev/null 2>&1 && qsb=qsb
-    for f in glass drops; do "$qsb" --qt6 -o "qml/core/$f.frag.qsb" "qml/core/$f.frag"; done
+    for f in glass drops wordart; do "$qsb" --qt6 -o "qml/core/$f.frag.qsb" "qml/core/$f.frag"; done
 }
 
 package() {

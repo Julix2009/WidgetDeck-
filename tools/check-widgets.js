@@ -7,7 +7,7 @@ const R = load('widgets/Registry.js', 'TYPES,GROUPS,propDefaults,resolveProps,wh
 const PM = load('core/PropMigrate.js', 'RULES'), ICONS = load('core/Icons.js', 'PATHS').PATHS;
 const KINDS = ['text', 'bool', 'int', 'range', 'choice', 'color', 'font'];
 // read by a widget on purpose without being a setting (demo data of the library previews, the list of the quick apps editor)
-const UNLISTED = { github: ['user'], todo: ['demo'], quickapps: ['demo', 'apps'] };
+const UNLISTED = { github: ['user'], todo: ['demo'], quickapps: ['demo', 'apps'], lyrics: ['demo'] };
 
 const issues = [], bad = (type, text) => issues.push(type + ': ' + text);
 const strip = t => t.split('\n').map(l => l.replace(/(^|[^:"'])\/\/.*$/, '$1')).join('\n');            // rough: without // comments

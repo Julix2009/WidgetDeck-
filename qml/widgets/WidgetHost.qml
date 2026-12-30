@@ -10,6 +10,7 @@ GlassPanel {
     required property var theme              // ThemeStore (Matugen palette, colour sources)
     required property var cfg                // layout entry {id,type,x,y,w,h,style,props}
     property alias contentItem: ld.item
+    property bool inBuilder: false          // true on the canvas of the builder
     property bool covered: false            // a fullscreen window hides this widget (DesktopWidget): no animation, no polling
 
     // stable per-widget keys: the cfg object is replaced on every geometry change, these strings do not change - so the style / props /
@@ -41,7 +42,7 @@ GlassPanel {
         anchors.margins: host.contentPad
         // without a box the content stands on the wallpaper: a soft shadow keeps text and lines readable
         // (the layer sits on this unscaled item, so scaled content is still drawn sharp)
-        layer.enabled: host.wprops.no_glass === true
+        layer.enabled: host.wprops.no_glass === true && !(ld.item !== null && ld.item.ownShade === true)
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: 0.75; shadowBlur: 0.35; shadowVerticalOffset: 1; autoPaddingEnabled: true }
         Loader {
             id: ld
@@ -75,6 +76,8 @@ GlassPanel {
     Binding { target: ld.item; property: "configRev"; value: host.store.dataRev; when: ld.item !== null && ld.item.configRev !== undefined }
     Binding { target: ld.item; property: "appConfig"; value: host.store.config; when: ld.item !== null && ld.item.appConfig !== undefined }
     Binding { target: ld.item; property: "covered"; value: host.covered; when: ld.item !== null && ld.item.covered !== undefined }
+    Binding { target: ld.item; property: "inBuilder"; value: host.inBuilder; when: ld.item !== null && ld.item.inBuilder !== undefined }
+    Binding { target: ld.item; property: "wallUrl"; value: host.wall ? host.wall.url : ""; when: ld.item !== null && ld.item.wallUrl !== undefined }
     // plugin widgets: every Material role as hex, so no colour codes are needed (property var palette)
     Binding { target: ld.item; property: "palette"; value: host.theme.palette_(); when: ld.item !== null && ld.item.palette !== undefined }
 }

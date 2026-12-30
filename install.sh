@@ -252,14 +252,14 @@ build_shaders() {
     for c in qsb qsb6 qsb-qt6 /usr/lib/qt6/bin/qsb /usr/lib64/qt6/bin/qsb; do command -v "$c" >/dev/null 2>&1 && { q="$c"; break; }; done
     if [ -z "$q" ]; then warn "$(t 'qsb not found (pacman -S qt6-shadertools). Liquid Glass falls back to Frosted Glass until it is installed.')"; return 0; fi
     local f built=0
-    for f in glass drops; do
+    for f in glass drops wordart; do
         if [ "$DRY_RUN" = 1 ]; then printf '  [dry-run] %s --qt6 -o %s/%s.frag.qsb %s/core/%s.frag\n' "$q" "$CACHE_DIR" "$f" "$QML_DEST" "$f"; built=$((built + 1)); continue; fi
         if "$q" --qt6 -o "$CACHE_DIR/$f.frag.qsb" "$QML_DEST/core/$f.frag" >> "$LOG_FILE" 2>&1; then
             cp -f "$CACHE_DIR/$f.frag.qsb" "$QML_DEST/core/$f.frag.qsb"     # fallback copy next to the source (used when qsb is missing later)
             built=$((built + 1))
         else warn "$(t 'Shader %s.frag did not compile (see the log). Liquid Glass falls back to Frosted Glass.' "$f")"; fi
     done
-    [ "$built" = 2 ] && ok "$(t 'Shaders compiled (glass.frag, drops.frag)')"
+    [ "$built" = 3 ] && ok "$(t 'Shaders compiled (glass.frag, drops.frag, wordart.frag)')"
     return 0
 }
 

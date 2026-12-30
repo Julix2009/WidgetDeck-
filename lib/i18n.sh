@@ -73,7 +73,7 @@ DE['Migration failed; your settings were restored from the backup. The program f
 DE['Compiling the Liquid Glass shaders']='Liquid-Glass-Shader kompilieren'
 DE['qsb not found (pacman -S qt6-shadertools). Liquid Glass falls back to Frosted Glass until it is installed.']='qsb nicht gefunden (pacman -S qt6-shadertools). Liquid Glass fällt auf Frosted Glass zurück, bis es installiert ist.'
 DE['Shader %s.frag did not compile (see the log). Liquid Glass falls back to Frosted Glass.']='Shader %s.frag ließ sich nicht kompilieren (Details im Log). Liquid Glass fällt auf Frosted Glass zurück.'
-DE['Shaders compiled (glass.frag, drops.frag)']='Shader kompiliert (glass.frag, drops.frag)'
+DE['Shaders compiled (glass.frag, drops.frag, wordart.frag)']='Shader kompiliert (glass.frag, drops.frag, wordart.frag)'
 DE['matugen is not installed: WidgetDeck uses its fixed default palette (optional: pacman -S matugen).']='matugen ist nicht installiert: WidgetDeck nutzt die feste Standard-Palette (optional: pacman -S matugen).'
 DE['Matugen (colours from the wallpaper)']='Matugen (Farben aus dem Wallpaper)'
 DE['matugen already knows the WidgetDeck template']='matugen kennt die WidgetDeck-Vorlage bereits'

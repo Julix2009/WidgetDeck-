@@ -151,6 +151,7 @@ ShellRoot {
         }
     }
     readonly property var builderWin: builderLoader.item
+    Binding { target: theStore; property: "stageOpen"; value: !builderLoader.active }
     function setBuilder(on) { if (on && !shell.modBuilder) on = false; builderLoader.active = on; }
 
     // ───────────── optional modules ─────────────

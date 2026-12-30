@@ -21,6 +21,17 @@ Scope {
     property bool loaded: false
     property int geomRev: 0               // bumped by every change (rev AND geometry): position / size readers depend on this one
 
+    // ───────────── a widget that has the desktop to itself ─────────────
+    // Lyrics as word art: while a song runs the other widgets of the same monitor step aside (DesktopWidget). Nothing of this is saved.
+    property var stage: ({})                  // monitor key -> id of the widget on stage
+    property bool stageOpen: true             // false while the builder is open: there every widget has to be seen
+    function setStage(mon, id, on) {
+        if (on ? stage[mon] === id : stage[mon] !== id) return;
+        var s = Object.assign({}, stage);
+        if (on) s[mon] = id; else delete s[mon];
+        stage = s;
+    }
+
     // ───────────── unreadable files ─────────────
     // A file that exists but cannot be read (a typo while editing by hand) is NEVER overwritten: saving it is blocked until it parses again.
     property var broken: ({})                 // file name -> true

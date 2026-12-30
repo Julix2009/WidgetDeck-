@@ -92,6 +92,9 @@ def props(iface):
             "CanPause": GLib.Variant("b", True), "CanSeek": GLib.Variant("b", True), "CanControl": GLib.Variant("b", True)}
 
 conn = None
+def seeked():                                                      # what a real player sends after a jump
+    conn.emit_signal(None, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "Seeked", GLib.Variant("(x)", (position(),)))
+
 def emit(changed):
     full = props("org.mpris.MediaPlayer2.Player")
     conn.emit_signal(None, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "PropertiesChanged",
@@ -114,9 +117,9 @@ def on_call(c, sender, path, iface, method, params, inv):
         status = ("Paused" if status == "Playing" else "Playing") if method == "PlayPause" else ("Paused" if method == "Pause" else "Playing")
         emit(["PlaybackStatus"])
     elif method == "Seek":
-        off = params.unpack()[0]; pos0 = max(0.0, position() / 1e6 + off / 1e6); t0 = time.time(); emit(["Position"])
+        off = params.unpack()[0]; pos0 = max(0.0, position() / 1e6 + off / 1e6); t0 = time.time(); emit(["Position"]); seeked()
     elif method == "SetPosition":
-        pos0 = params.unpack()[1] / 1e6; t0 = time.time(); emit(["Position"])
+        pos0 = params.unpack()[1] / 1e6; t0 = time.time(); emit(["Position"]); seeked()
     elif method == "Stop":
         status = "Stopped"; emit(["PlaybackStatus"])
     inv.return_value(None)

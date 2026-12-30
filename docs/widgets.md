@@ -384,13 +384,21 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 
 *Der Text des laufenden Lieds, synchron zur Wiedergabe: Die Zeile, die gerade gesungen wird, leuchtet hell auf, die übrigen sind gedimmt, und der Text scrollt weich mit (wie bei Spotify).* Größe 520×300. Instrumentale Pausen erscheinen als ♪.
 
+**Zwei Stile** (Einstellung „Stil“): *Zeilen* ist die bisherige Ansicht. *Wortkunst* zeigt die gesungene Zeile groß und bewegt auf dem Wallpaper, am besten in 1600×640: Die Wörter haben eine massive Kante, füllen sich beim Singen von links nach rechts und nehmen ihre Farben aus dem Wallpaper. Jede Zeile bekommt eine Szene: *Kamerafahrt* (Wörter in einer Reihe, das gesungene in der Mitte), *Rolle*, *Zeile baut sich auf*, *Klappende Wörter* oder *Welle*; *Gemischt* wechselt ab. Bei Pause und ohne synchronisierten Text verschwindet die Wortkunst. Solange ein Lied läuft, blendet sie die anderen Widgets auf diesem Monitor aus (abschaltbar mit „Andere Widgets ausblenden, solange ein Lied läuft“). Ohne Shader-Compiler (`qt6-shadertools`) und ohne vorgebauten Shader erscheinen die Wörter ohne Kante.
+
 **Voraussetzung:** ein Player mit MPRIS (Spotify, Browser, mpv …) und Internet. Der Player muss Titel, Interpret und möglichst die Länge melden; die Position liest das Widget vom Player.
 
-**Datenquelle:** [LRCLIB](https://lrclib.net) (frei, ohne Schlüssel). Pro Lied geht eine Anfrage mit Interpret, Titel, Album und Länge hin (dazu die IP-Adresse, wie bei jeder Verbindung); findet sie nichts, folgt eine Suche. Treffer werden 30 Tage in `~/.cache/widgetdeck/lyrics/` gespeichert (Dateirechte 600), „nichts gefunden“ einen Tag, ein Netzfehler nie. **Wort für Wort:** LRCLIB kennt nur den Beginn jeder Zeile, nicht jedes Wortes. Das Widget verteilt die Zeit einer Zeile deshalb nach der Länge der Wörter (etwa 11 Buchstaben pro Sekunde, nie länger als bis zur nächsten Zeile): Die Wörter der gesungenen Zeile leuchten nacheinander auf, ein gesungenes Wort ist hell, ein kommendes gedimmt. Das ist eine Schätzung, kein echtes Wort-Timing. Gibt es keinen synchronisierten Text, sagt das Widget es. Die Songtexte gehören den Rechteinhabern; WidgetDeck liefert keine mit.
+**Datenquelle:** [LRCLIB](https://lrclib.net) (frei, ohne Schlüssel). Pro Lied geht eine Anfrage mit Interpret, Titel, Album und Länge hin (dazu die IP-Adresse, wie bei jeder Verbindung); findet sie nichts, folgt eine Suche. Treffer werden 30 Tage in `~/.cache/widgetdeck/lyrics/` gespeichert (Dateirechte 600), „nichts gefunden“ einen Tag, ein Netzfehler nie. **Wort für Wort:** LRCLIB kennt nur den Beginn jeder Zeile, nicht jedes Wortes. Das Widget verteilt die Zeit einer Zeile deshalb nach der Länge der Wörter (etwa 11 Buchstaben pro Sekunde, bei der Wortkunst je nach Zeile 5,5 bis 15, nie länger als bis zur nächsten Zeile): Die Wörter der gesungenen Zeile leuchten nacheinander auf, ein gesungenes Wort ist hell, ein kommendes gedimmt. Das ist eine Schätzung, kein echtes Wort-Timing. Gibt es keinen synchronisierten Text, sagt das Widget es. Die Songtexte gehören den Rechteinhabern; WidgetDeck liefert keine mit.
 
 | Einstellung | Schlüssel | Standard | Werte |
 |---|---|---|---|
+| Stil | `design` | Zeilen (`lines`) | Zeilen / Wortkunst (`kinetic`) |
 | Textgröße | `text_scale` | 1.3 | 0.8 – 2.4 |
+| Szene (Wortkunst) | `scene` | Gemischt (`mix`) | `mix` / `row` / `stack` / `build` / `flip` / `wave` |
+| Farben (Wortkunst) | `colors` | Aus dem Wallpaper (`wallpaper`) | `wallpaper` / `theme` (Akzentfarbe) |
+| Glas hinter dem Design (Wortkunst) | `design_glass` | aus | an / aus |
+| Titel und Interpret am Liedanfang (Wortkunst) | `title_card` | an | an / aus |
+| Andere Widgets ausblenden, solange ein Lied läuft (Wortkunst) | `clear_stage` | an | an / aus |
 | Ausrichtung | `align` | Links | Links / Mitte |
 | Wort für Wort aufleuchten | `word_highlight` | an | an / aus |
 | Aktuelle Zeile in der Akzentfarbe | `accent_current` | aus | an / aus |

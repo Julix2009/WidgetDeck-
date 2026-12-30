@@ -292,7 +292,7 @@ Item {
                     z: index
                     screenSize: cv.screenSize
                     padPx: 56
-                    interactive: false
+                    interactive: false; inBuilder: true
                     hoverOverride: cv.hoverId === modelData
                     pressOverride: cv.drag !== null && cv.drag.ids !== undefined && cv.drag.ids.indexOf(modelData) >= 0
                     pulseOnResize: cv.drag === null || cv.drag.mode !== "resize"

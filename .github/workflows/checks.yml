@@ -56,6 +56,8 @@ jobs:
         run: node tools/monitors-test.js
       - name: Untis client tests (local mock server)
         run: tools/untis-test.sh
+      - name: word art lyrics choreography
+        run: node tools/kinetic-test.js
       - name: Lyrics lookup (fake LRCLIB, no network)
         run: tools/lyrics-test.sh
       - name: settings migration tests
