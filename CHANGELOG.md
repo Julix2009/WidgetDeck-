@@ -40,6 +40,20 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ### Behoben
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
+## [1.6.3.0] - 2026-12-30
+
+### Hinzugefügt
+- Songtext: neuer Stil „Wortkunst“. Die gesungene Zeile steht groß und bewegt auf dem Wallpaper, mit massiver Kante, Farben aus dem Wallpaper und fünf Szenen (Kamerafahrt, Rolle, Zeile baut sich auf, Klappende Wörter, Welle). Solange ein Lied läuft, blendet sie die anderen Widgets auf dem Monitor aus (abschaltbar).
+- Songtext: Regler „Text früher oder später“ (±1,5 Sekunden).
+
+### Behoben
+- Songtext lief mit Bluetooth-Kopfhörern dem Ton voraus: Die Verzögerung des Ausgabegeräts wird jetzt aus PipeWire gelesen und abgezogen. Beim Spotify-Programm wird zusätzlich dessen Vorsprung (0,6 Sekunden) abgezogen.
+- Songtext, Wort für Wort: Die Wörter folgen dem Tempo des Lieds und ziehen sich nicht mehr in die Pause nach einer Zeile.
+- Update-Hinweis: Eine eigene Version, die neuer ist als die auf dem Server, wird nicht mehr als „Update verfügbar“ gemeldet.
+
+### Entfernt
+- Weihnachtsmodus: Schneefall, Weihnachtsfarben im Builder und das Preset „Christmas“.
+
 ## [1.6.2.2] - 2026-12-22
 
 ### Geändert
