@@ -102,8 +102,16 @@ Item {
         active: w.live && w.playing
         onGot: text => { var ms = Number(text); if (isFinite(ms)) w.delay = ms / 1000; }
     }
-    // The Spotify client starts its clock before its sound: measured 0.85 s at the change of a song, 0.5 to 0.6 s from the time stamps to the voice.
-    readonly property real ahead: player && /\.spotify(\.|$)/.test(player.dbusName) ? 0.6 : 0
+    // The Spotify client: when a song runs out by itself, the clock of the next one starts while the old one can still be heard, and stays ahead
+    // for the whole song. After a skip or a seek it is right. Kinetic.js lead() tells the two apart from the way the position jumps.
+    readonly property bool spotify: player !== null && /\.spotify(\.|$)/.test(player.dbusName)
+    property var clock: null
+    readonly property real ahead: spotify && clock ? clock.lead : 0
+    onPlayerChanged: clock = null
+    Timer {
+        interval: 400; repeat: true; running: w.spotify && w.playing      // also behind a window: the change of a song must not be missed
+        onTriggered: w.clock = K.lead(w.clock, w.player.position, w.player.length, Date.now() / 1000)
+    }
     function heard() { return player && player.positionSupported ? Math.max(0, player.position - ahead - delay - Number(props.later || 0)) : 0; }
 
     property real pos: 0                                        // seconds into the song

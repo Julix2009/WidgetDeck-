@@ -384,7 +384,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 
 *Der Text des laufenden Lieds, synchron zur Wiedergabe: Die Zeile, die gerade gesungen wird, leuchtet hell auf, die übrigen sind gedimmt, und der Text scrollt weich mit (wie bei Spotify).* Größe 520×300. Instrumentale Pausen erscheinen als ♪.
 
-**Zwei Stile** (Einstellung „Stil“): *Zeilen* ist die bisherige Ansicht. *Wortkunst* zeigt die gesungene Zeile groß und bewegt auf dem Wallpaper, am besten in 1600×640: Die Wörter haben eine massive Kante, füllen sich beim Singen von links nach rechts und nehmen ihre Farben aus dem Wallpaper. Jede Zeile bekommt eine Szene: *Kamerafahrt* (Wörter in einer Reihe, das gesungene in der Mitte), *Rolle*, *Zeile baut sich auf*, *Klappende Wörter* oder *Welle*; *Gemischt* wechselt ab. Bei Pause und ohne synchronisierten Text verschwindet die Wortkunst. Solange ein Lied läuft, blendet sie die anderen Widgets auf diesem Monitor aus (abschaltbar mit „Andere Widgets ausblenden, solange ein Lied läuft“). Ohne Shader-Compiler (`qt6-shadertools`) und ohne vorgebauten Shader erscheinen die Wörter ohne Kante.
+**Zwei Stile** (Einstellung „Stil“): *Zeilen* ist die bisherige Ansicht. *Wortkunst* zeigt die gesungene Zeile groß und bewegt auf dem Wallpaper, am besten in 1600×640: Die Wörter haben eine massive Kante, füllen sich beim Singen von links nach rechts und nehmen ihre Farben aus dem Wallpaper. Jede Zeile bekommt eine Szene: *Kamerafahrt* (Wörter in einer Reihe, das gesungene in der Mitte), *Rolle*, *Zeile baut sich auf*, *Klappende Wörter*, *Welle*, *Textplakat* (die Zeile füllt den Platz in Reihen), *Großes Rad*, *Aus der Tiefe*, *Fallende Wörter*, *Treppe*, *Hereinschießen* oder *Schwingende Wörter*; *Gemischt* wechselt durch alle, die zu Länge und Tempo der Zeile passen, und wiederholt eine Szene erst, wenn die anderen dran waren. Auch der Abgang der Zeile wechselt (vier Arten). Bei Pause und ohne synchronisierten Text verschwindet die Wortkunst. Solange ein Lied läuft, blendet sie die anderen Widgets auf diesem Monitor aus (abschaltbar mit „Andere Widgets ausblenden, solange ein Lied läuft“). Ohne Shader-Compiler (`qt6-shadertools`) und ohne vorgebauten Shader erscheinen die Wörter ohne Kante.
 
 **Voraussetzung:** ein Player mit MPRIS (Spotify, Browser, mpv …) und Internet. Der Player muss Titel, Interpret und möglichst die Länge melden; die Position liest das Widget vom Player.
 
@@ -394,7 +394,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 |---|---|---|---|
 | Stil | `design` | Zeilen (`lines`) | Zeilen / Wortkunst (`kinetic`) |
 | Textgröße | `text_scale` | 1.3 | 0.8 – 2.4 |
-| Szene (Wortkunst) | `scene` | Gemischt (`mix`) | `mix` / `row` / `stack` / `build` / `flip` / `wave` |
+| Szene (Wortkunst) | `scene` | Gemischt (`mix`) | `mix` / `row` / `stack` / `build` / `flip` / `wave` / `poster` / `wheel` / `zoom` / `drop` / `stairs` / `dash` / `swing` |
 | Farben (Wortkunst) | `colors` | Aus dem Wallpaper (`wallpaper`) | `wallpaper` / `theme` (Akzentfarbe) |
 | Glas hinter dem Design (Wortkunst) | `design_glass` | aus | an / aus |
 | Titel und Interpret am Liedanfang (Wortkunst) | `title_card` | an | an / aus |
@@ -407,7 +407,7 @@ Ohne Secret Service bietet das Setup eine private Datei (`chmod 600`, `~/.local/
 | Text früher (−) oder später (+), Sekunden | `later` | 0 | −1.5 – 1.5 |
 | Player (leer = automatisch) | `player` | leer | Text |
 
-**Synchron zum Ton:** Bluetooth-Kopfhörer spielen den Ton verspätet (oft 150 bis 300 ms), der Player weiß davon nichts. Das Widget liest die Verzögerung des Ausgabegeräts alle 10 Sekunden aus PipeWire (`pw-dump`) und zieht sie ab. Beim Spotify-Programm kommen 0,6 Sekunden dazu, weil dessen Position dem Ton vorausläuft. Passt ein Lied trotzdem nicht, hilft der Regler „Text früher oder später“.
+**Synchron zum Ton:** Bluetooth-Kopfhörer spielen den Ton verspätet (oft 150 bis 300 ms), der Player weiß davon nichts. Das Widget liest die Verzögerung des Ausgabegeräts alle 10 Sekunden aus PipeWire (`pw-dump`) und zieht sie ab. Beim Spotify-Programm kommt etwa eine halbe Sekunde dazu, wenn ein Lied von selbst ins nächste übergegangen ist: Dann läuft Spotifys Position dem Ton das ganze Lied voraus. Nach einem Skip oder Sprung stimmt sie. Passt ein Lied trotzdem nicht, hilft der Regler „Text früher oder später“.
 
 ## System-Info (fastfetch)
 

@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Songtext „Wortkunst“: sieben neue Szenen (Textplakat, Großes Rad, Aus der Tiefe, Fallende Wörter, Treppe, Hereinschießen, Schwingende Wörter) und vier Arten, wie eine Zeile verschwindet. Eine Szene kommt erst wieder, wenn die anderen dran waren.
 - Layout der neuen Uhr-, Musik- und F1-Stile an jede Widget-Größe angepasst: nichts läuft mehr über den Rand; breite Widgets bekommen eine Seite-an-Seite-Anordnung, hohe eine untereinander (Poster, Drehscheibe, Strecke, Countdown, Poster-Uhr).
 - Neue Designs im Formel-1-Widget: Strecke, Großer Countdown, Startampel, WM-Turm und Renn-Ticket (die bisherige Karte bleibt Standard); die neuen stehen ohne Glas-Behälter.
 - Neue Stile im Musik-Widget: Poster, Drehscheibe, Typografie, Kassette und Kapsel (Normal und Plattenspieler bleiben). Poster, Drehscheibe, Typografie und Kassette stehen ohne Glas-Behälter frei auf dem Wallpaper; Wellen-Fortschrittslinie.
@@ -38,6 +39,7 @@ Alle nennenswerten Änderungen an WidgetDeck stehen hier. Das Format folgt
 - Builder: Werkzeugleiste der Fläche bricht bei schmalem Fenster um, lange Hinweis- und Widget-Namen werden gekürzt statt abgeschnitten; Preset-Knöpfe umbrechen.
 
 ### Behoben
+- Songtext mit Spotify: Der Vorsprung von Spotifys Position gilt nur noch für Lieder, die von selbst begonnen haben. Nach einem Skip oder Sprung kam der Text dadurch 0,6 Sekunden zu spät.
 - Stundenplan: Zwei Abrufe knapp hintereinander melden sich nicht mehr zweimal bei Untis an (mit demselben Einmal-Code).
 
 ## [1.6.3.0] - 2026-12-30
